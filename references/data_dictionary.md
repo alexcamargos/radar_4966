@@ -122,3 +122,20 @@ Demonstrativo contábil mensal e parâmetros de capital regulatório.
 | `taxa_perda_esperada_estimada` | `Decimal(6,4)` | Taxa média de perda esperada modelada pelo Bacen. |
 | `indice_cobertura_perda_esperada` | `Decimal(6,4)` | Razão entre provisão constituída e perda esperada estimada. |
 | `custo_credito_12m_percentual` | `Decimal(6,4)` | Custo de crédito médio semestral em 12 meses. |
+
+### 4.3 Estudo de Quebra Estrutural SNCC (`EstudoQuebra4966SNCCSchema`)
+Modelos Pydantic em `src/schemas/facts.py` que estruturam a série mensal de quebra normativa da Resolução CMN nº 4.966 em jan/2025:
+
+* **`PontoSerieQuebraSNCCSchema`:** `mes_ano` (`string`), `data_competencia` (`date`), `taxa_ap_sncc` (`Decimal(5,2)`), `regime_normativo` (`string`), `marco_quebra` (`bool`), `destaque_rotulo` (`string | None`).
+* **`CustoProvisaoBenchmarkSchema`:** `periodo_referencia` (`string`), `custo_provisao_pct` (`Decimal(5,2)`), `regime_normativo` (`string`), `descricao` (`string`).
+* **`EstudoQuebra4966SNCCSchema`:** `titulo`, `subtitulo`, `serie_mensal_ap` (`list[PontoSerieQuebraSNCCSchema]`), `custos_provisao_periodos` (`list[CustoProvisaoBenchmarkSchema]`), `frase_sintese`, `nota_metodologica` e `fonte`.
+
+---
+
+## 5. Camadas de Persistência e Marts Materializados (Medallion)
+
+O pipeline `src/pipeline.py` materializa os dados nas três camadas físicas configuradas em `src/config.py`:
+
+* **Raw (`data/raw/`):** Arquivos originais JSON/JSONL (`singular/`, `bacen/ifdata/`, `bacen/ref/`) acompanhados de `manifest_sha256.json`.
+* **Interim (`data/interim/`):** Arquivos Parquet validados via Pydantic V2 (`calendario_staging.parquet`, `associados_staging.parquet`, `linhas_credito_staging.parquet`, `carteira_staging.parquet`, `dre_staging.parquet`, `ifdata_staging.parquet`, `ref_staging.parquet`).
+* **Processed (`data/processed/`):** Banco analítico `radar_4966.duckdb`, arquivo `dashboard_data.json` e marts em `data/processed/marts/` (`f_carteira_mensal.parquet`, `f_dre_gerencial.parquet`, `f_ifdata_sncc.parquet`, `f_ref_macro_bcb.parquet`, `vintages_mob.parquet`, `metricas_consolidadas.parquet`).

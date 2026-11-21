@@ -38,10 +38,22 @@ Para garantir que todos os agentes manipulem os arquivos nos locais corretos, a 
 
 ```text
 radar_4966/
+├── .github/
+│   └── workflows/
+│       └── deploy-pages.yml
 ├── pyproject.toml
 ├── README.md
 ├── spec.md
 ├── agents.md
+├── data/                     # Camadas Medallion (Raw -> Interim -> Processed)
+│   ├── raw/
+│   ├── interim/
+│   └── processed/
+│       └── marts/
+├── references/               # Catálogo de dados, resumo 4.966 e perfil de calibração
+│   ├── credijequitinhonha_calibration_profile.json
+│   ├── data_dictionary.md
+│   └── resolucao_4966_summary.md
 ├── dashboard/                # Aplicação Web Nativa (HTML5 / CSS3 / Vanilla JS)
 │   ├── index.html
 │   ├── styles.css
@@ -50,6 +62,8 @@ radar_4966/
 │       └── dashboard_data.json
 ├── src/
 │   ├── __init__.py
+│   ├── config.py             # Caminhos centrais (Medallion) e parâmetros normativos
+│   ├── pipeline.py           # Orquestrador CLI das camadas Raw, Interim e Processed
 │   ├── schemas/              # Modelos formais Pydantic V2 de todas as tabelas
 │   │   ├── __init__.py
 │   │   ├── dimensions.py
@@ -72,7 +86,9 @@ radar_4966/
     ├── test_ingestion.py
     ├── test_classifier_4966.py
     ├── test_analytics.py
-    └── test_reconciliation.py
+    ├── test_reconciliation.py
+    ├── test_data_architecture.py
+    └── test_pipeline.py
 ```
 
 ---
@@ -110,7 +126,7 @@ radar_4966/
 * **Objetivo:** Construir a interface web executiva interativa para a Diretoria, estritamente em HTML5 semântico, CSS3 corporativo puro e JavaScript Vanilla com Chart.js.
 * **Stack Principal:** HTML5, CSS3 Moderno (Custom Properties, CSS Grid, Flexbox), JavaScript Vanilla (ES6+, DOM, Fetch API), Chart.js (CDN/local). **ZERO DEPENDÊNCIA de React, Tailwind ou frameworks pesados.**
 * **Responsabilidades:**
-  * Implementar `index.html` contendo as 3 telas executivas: (1) Post Executivo & Benchmarking, (2) Anatomia do Risco 4.966 e (3) Safras & Simulador de Capital.
+  * Implementar `index.html` contendo as duas visões principais (Visão 1: Panorama Sistêmico Nacional com dados oficiais Bacen; Visão 2: Estudo de Caso Singular com as 3 abas executivas: Post Executivo & Benchmarking, Anatomia do Risco 4.966 e Safras & Simulador de Capital), além dos modais de Briefing da Diretoria, Matriz de Decisão Executiva, Glossário e exportação em PDF.
   * Implementar `styles.css` com paleta dark terminal bancária sóbria, tipografia profissional e layout 100% responsivo para monitores e tablets.
   * Implementar `app.js` com consumo dinâmico do `dashboard_data.json`, inicialização dos gráficos Chart.js, cruzamento dinâmico de séries e simulador What-If reativo no cliente.
 * **Critério de Sucesso:** A interface renderiza perfeitamente em navegador moderno sem qualquer erro de console e com recálculo instantâneo no slider de sensibilidade de capital.
@@ -125,7 +141,7 @@ Nenhum agente deve iniciar sua etapa sem que o artefato da etapa anterior tenha 
 | :--- | :--- | :--- | :--- |
 | **Etapa 1** | `@data-engineer` | `src/schemas/`, `src/ingestion/` e dados sintéticos validados | `uv run pytest tests/test_schemas.py tests/test_ingestion.py` |
 | **Etapa 2** | `@credit-risk-quant` | `src/staging/classifier_4966.py` | `uv run pytest tests/test_classifier_4966.py` |
-| **Etapa 3** | `@bi-architect` | `src/analytics/` e `dashboard/data/dashboard_data.json` | `uv run pytest tests/test_analytics.py tests/test_reconciliation.py` |
+| **Etapa 3** | `@bi-architect` | `src/analytics/`, `src/pipeline.py` e `dashboard/data/dashboard_data.json` | `uv run pytest tests/test_analytics.py tests/test_reconciliation.py tests/test_data_architecture.py tests/test_pipeline.py` |
 | **Etapa 4** | `@frontend-engineer` | `dashboard/index.html`, `styles.css`, `app.js` | Verificação do carregamento de dados e ausência de erros de console |
 
 ---
