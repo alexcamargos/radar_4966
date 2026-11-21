@@ -165,13 +165,14 @@ class FatoDREGerencialSchema(BaseModel):
 ### 3.3 Schemas das Tabelas Fato Externas (Bacen / Benchmarking)
 
 ```python
-class SegmentoIFDataEnum(str, Enum):
+class SegmentoIFDataEnum(StrEnum):
     COOPERATIVAS_SINGULARES = "Cooperativas Singulares"
     SNCC_CONSOLIDADO = "SNCC Consolidado"
     SFN_TOTAL = "SFN Total"
+    SICOOB_CREDIJEQUITINHONHA = "Sicoob Credijequitinhonha"
 
 
-class SegmentoREFEnum(str, Enum):
+class SegmentoREFEnum(StrEnum):
     SNCC = "SNCC"
     SFN = "SFN"
 
@@ -200,6 +201,8 @@ class FatoREFMacroBCBSchema(BaseModel):
     indice_cobertura_perda_esperada: Decimal = Field(..., max_digits=6, decimal_places=4, ge=Decimal("0.0000"))
     custo_credito_12m_percentual: Decimal = Field(..., max_digits=6, decimal_places=4, ge=Decimal("0.0000"), le=Decimal("1.0000"))
 ```
+
+Para o estudo regulatório de quebra estrutural da Resolução CMN 4.966 no SNCC (jan/2025), `src/schemas/facts.py` também define `PontoSerieQuebraSNCCSchema`, `CustoProvisaoBenchmarkSchema` e `EstudoQuebra4966SNCCSchema`.
 
 ---
 
@@ -388,12 +391,16 @@ Todas as métricas descritas a seguir devem ser calculadas no motor DuckDB e exp
 
 ## 6. Layout e Storytelling do Painel C-Level (HTML5 / CSS3 / Vanilla JS)
 
-O painel deve ser entregue como uma aplicação web nativa leve contida no diretório `dashboard/`:
-* `index.html`: Estrutura semântica das 3 visões executivas.
+O painel é entregue como uma aplicação web nativa leve contida no diretório `dashboard/`:
+* `index.html`: Estrutura semântica com duas visões principais alternáveis (`Visão 1: Panorama Sistêmico Nacional` com dados oficiais do Bacen e `Visão 2: Estudo de Caso Singular — Sicoob Credijequitinhonha` com as 3 abas executivas), além de modais interativos (*Briefing da Diretoria*, *Matriz de Decisão Executiva* e *Glossário & Regulação*) e exportação de relatório em PDF.
 * `styles.css`: Estilização corporativa sóbria (paleta escura bancária, design tokens, tipografia nativa Inter/Segoe UI, layouts CSS Grid e Flexbox responsivos).
 * `app.js`: Script Vanilla moderno para carregamento assíncrono do arquivo compilado `data/dashboard_data.json`, manipulação dinâmica dos cards e renderização de gráficos via Chart.js.
 
-### 6.1 Tela 1: Posicionamento Estratégico e Benchmarking (O Post Executivo)
+### 6.0 Visão 1: Panorama Sistêmico Nacional (SFN, Grandes Bancos & SNCC)
+* **Fonte:** 100% séries históricas oficiais do Banco Central do Brasil (IF.data e REF, 2020 a 06/2026).
+* **Componentes:** Cards macroprudenciais (Carteira SFN, Carteira SNCC e Cooperativas Singulares), séries comparativas de AP% e Provisão% e o estudo da quebra estrutural da Resolução CMN 4.966 em jan/2025 no SNCC (com cards de Custo de Provisão 12M do REF).
+
+### 6.1 Visão 2 — Aba 1: Posicionamento Estratégico e Benchmarking (O Post Executivo)
 * **KPI Header Cards:**
   1. `% Ativo Problemático` (com tag de status vs. média SNCC).
   2. `% Provisão Constituída` (com indicador visual de gap de cobertura).
@@ -406,7 +413,7 @@ O painel deve ser entregue como uma aplicação web nativa leve contida no diret
   * **Anotação Dinâmica:** Ponto exato da data em que a linha de Provisão cruzou abaixo da linha de AP.
 * **Régua de Cobertura vs. REF:** Gráfico de barra ou bullet chart comparando o índice de cobertura da singular com SNCC ($1,03\text{x}$) e SFN ($0,98\text{x}$).
 
-### 6.2 Tela 2: Anatomia do Risco e Antecipação (Resolução 4.966)
+### 6.2 Visão 2 — Aba 2: Anatomia do Risco e Antecipação (Resolução 4.966)
 * **Evolução de Estágios:** Gráfico de barras empilhadas / área temporal exibindo a transição de saldos entre Estágio 1, Estágio 2 (alerta precoce) e Estágio 3.
 * **Quebra da Origem do AP:** Gráfico de rosca categorizando:
   * Atraso Prolongado ($> 90$ dias).
@@ -414,7 +421,7 @@ O painel deve ser entregue como uma aplicação web nativa leve contida no diret
   * Deterioração de Rating e Alertas Preventivos (SICR).
 * **Dispersão por Linha de Crédito:** Scatter Plot de Crescimento da Carteira 12M versus Custo de Provisão 12M por modalidade.
 
-### 6.3 Tela 3: Curvas de Safra (Vintages) e Simulador de Capital
+### 6.3 Visão 2 — Aba 3: Curvas de Safra (Vintages) e Simulador de Capital
 * **Matriz de Safras (Vintage por MOB):** Gráfico de linhas com curvas de maturação por safra de concessão ($1, 3, 6, 12, 24$ meses).
 * **Simulador Interativo What-If de Capital (Vanilla JS):**
   * Slider de sensibilidade com ajuste dinâmico de $+0.5\%$ a $+3.0\%$ de estresse no Ativo Problemático.
@@ -427,8 +434,8 @@ O painel deve ser entregue como uma aplicação web nativa leve contida no diret
 Para assegurar testes determinísticos e reprodução auditável sem violar sigilo bancário:
 1. **Script de Geração:** `src/ingestion/synthetic_generator.py` gerará uma base histórica completa (24 meses) com semente aleatória reproduzível (`seed=42`).
 2. **Conciliação Estrita:** O gerador deve garantir matematicamente que para toda competência $t$:
-   $$\sum \text{Saldo\_Devedor\_Contabil} = \text{f\_DRE\_Gerencial.Saldo\_Carteira\_Total}$$
-   $$\sum \text{Saldo\_Provisao\_Constituida} = \text{f\_DRE\_Gerencial.Despesa\_Acumulada\_PDD}$$
+   $$\sum \text{Saldo\_Devedor\_Contabil} = \text{f\_DRE\_Gerencial.saldo\_carteira\_total}$$
+   $$\text{f\_DRE\_Gerencial.despesa\_liquida\_pdd\_mes} = \text{despesa\_pdd\_mes} - \text{recuperacao\_credito\_mes}$$
 3. **Casos de Teste Limítrofes Inclusos:** O conjunto sintético deve obrigatoriamente incluir contratos com:
    * Atraso de 35 dias com rebaixamento de rating (teste de Estágio 2);
    * Operação renegociada com 0 dias de atraso (teste de Estágio 3 / AP);
@@ -440,7 +447,7 @@ Para assegurar testes determinísticos e reprodução auditável sem violar sigi
 
 | Fase | Entregável Técnico | Stack / Ferramenta | Critério de Aceite Automatizado |
 | :--- | :--- | :--- | :--- |
-| **Fase 1: Ingestão e Validação** | Conectores IF.data, REF e gerador sintético determinístico com Schemas Pydantic. | Python 3.12, Pydantic V2, `uv` | `uv run pytest tests/test_ingestion.py` com 100% de sucesso. |
-| **Fase 2: Classificação 4.966** | Motor de enquadramento em Estágios 1, 2 e 3 e cálculo de AP e ECL. | DuckDB, Polars/Pandas | `uv run pytest tests/test_staging.py` cobrindo todas as regras da Res. 4.966. |
-| **Fase 3: Métricas e Agregação** | Pipeline de cálculo de CoR 12M, Vintages e exportação de `dashboard_data.json`. | DuckDB, Python | `uv run pytest tests/test_analytics.py` e conferência de conciliação contábil. |
-| **Fase 4: Frontend C-Level** | Dashboard executivo com as 3 telas estratégicas, storytelling e simulador What-If. | HTML5, CSS3 puro, Vanilla JS, Chart.js | Interface abre localmente sem erros de console e os dados batem com o JSON compilado. |
+| **Fase 1: Ingestão e Validação** | Conectores IF.data, REF e gerador sintético determinístico com Schemas Pydantic. | Python 3.12, Pydantic V2, `uv` | `uv run pytest tests/test_schemas.py tests/test_ingestion.py` com 100% de sucesso. |
+| **Fase 2: Classificação 4.966** | Motor de enquadramento em Estágios 1, 2 e 3 e cálculo de AP e ECL. | DuckDB, Polars/Pandas | `uv run pytest tests/test_classifier_4966.py` cobrindo todas as regras da Res. 4.966. |
+| **Fase 3: Métricas, Pipeline e Agregação** | Pipeline Medallion (`src/pipeline.py`), cálculo de CoR 12M, Vintages e exportação de `dashboard_data.json`. | DuckDB, PyArrow, Python | `uv run pytest tests/test_analytics.py tests/test_reconciliation.py tests/test_data_architecture.py tests/test_pipeline.py` com 100% de sucesso. |
+| **Fase 4: Frontend C-Level** | Dashboard executivo com Visão 1 (Sistêmica), Visão 2 (3 abas), modais e simulador What-If. | HTML5, CSS3 puro, Vanilla JS, Chart.js | Interface abre localmente sem erros de console e os dados batem com o JSON compilado. |
