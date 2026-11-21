@@ -5,6 +5,7 @@ benchmarking Bacen (IF.data/REF), safras (MOB) e parâmetros para o simulador de
 """
 
 import json
+import logging
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -16,6 +17,8 @@ from src.ingestion.ifdata_client import IFDataClient
 from src.ingestion.ref_client import REFClient
 from src.ingestion.synthetic_generator import SyntheticDataGenerator
 from src.staging.classifier_4966 import MotorClassificador4966
+
+logger = logging.getLogger(__name__)
 
 
 def converter_serializavel(obj: Any) -> Any:
@@ -158,7 +161,8 @@ def exportar_dashboard_data(
         try:
             with open(perfil_path, encoding="utf-8") as pf:
                 perfil_inst = json.load(pf)
-        except Exception:
+        except (OSError, json.JSONDecodeError) as exc:
+            logger.warning("Falha ao carregar perfil de calibração %s: %s", perfil_path, exc)
             perfil_inst = {}
 
     # 11. Consolidação final

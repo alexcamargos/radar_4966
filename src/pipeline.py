@@ -470,7 +470,7 @@ def main() -> None:
         elif args.stage == "all":
             res = run_full_pipeline(seed=args.seed)
             print("[OK] Pipeline completo executado com sucesso (Raw -> Interim -> Processed).")
-    except Exception as exc:
+    except (OSError, ValueError, RuntimeError, duckdb.Error) as exc:
         print(f"[ERRO] Falha na execução do pipeline: {exc}", file=sys.stderr)
         sys.exit(1)
 
