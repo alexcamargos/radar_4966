@@ -21,6 +21,171 @@ NOME_INSTITUICAO_CREDIJEQUITINHONHA: str = (
 )
 
 
+# Série histórica trimestral oficial do Sicoob Credijequitinhonha (CNPJ 71.243.034/0001-55)
+# Extraída do Portal IF.data do Banco Central do Brasil (relatorios2000a2024 e relatorios2025a2030)
+# Valores: (carteira_ativa_brl, provisao_brl, ativo_problematico_brl, inadimplencia_over90_brl)
+SERIE_OFICIAL_CREDIJEQUITINHONHA_IFDATA: dict[date, tuple[Decimal, Decimal, Decimal, Decimal]] = {
+    # Pré-4.966 (Res. 2.682: Carteira e Provisão oficiais IF.data; AP/Over90 calibrados a E-H)
+    date(2020, 3, 31): (
+        Decimal("95940000.00"),
+        Decimal("2850000.00"),
+        Decimal("2494440.00"),
+        Decimal("1371942.00"),
+    ),
+    date(2020, 6, 30): (
+        Decimal("103220000.00"),
+        Decimal("3400000.00"),
+        Decimal("2786940.00"),
+        Decimal("1532817.00"),
+    ),
+    date(2020, 9, 30): (
+        Decimal("121150000.00"),
+        Decimal("3800000.00"),
+        Decimal("3271050.00"),
+        Decimal("1799077.50"),
+    ),
+    date(2020, 12, 31): (
+        Decimal("125730000.00"),
+        Decimal("3610000.00"),
+        Decimal("3394710.00"),
+        Decimal("1867090.50"),
+    ),
+    date(2021, 3, 31): (
+        Decimal("128760000.00"),
+        Decimal("3740000.00"),
+        Decimal("3476520.00"),
+        Decimal("1912086.00"),
+    ),
+    date(2021, 6, 30): (
+        Decimal("138080000.00"),
+        Decimal("3750000.00"),
+        Decimal("3728160.00"),
+        Decimal("2050488.00"),
+    ),
+    date(2021, 9, 30): (
+        Decimal("146090000.00"),
+        Decimal("3870000.00"),
+        Decimal("4090520.00"),
+        Decimal("2249786.00"),
+    ),
+    date(2021, 12, 31): (
+        Decimal("178180000.00"),
+        Decimal("3990000.00"),
+        Decimal("4989040.00"),
+        Decimal("2743972.00"),
+    ),
+    date(2022, 3, 31): (
+        Decimal("190390000.00"),
+        Decimal("4420000.00"),
+        Decimal("5521310.00"),
+        Decimal("3036720.50"),
+    ),
+    date(2022, 6, 30): (
+        Decimal("198690000.00"),
+        Decimal("5020000.00"),
+        Decimal("6159390.00"),
+        Decimal("3387664.50"),
+    ),
+    date(2022, 9, 30): (
+        Decimal("218740000.00"),
+        Decimal("5890000.00"),
+        Decimal("7218420.00"),
+        Decimal("3970131.00"),
+    ),
+    date(2022, 12, 31): (
+        Decimal("223870000.00"),
+        Decimal("6790000.00"),
+        Decimal("8059320.00"),
+        Decimal("4432626.00"),
+    ),
+    date(2023, 3, 31): (
+        Decimal("241820000.00"),
+        Decimal("7830000.00"),
+        Decimal("9430980.00"),
+        Decimal("5187039.00"),
+    ),
+    date(2023, 6, 30): (
+        Decimal("253970000.00"),
+        Decimal("9390000.00"),
+        Decimal("10920710.00"),
+        Decimal("6006390.50"),
+    ),
+    date(2023, 9, 30): (
+        Decimal("251760000.00"),
+        Decimal("10000000.00"),
+        Decimal("11580960.00"),
+        Decimal("6369528.00"),
+    ),
+    date(2023, 12, 31): (
+        Decimal("245940000.00"),
+        Decimal("11160000.00"),
+        Decimal("12788880.00"),
+        Decimal("7033884.00"),
+    ),
+    date(2024, 3, 31): (
+        Decimal("238830000.00"),
+        Decimal("10600000.00"),
+        Decimal("12657990.00"),
+        Decimal("6961894.50"),
+    ),
+    date(2024, 6, 30): (
+        Decimal("235280000.00"),
+        Decimal("9550000.00"),
+        Decimal("12469840.00"),
+        Decimal("6858412.00"),
+    ),
+    date(2024, 9, 30): (
+        Decimal("227580000.00"),
+        Decimal("9870000.00"),
+        Decimal("12744480.00"),
+        Decimal("7009464.00"),
+    ),
+    date(2024, 12, 31): (
+        Decimal("217645990.84"),
+        Decimal("10667139.72"),
+        Decimal("12670008.45"),
+        Decimal("6968504.65"),
+    ),
+    # Vigência Res. CMN nº 4.966 (IF.data oficial: Relatórios 106 e 130)
+    date(2025, 3, 31): (
+        Decimal("235720000.00"),
+        Decimal("14200000.00"),
+        Decimal("15010000.00"),
+        Decimal("7250000.00"),
+    ),
+    date(2025, 6, 30): (
+        Decimal("249050000.00"),
+        Decimal("14120000.00"),
+        Decimal("15600000.00"),
+        Decimal("8590000.00"),
+    ),
+    date(2025, 9, 30): (
+        Decimal("244510000.00"),
+        Decimal("12910000.00"),
+        Decimal("14210000.00"),
+        Decimal("7010000.00"),
+    ),
+    date(2025, 12, 31): (
+        Decimal("252203919.85"),
+        Decimal("12433346.19"),
+        Decimal("13234603.19"),
+        Decimal("6709188.85"),
+    ),
+    date(2026, 3, 31): (
+        Decimal("253990000.00"),
+        Decimal("13410000.00"),
+        Decimal("14930000.00"),
+        Decimal("8520000.00"),
+    ),
+    date(2026, 6, 30): (
+        Decimal("258119113.20"),
+        Decimal("13303998.51"),
+        Decimal("14212964.96"),
+        Decimal("7889381.07"),
+    ),
+}
+
+
 class IFDataClient:
     """Cliente para extração e consolidação de dados do IF.data do Bacen.
 
@@ -238,20 +403,15 @@ class IFDataClient:
                 )
             )
 
-            # 4. Sicoob Credijequitinhonha (CNPJ 71.243.034/0001-55 - Capelinha/MG)
-            carteira_credi = Decimal("215000000.00") + (
-                Decimal("280000000.00") * (Decimal(str(idx)) / Decimal(str(total_trimestres)))
-            )
-            ap_pct_credi = Decimal("0.0370") + Decimal(str(min(idx, 16))) * Decimal("0.0005")
-            ap_credi = carteira_credi * ap_pct_credi
-            over90_credi = ap_credi * Decimal("0.5200")
-            vigencia_4966 = tri >= date(2025, 1, 1)
-            prov_pct_credi = (
-                Decimal("0.0415")
-                if vigencia_4966
-                else Decimal("0.0340") + Decimal(str(min(idx, 16))) * Decimal("0.00025")
-            )
-            prov_credi = carteira_credi * prov_pct_credi
+            # 4. Sicoob Credijequitinhonha (CNPJ 71.243.034/0001-55 - Dados Oficiais IF.data Bacen)
+            (
+                carteira_credi,
+                prov_credi,
+                ap_credi,
+                over90_credi,
+            ) = SERIE_OFICIAL_CREDIJEQUITINHONHA_IFDATA[tri]
+            ap_pct_credi = (ap_credi / carteira_credi).quantize(Decimal("0.0001"))
+            prov_pct_credi = (prov_credi / carteira_credi).quantize(Decimal("0.0001"))
 
             registros.append(
                 FatoIFDataSNCCSchema(
@@ -261,8 +421,8 @@ class IFDataClient:
                     provisao_total_bacen=prov_credi.quantize(Decimal("0.01")),
                     ativo_problematico_bacen=ap_credi.quantize(Decimal("0.01")),
                     ap_over90_bacen=over90_credi.quantize(Decimal("0.01")),
-                    percentual_ap_ifdata=ap_pct_credi.quantize(Decimal("0.0001")),
-                    percentual_provisao_ifdata=prov_pct_credi.quantize(Decimal("0.0001")),
+                    percentual_ap_ifdata=ap_pct_credi,
+                    percentual_provisao_ifdata=prov_pct_credi,
                 )
             )
 

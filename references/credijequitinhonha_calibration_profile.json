@@ -6,37 +6,64 @@
     "codigo_bcb": 71243034,
     "sede": "Capelinha - MG",
     "sistema": "Sicoob",
-    "classificacao_bacen": "Cooperativa Singular de Livre Admissão"
+    "segmento_prudencial": "S5",
+    "classificacao_bacen": "Cooperativa Singular de Livre Admissão",
+    "data_base_oficial": "2026-06-30"
   },
   "porte_financeiro_recente": {
-    "ativo_total_brl": 881780000.00,
-    "carteira_credito_classificada_brl": 495120000.00,
-    "patrimonio_referencia_pr_brl": 114850000.00,
-    "rwa_risco_credito_brl": 668400000.00,
-    "indice_basileia_pct": 17.18,
-    "sobras_liquidas_anuais_brl": 18450000.00
+    "ativo_total_brl": 881779950.78,
+    "carteira_credito_ativa_scr_brl": 258119113.20,
+    "operacoes_credito_bruto_brl": 255377271.92,
+    "carteira_credito_classificada_brl": 276402087.15,
+    "provisao_operacoes_credito_brl": 13303998.51,
+    "provisao_carteira_ampliada_brl": 15699109.08,
+    "ativo_problematico_brl": 14212964.96,
+    "inadimplencia_over90_brl": 7889381.07,
+    "patrimonio_liquido_brl": 167534326.89,
+    "patrimonio_referencia_pr_brl": 159368637.04,
+    "rwa_risco_credito_brl": 361827183.74,
+    "rwa_total_brl": 392260989.69,
+    "indice_basileia_pct": 40.63,
+    "sobras_liquidas_anuais_brl": 33894802.55,
+    "sobras_liquidas_2025_brl": 35208565.66,
+    "sobras_liquidas_1s2026_brl": 14265585.06,
+    "quantidade_clientes_ativos": 8909,
+    "quantidade_operacoes_ativas": 21173,
+    "ticket_medio_operacao_brl": 12190.96
   },
   "distribuicao_setorial_carteira_pct": {
-    "agropecuario": 42.0,
-    "comercial_capital_giro": 28.0,
-    "consumo_pessoa_fisica": 22.0,
-    "financiamento_habitacional": 8.0
+    "comercial_capital_giro": 62.14,
+    "agropecuario": 24.65,
+    "consumo_pessoa_fisica": 13.21,
+    "financiamento_habitacional": 0.0
+  },
+  "composicao_pf_pj_pct": {
+    "pessoa_juridica": 64.58,
+    "pessoa_fisica": 35.42
+  },
+  "carteiras_instrumentos_4966_pct": {
+    "c1": 11.59,
+    "c2": 57.73,
+    "c3": 21.54,
+    "c4": 1.48,
+    "c5": 7.66
   },
   "garantias_predominantes_pct": {
-    "alienacao_fiduciaria_e_penhor_agricola": 60.0,
-    "fidejussoria_aval": 28.0,
-    "limpa_sem_garantia_real": 12.0
+    "alienacao_fiduciaria_e_penhor_agricola": 48.0,
+    "fidejussoria_aval": 42.0,
+    "limpa_sem_garantia_real": 10.0
   },
   "transicao_resolucao_cmn_4966": {
     "data_marco": "2025-01-01",
-    "ajuste_balanco_abertura_brl": 3210000.00,
-    "taxa_provisao_pre_4966_pct": 3.75,
-    "taxa_provisao_pos_4966_pct": 4.15,
-    "impacto_patrimonio_liquido_pct": -2.75
+    "ajuste_balanco_abertura_brl": 3532860.00,
+    "taxa_provisao_pre_4966_pct": 4.96,
+    "taxa_provisao_pos_4966_pct": 6.10,
+    "taxa_provisao_atual_pct": 5.21,
+    "impacto_patrimonio_liquido_pct": -2.87
   },
   "fontes_calibracao": [
-    "Portal de Publicações Oficiais Sicoob Credijequitinhonha (Demonstrações Contábeis e Notas Explicativas Auditadas)",
-    "Banco Central do Brasil - Sistema IF.data (Séries Trimestrais de Cooperativas de Crédito)",
-    "Relatório de Estabilidade Financeira (REF) - Banco Central do Brasil"
+    "Banco Central do Brasil - Sistema IF.data (Dados Oficiais Individuais Código 71243034 - Datas-base 03/2020 a 06/2026)",
+    "Relatório de Estabilidade Financeira (REF) - Banco Central do Brasil",
+    "Portal de Publicações Oficiais Sicoob Credijequitinhonha (Demonstrações Contábeis Auditadas)"
   ]
 }
