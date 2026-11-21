@@ -386,30 +386,87 @@ class MotorAnaliticoDuckDB:
         ]
 
     def calcular_dispersao_por_linha(self, data_base: date) -> list[dict[str, Any]]:
-        """Calcula dispersão de crescimento de carteira e provisão por modalidade de crédito.
+        """Calcula dispersão de crescimento, risco e garantias por modalidade de crédito.
 
         Args:
             data_base: Competência de apuração atual.
 
         Returns:
-            Lista com indicadores de volume, provisão e taxa de risco por linha.
+            Lista com indicadores de volume, provisão, taxa de risco, garantia,
+            crescimento 12M, taxa de AP e médias ponderadas de PD e LGD por linha.
         """
         sql = """
+        WITH data_12m AS (
+            SELECT MAX(data_fechamento) AS dt_ref
+            FROM f_Carteira_Mensal
+            WHERE data_fechamento <= (? - INTERVAL 12 MONTH)
+        ),
+        atual AS (
+            SELECT
+                li.id_linha,
+                li.nome_linha,
+                li.grupo_modalidade,
+                li.tipo_garantia_predominante,
+                SUM(c.saldo_devedor_contabil) AS saldo_linha,
+                SUM(c.saldo_provisao_constituida) AS provisao_linha,
+                ROUND(
+                    SUM(c.saldo_provisao_constituida) /
+                    NULLIF(SUM(c.saldo_devedor_contabil), 0) * 100,
+                    2
+                ) AS taxa_risco_linha,
+                ROUND(
+                    SUM(CASE WHEN c.indicador_ativo_problematico = 1
+                        THEN c.saldo_devedor_contabil ELSE 0 END) /
+                    NULLIF(SUM(c.saldo_devedor_contabil), 0) * 100,
+                    2
+                ) AS taxa_ap_linha_pct,
+                ROUND(
+                    SUM(c.saldo_devedor_contabil * c.probabilidade_default_pd) /
+                    NULLIF(SUM(c.saldo_devedor_contabil), 0) * 100,
+                    2
+                ) AS pd_media_pct,
+                ROUND(
+                    SUM(c.saldo_devedor_contabil * c.loss_given_default_lgd) /
+                    NULLIF(SUM(c.saldo_devedor_contabil), 0) * 100,
+                    2
+                ) AS lgd_medio_pct
+            FROM f_Carteira_Mensal c
+            JOIN d_LinhaCredito li ON c.id_linha = li.id_linha
+            WHERE c.data_fechamento = ?
+            GROUP BY
+                li.id_linha,
+                li.nome_linha,
+                li.grupo_modalidade,
+                li.tipo_garantia_predominante
+        ),
+        anterior AS (
+            SELECT
+                c.id_linha,
+                SUM(c.saldo_devedor_contabil) AS saldo_12m
+            FROM f_Carteira_Mensal c
+            JOIN data_12m d ON c.data_fechamento = d.dt_ref
+            GROUP BY c.id_linha
+        )
         SELECT
-            li.id_linha,
-            li.nome_linha,
-            li.grupo_modalidade,
-            SUM(c.saldo_devedor_contabil) AS saldo_linha,
-            SUM(c.saldo_provisao_constituida) AS provisao_linha,
-            ROUND(SUM(c.saldo_provisao_constituida) /
-                NULLIF(SUM(c.saldo_devedor_contabil), 0) * 100, 2) AS taxa_risco_linha
-        FROM f_Carteira_Mensal c
-        JOIN d_LinhaCredito li ON c.id_linha = li.id_linha
-        WHERE c.data_fechamento = ?
-        GROUP BY li.id_linha, li.nome_linha, li.grupo_modalidade
-        ORDER BY saldo_linha DESC
+            a.id_linha,
+            a.nome_linha,
+            a.grupo_modalidade,
+            a.saldo_linha,
+            a.provisao_linha,
+            a.taxa_risco_linha,
+            a.tipo_garantia_predominante,
+            COALESCE(
+                ROUND(((a.saldo_linha - ant.saldo_12m) / NULLIF(ant.saldo_12m, 0)) * 100, 2),
+                0.00
+            ) AS crescimento_12m_pct,
+            a.taxa_ap_linha_pct,
+            a.pd_media_pct,
+            a.lgd_medio_pct
+        FROM atual a
+        LEFT JOIN anterior ant ON a.id_linha = ant.id_linha
+        ORDER BY a.saldo_linha DESC
         """
-        rows = self.con.execute(sql, [data_base]).fetchall()
+        rows = self.con.execute(sql, [data_base, data_base]).fetchall()
         return [
             {
                 "id_linha": r[0],
@@ -418,9 +475,296 @@ class MotorAnaliticoDuckDB:
                 "saldo_linha": Decimal(str(round(r[3], 2))),
                 "provisao_linha": Decimal(str(round(r[4], 2))),
                 "taxa_risco_linha": Decimal(str(r[5])),
+                "tipo_garantia_predominante": r[6],
+                "crescimento_12m_pct": Decimal(str(r[7])),
+                "taxa_ap_linha_pct": Decimal(str(r[8])),
+                "pd_media_pct": Decimal(str(r[9])),
+                "lgd_medio_pct": Decimal(str(r[10])),
             }
             for r in rows
         ]
+
+    def calcular_resumo_ecl_por_estagio(self, data_base: date) -> list[dict[str, Any]]:
+        """Calcula os parâmetros médios ponderados de ECL (PD, LGD, EAD) por Estágio 4.966.
+
+        Args:
+            data_base: Competência contábil avaliada.
+
+        Returns:
+            Lista ordenada pelos Estágios 1, 2 e 3 contendo quantidade de contratos,
+            saldo devedor, participação na carteira, PD média, LGD médio, ECL estimada,
+            provisão constituída e taxa de cobertura do estágio.
+        """
+        sql = """
+        WITH total_cart AS (
+            SELECT NULLIF(SUM(saldo_devedor_contabil), 0) AS total_saldo
+            FROM f_Carteira_Mensal
+            WHERE data_fechamento = ?
+        )
+        SELECT
+            c.estagio_contabil,
+            COUNT(*) AS qtd_contratos,
+            SUM(c.saldo_devedor_contabil) AS saldo_devedor,
+            ROUND(
+                SUM(c.saldo_devedor_contabil) / MAX(t.total_saldo) * 100,
+                2
+            ) AS percentual_carteira,
+            ROUND(
+                SUM(c.saldo_devedor_contabil * c.probabilidade_default_pd) /
+                NULLIF(SUM(c.saldo_devedor_contabil), 0) * 100,
+                2
+            ) AS pd_media_ponderada_pct,
+            ROUND(
+                SUM(c.saldo_devedor_contabil * c.loss_given_default_lgd) /
+                NULLIF(SUM(c.saldo_devedor_contabil), 0) * 100,
+                2
+            ) AS lgd_medio_ponderado_pct,
+            SUM(
+                c.saldo_devedor_contabil *
+                c.probabilidade_default_pd *
+                c.loss_given_default_lgd
+            ) AS ecl_estimada,
+            SUM(c.saldo_provisao_constituida) AS provisao_constituida,
+            ROUND(
+                SUM(c.saldo_provisao_constituida) /
+                NULLIF(SUM(c.saldo_devedor_contabil), 0) * 100,
+                2
+            ) AS taxa_cobertura_estagio_pct
+        FROM f_Carteira_Mensal c
+        CROSS JOIN total_cart t
+        WHERE c.data_fechamento = ?
+        GROUP BY c.estagio_contabil
+        ORDER BY c.estagio_contabil
+        """
+        rows = self.con.execute(sql, [data_base, data_base]).fetchall()
+        return [
+            {
+                "estagio": int(r[0]),
+                "qtd_contratos": int(r[1]),
+                "saldo_devedor": Decimal(str(round(r[2], 2))),
+                "percentual_carteira": Decimal(str(r[3])),
+                "pd_media_ponderada_pct": Decimal(str(r[4])),
+                "lgd_medio_ponderado_pct": Decimal(str(r[5])),
+                "ecl_estimada": Decimal(str(round(r[6], 2))),
+                "provisao_constituida": Decimal(str(round(r[7], 2))),
+                "taxa_cobertura_estagio_pct": Decimal(str(r[8])),
+            }
+            for r in rows
+        ]
+
+    def calcular_matriz_migracao_estagios(self, data_base: date) -> dict[str, Any]:
+        """Calcula a matriz de transição mensal (roll-rate) entre os Estágios 1, 2 e 3.
+
+        Compara o enquadramento dos contratos na competência imediatamente anterior
+        com a competência de referência.
+
+        Args:
+            data_base: Competência de destino para análise de migração.
+
+        Returns:
+            Dicionário com datas de referência, células da matriz 3x3 e totais
+            consolidados de deterioração SICR, novos defaults e curas.
+        """
+        res_prev = self.con.execute(
+            "SELECT MAX(data_fechamento) FROM f_Carteira_Mensal WHERE data_fechamento < ?",
+            [data_base],
+        ).fetchone()
+        data_anterior: date | None = res_prev[0] if res_prev else None
+        if data_anterior is None:
+            return {
+                "data_origem": None,
+                "data_destino": data_base,
+                "celulas": [],
+                "resumo": {
+                    "estavel_contratos": 0,
+                    "estavel_saldo": Decimal("0.00"),
+                    "deterioracao_sicr_contratos": 0,
+                    "deterioracao_sicr_saldo": Decimal("0.00"),
+                    "default_novo_contratos": 0,
+                    "default_novo_saldo": Decimal("0.00"),
+                    "cura_contratos": 0,
+                    "cura_saldo": Decimal("0.00"),
+                },
+            }
+
+        sql = """
+        WITH origem AS (
+            SELECT
+                id_contrato,
+                estagio_contabil AS estagio_origem,
+                saldo_devedor_contabil AS saldo_origem
+            FROM f_Carteira_Mensal
+            WHERE data_fechamento = ?
+        ),
+        destino AS (
+            SELECT
+                id_contrato,
+                estagio_contabil AS estagio_destino,
+                saldo_devedor_contabil AS saldo_destino
+            FROM f_Carteira_Mensal
+            WHERE data_fechamento = ?
+        ),
+        totais_origem AS (
+            SELECT
+                o.estagio_origem,
+                SUM(d.saldo_destino) AS saldo_total_origem
+            FROM origem o
+            JOIN destino d ON o.id_contrato = d.id_contrato
+            GROUP BY o.estagio_origem
+        )
+        SELECT
+            o.estagio_origem,
+            d.estagio_destino,
+            COUNT(*) AS qtd_contratos,
+            SUM(d.saldo_destino) AS saldo_atual,
+            ROUND(
+                SUM(d.saldo_destino) / NULLIF(MAX(t.saldo_total_origem), 0) * 100,
+                2
+            ) AS percentual_origem
+        FROM origem o
+        JOIN destino d ON o.id_contrato = d.id_contrato
+        JOIN totais_origem t ON o.estagio_origem = t.estagio_origem
+        GROUP BY o.estagio_origem, d.estagio_destino
+        ORDER BY o.estagio_origem, d.estagio_destino
+        """
+        rows = self.con.execute(sql, [data_anterior, data_base]).fetchall()
+
+        mapa_celulas: dict[tuple[int, int], tuple[int, Decimal, Decimal]] = {
+            (int(r[0]), int(r[1])): (
+                int(r[2]),
+                Decimal(str(round(r[3], 2))),
+                Decimal(str(r[4])),
+            )
+            for r in rows
+        }
+
+        celulas: list[dict[str, Any]] = []
+        estavel_contratos = 0
+        estavel_saldo = Decimal("0.00")
+        sicr_contratos = 0
+        sicr_saldo = Decimal("0.00")
+        default_contratos = 0
+        default_saldo = Decimal("0.00")
+        cura_contratos = 0
+        cura_saldo = Decimal("0.00")
+
+        for orig in (1, 2, 3):
+            for dest in (1, 2, 3):
+                qtd, saldo, pct = mapa_celulas.get(
+                    (orig, dest), (0, Decimal("0.00"), Decimal("0.00"))
+                )
+                celulas.append(
+                    {
+                        "estagio_origem": orig,
+                        "estagio_destino": dest,
+                        "qtd_contratos": qtd,
+                        "saldo_atual": saldo,
+                        "percentual_origem": pct,
+                    }
+                )
+                if orig == dest:
+                    estavel_contratos += qtd
+                    estavel_saldo += saldo
+                elif orig == 1 and dest == 2:
+                    sicr_contratos += qtd
+                    sicr_saldo += saldo
+                elif dest == 3 and orig < 3:
+                    default_contratos += qtd
+                    default_saldo += saldo
+                elif dest < orig:
+                    cura_contratos += qtd
+                    cura_saldo += saldo
+
+        return {
+            "data_origem": data_anterior,
+            "data_destino": data_base,
+            "celulas": celulas,
+            "resumo": {
+                "estavel_contratos": estavel_contratos,
+                "estavel_saldo": estavel_saldo,
+                "deterioracao_sicr_contratos": sicr_contratos,
+                "deterioracao_sicr_saldo": sicr_saldo,
+                "default_novo_contratos": default_contratos,
+                "default_novo_saldo": default_saldo,
+                "cura_contratos": cura_contratos,
+                "cura_saldo": cura_saldo,
+            },
+        }
+
+    def calcular_ponte_dre_capital_12m(self, data_base: date) -> dict[str, Any]:
+        """Agrega a ponte econômico-financeira de 12 meses entre DRE, Sobras e Capital.
+
+        Consolida despesa bruta de PDD, recuperações de crédito, despesa líquida,
+        sobras acumuladas em 12 meses, Patrimônio de Referência, RWA e Índice de Basileia.
+
+        Args:
+            data_base: Competência final da janela móvel de 12 meses.
+
+        Returns:
+            Dicionário com indicadores contábeis e prudenciais conciliados em Decimal.
+
+        Raises:
+            ValueError: Se não houver lançamentos na DRE até a data-base informada.
+        """
+        sql_12m = """
+        WITH janela AS (
+            SELECT *
+            FROM f_DRE_Gerencial
+            WHERE data_fechamento <= ?
+            ORDER BY data_fechamento DESC
+            LIMIT 12
+        )
+        SELECT
+            COALESCE(SUM(despesa_pdd_mes), 0.0) AS despesa_bruta_12m,
+            COALESCE(SUM(recuperacao_credito_mes), 0.0) AS recuperacao_12m,
+            COALESCE(SUM(despesa_liquida_pdd_mes), 0.0) AS despesa_liquida_12m,
+            COALESCE(SUM(sobras_liquidas_exercicio), 0.0) AS sobras_12m,
+            COUNT(*) AS meses_janela
+        FROM janela
+        """
+        res_12m = self.con.execute(sql_12m, [data_base]).fetchone()
+        res_atu = self.con.execute(
+            """
+            SELECT
+                sobras_liquidas_exercicio,
+                patrimonio_referencia_pr,
+                rwa_risco_credito,
+                saldo_carteira_total
+            FROM f_DRE_Gerencial
+            WHERE data_fechamento = ?
+            """,
+            [data_base],
+        ).fetchone()
+
+        if not res_12m or not res_atu or int(res_12m[4]) == 0:
+            raise ValueError(f"Nenhum lançamento de DRE encontrado para a competência {data_base}.")
+
+        desp_bruta = Decimal(str(round(res_12m[0], 2)))
+        recup = Decimal(str(round(res_12m[1], 2)))
+        desp_liq = Decimal(str(round(res_12m[2], 2)))
+        sobras_12m = Decimal(str(round(res_12m[3], 2)))
+        sobras_mes = Decimal(str(round(res_atu[0], 2)))
+        pr = Decimal(str(round(res_atu[1], 2)))
+        rwa = Decimal(str(round(res_atu[2], 2)))
+        carteira = Decimal(str(round(res_atu[3], 2)))
+
+        basileia = round((pr / rwa) * Decimal("100.00"), 2) if rwa > 0 else Decimal("0.00")
+        margem_solvencia = basileia - Decimal("10.50")
+
+        return {
+            "data_base": data_base,
+            "meses_janela": int(res_12m[4]),
+            "despesa_bruta_pdd_12m": desp_bruta,
+            "recuperacao_credito_12m": recup,
+            "despesa_liquida_pdd_12m": desp_liq,
+            "sobras_liquidas_12m": sobras_12m,
+            "sobras_mes_atual": sobras_mes,
+            "patrimonio_referencia": pr,
+            "rwa_risco_credito": rwa,
+            "saldo_carteira_total": carteira,
+            "indice_basileia_pct": basileia,
+            "margem_solvencia_pp": margem_solvencia,
+        }
 
     def auditar_conciliacao_carteira_balancete(self) -> list[dict[str, Any]]:
         """Compara e audita a conciliação ao centavo entre a carteira e o balancete DRE.

@@ -89,7 +89,7 @@ def exportar_dashboard_data(
         item["despesa_pdd_12m"] = mapa_despesa.get(dt, Decimal("0.00"))
         item["media_carteira_12m"] = mapa_media.get(dt, Decimal("0.00"))
         item["vigencia_4966"] = dt >= data_marco_4966
-        item["marco_transicao_4966"] = (dt.year == 2025 and dt.month == 1)
+        item["marco_transicao_4966"] = dt.year == 2025 and dt.month == 1
         item["regime_normativo"] = (
             "Resolução CMN nº 4.966 (Vigência Plena)"
             if dt >= data_marco_4966
@@ -110,10 +110,13 @@ def exportar_dashboard_data(
     dados_ref = ref_cli.obter_dados_ref()
     estudo_quebra_sncc = ref_cli.obter_estudo_quebra_4966_sncc()
 
-    # 7. Distribuição de Estágios e Decomposição do AP
+    # 7. Distribuição de Estágios, Parâmetros ECL, Migração e Decomposição do AP
     dist_estagios = motor.calcular_distribuicao_estagios(data_base_recente)
+    resumo_ecl_estagio = motor.calcular_resumo_ecl_por_estagio(data_base_recente)
+    matriz_migracao = motor.calcular_matriz_migracao_estagios(data_base_recente)
     decomposicao_ap = motor.calcular_decomposicao_ap(data_base_recente)
     dispersao_linhas = motor.calcular_dispersao_por_linha(data_base_recente)
+    ponte_dre_capital = motor.calcular_ponte_dre_capital_12m(data_base_recente)
 
     # Evolução mensal dos 3 estágios
     evolucao_estagios_mensal: list[dict[str, Any]] = []
@@ -144,14 +147,19 @@ def exportar_dashboard_data(
     ultimo_rwa = ultimo_dre.rwa_risco_credito
     ind_capital = round((ultimo_pr / ultimo_rwa) * Decimal("100.00"), 2)
 
+    estagio_3_ecl = next((e for e in resumo_ecl_estagio if e["estagio"] == 3), None)
+    lgd_medio_ap = estagio_3_ecl["lgd_medio_ponderado_pct"] if estagio_3_ecl else Decimal("50.00")
+
     capital_base = {
         "sobras_atuais": ultimo_dre.sobras_liquidas_exercicio,
+        "sobras_anuais_12m": ponte_dre_capital["sobras_liquidas_12m"],
         "patrimonio_referencia": ultimo_pr,
         "rwa_risco_credito": ultimo_rwa,
         "indice_capital_atual_pct": ind_capital,
         "carteira_total": ultimo_dre.saldo_carteira_total,
         "provisao_atual": kpis_fechamento["saldo_provisao_constituida"],
         "ativo_problematico_atual": kpis_fechamento["saldo_ativo_problematico"],
+        "lgd_medio_ap_pct": lgd_medio_ap,
     }
 
     # 10. Perfil Institucional e Calibração Regional
@@ -193,9 +201,12 @@ def exportar_dashboard_data(
         "benchmarking_ref": [r.model_dump() for r in dados_ref],
         "estudo_impacto_4966_sncc": estudo_quebra_sncc.model_dump(),
         "distribuicao_estagios_atual": dist_estagios,
+        "resumo_ecl_por_estagio": resumo_ecl_estagio,
+        "matriz_migracao_estagios": matriz_migracao,
         "evolucao_estagios_mensal": evolucao_estagios_mensal,
         "decomposicao_ap": decomposicao_ap,
         "dispersao_linhas": dispersao_linhas,
+        "ponte_dre_capital_12m": ponte_dre_capital,
         "matriz_safras_vintages": vintages,
         "matriz_safras_anuais": vintages_anuais,
         "simulador_capital_base": capital_base,
