@@ -135,9 +135,7 @@ def test_motor_analitico_decomposicao_ap_terminologia_4966() -> None:
     assert "percentual_deterioracao_insolvencia" in dec
     assert "saldo_outros_preventivos" in dec  # retrocompatibilidade
     soma_fatias = (
-        dec["saldo_over90"]
-        + dec["saldo_renegociacao"]
-        + dec["saldo_deterioracao_insolvencia"]
+        dec["saldo_over90"] + dec["saldo_renegociacao"] + dec["saldo_deterioracao_insolvencia"]
     )
     assert soma_fatias == dec["total_ativo_problematico"]
 
@@ -161,6 +159,11 @@ def test_exportar_dashboard_data(tmp_path: Path) -> None:
     assert "matriz_safras_anuais" in dados
     assert "simulador_capital_base" in dados
     assert "estudo_impacto_4966_sncc" in dados
+    assert "resumo_ecl_por_estagio" in dados
+    assert "matriz_migracao_estagios" in dados
+    assert "ponte_dre_capital_12m" in dados
+    assert "sobras_anuais_12m" in dados["simulador_capital_base"]
+    assert "lgd_medio_ap_pct" in dados["simulador_capital_base"]
 
     estudo = dados["estudo_impacto_4966_sncc"]
     assert estudo["titulo"] == "A 4.966 é a culpada?"
@@ -180,3 +183,96 @@ def test_exportar_dashboard_data(tmp_path: Path) -> None:
         carregado["estudo_impacto_4966_sncc"]["custos_provisao_periodos"][0]["custo_provisao_pct"]
         == 4.2
     )
+    assert len(carregado["resumo_ecl_por_estagio"]) == 3
+    assert len(carregado["matriz_migracao_estagios"]["celulas"]) == 9
+
+
+def test_motor_analitico_resumo_ecl_por_estagio() -> None:
+    """Valida a decomposição de PD, LGD, EAD e ECL por Estágio da Res. CMN 4.966."""
+    gen = SyntheticDataGenerator(seed=42)
+    base = gen.gerar_base_completa()
+
+    motor = MotorAnaliticoDuckDB()
+    motor.carregar_dados(
+        calendario=base["d_Calendario"],
+        associados=base["d_Associado"],
+        linhas=base["d_LinhaCredito"],
+        carteira=base["f_Carteira_Mensal"],
+        dre=base["f_DRE_Gerencial"],
+    )
+
+    data_base = base["d_Calendario"][-1].data
+    kpis = motor.calcular_kpis_fechamento(data_base)
+    resumo = motor.calcular_resumo_ecl_por_estagio(data_base)
+
+    assert [r["estagio"] for r in resumo] == [1, 2, 3]
+    soma_saldos = sum((r["saldo_devedor"] for r in resumo), Decimal("0.00"))
+    assert soma_saldos == kpis["carteira_ativa"]
+    assert all(r["pd_media_ponderada_pct"] >= Decimal("0.00") for r in resumo)
+    assert all(r["lgd_medio_ponderado_pct"] > Decimal("0.00") for r in resumo)
+
+
+def test_motor_analitico_matriz_migracao_estagios() -> None:
+    """Valida o cálculo da matriz 3x3 de transição mensal (roll-rate) de estágios."""
+    gen = SyntheticDataGenerator(seed=42)
+    base = gen.gerar_base_completa()
+
+    motor = MotorAnaliticoDuckDB()
+    motor.carregar_dados(
+        calendario=base["d_Calendario"],
+        associados=base["d_Associado"],
+        linhas=base["d_LinhaCredito"],
+        carteira=base["f_Carteira_Mensal"],
+        dre=base["f_DRE_Gerencial"],
+    )
+
+    data_base = base["d_Calendario"][-1].data
+    matriz = motor.calcular_matriz_migracao_estagios(data_base)
+
+    assert matriz["data_destino"] == data_base
+    assert matriz["data_origem"] is not None
+    assert len(matriz["celulas"]) == 9
+    resumo = matriz["resumo"]
+    total_contratos_celulas = sum(c["qtd_contratos"] for c in matriz["celulas"])
+    total_resumo = (
+        resumo["estavel_contratos"]
+        + resumo["deterioracao_sicr_contratos"]
+        + resumo["default_novo_contratos"]
+        + resumo["cura_contratos"]
+    )
+    assert total_contratos_celulas == total_resumo
+    assert total_contratos_celulas > 0
+
+
+def test_motor_analitico_ponte_dre_capital_e_dispersao_enriquecida() -> None:
+    """Valida a ponte DRE-Capital 12M e os atributos de garantia/crescimento por linha."""
+    gen = SyntheticDataGenerator(seed=42)
+    base = gen.gerar_base_completa()
+
+    motor = MotorAnaliticoDuckDB()
+    motor.carregar_dados(
+        calendario=base["d_Calendario"],
+        associados=base["d_Associado"],
+        linhas=base["d_LinhaCredito"],
+        carteira=base["f_Carteira_Mensal"],
+        dre=base["f_DRE_Gerencial"],
+    )
+
+    data_base = base["d_Calendario"][-1].data
+    ponte = motor.calcular_ponte_dre_capital_12m(data_base)
+
+    assert ponte["meses_janela"] == 12
+    assert (
+        ponte["despesa_bruta_pdd_12m"] - ponte["recuperacao_credito_12m"]
+        == ponte["despesa_liquida_pdd_12m"]
+    )
+    assert ponte["sobras_liquidas_12m"] > ponte["sobras_mes_atual"]
+    assert ponte["indice_basileia_pct"] > Decimal("10.50")
+
+    dispersao = motor.calcular_dispersao_por_linha(data_base)
+    assert len(dispersao) > 0
+    for linha in dispersao:
+        assert "tipo_garantia_predominante" in linha
+        assert "crescimento_12m_pct" in linha
+        assert "taxa_ap_linha_pct" in linha
+        assert "lgd_medio_pct" in linha
