@@ -48,22 +48,26 @@ def test_ifdata_client_filtro_data() -> None:
 
 
 def test_ifdata_client_obter_dados_credijequitinhonha() -> None:
-    """Verifica a extração das séries exclusivas do Sicoob Credijequitinhonha no IF.data."""
+    """Verifica a extração das séries oficiais do Sicoob Credijequitinhonha no IF.data."""
     cliente = IFDataClient()
     dados_singular = cliente.obter_dados_credijequitinhonha()
 
     assert len(dados_singular) == 26  # 26 trimestres de 2020 a 2026
     for item in dados_singular:
         assert item.segmento_analise == SegmentoIFDataEnum.SICOOB_CREDIJEQUITINHONHA
-        assert item.carteira_total_bacen > Decimal("200000000.00")
-        assert item.provisao_total_bacen > Decimal("5000000.00")
-        assert Decimal("0.0300") <= item.percentual_ap_ifdata <= Decimal("0.0600")
+        assert item.carteira_total_bacen >= Decimal("95000000.00")
+        assert item.provisao_total_bacen >= Decimal("2800000.00")
+        assert Decimal("0.0200") <= item.percentual_ap_ifdata <= Decimal("0.0700")
 
-    # Filtro pontual por competência trimestral
+    # Filtro pontual pela última data-base oficial (06/2026)
     data_filtro = date(2026, 6, 30)
     dado_recente = cliente.obter_dados_credijequitinhonha(data_trimestre=data_filtro)
     assert len(dado_recente) == 1
     assert dado_recente[0].data_trimestre == data_filtro
+    assert dado_recente[0].carteira_total_bacen == Decimal("258119113.20")
+    assert dado_recente[0].provisao_total_bacen == Decimal("13303998.51")
+    assert dado_recente[0].ativo_problematico_bacen == Decimal("14212964.96")
+    assert dado_recente[0].ap_over90_bacen == Decimal("7889381.07")
 
 
 def test_ifdata_client_com_mock_http(mocker: MockerFixture) -> None:
@@ -267,6 +271,77 @@ def test_synthetic_generator_pd_estagio_3() -> None:
             f"Contrato {c.id_contrato} em Estágio 3 com PD incorreta: {c.probabilidade_default_pd}"
         )
         assert c.indicador_ativo_problematico == 1
+
+
+def test_synthetic_generator_alinhamento_ifdata_credijequitinhonha() -> None:
+    """Certifica aderência do motor sintético ao balanço, mix e capital oficiais do IF.data."""
+    gen = SyntheticDataGenerator(seed=42)
+    ds = gen.gerar_dataset_completo()
+
+    ultima_data = date(2026, 6, 30)
+    contratos_ult = [c for c in ds.carteira_mensal if c.data_fechamento == ultima_data]
+    dre_ult = next(d for d in ds.dre_gerencial if d.data_fechamento == ultima_data)
+    linhas_map = {li.id_linha: li for li in ds.linhas_credito}
+    assocs_map = {a.id_associado: a for a in ds.associados}
+
+    total_cart = sum((c.saldo_devedor_contabil for c in contratos_ult), Decimal("0.00"))
+    total_ap = sum(
+        (c.saldo_devedor_contabil for c in contratos_ult if c.indicador_ativo_problematico == 1),
+        Decimal("0.00"),
+    )
+    total_over90 = sum((c.saldo_vencido_over90 for c in contratos_ult), Decimal("0.00"))
+    total_prov = sum((c.saldo_provisao_constituida for c in contratos_ult), Decimal("0.00"))
+
+    # Porte e capital idênticos às demonstrações públicas IF.data 06/2026
+    assert abs(total_cart - Decimal("258119113.20")) < Decimal("100.00")
+    assert dre_ult.patrimonio_referencia_pr == Decimal("159368637.04")
+    assert dre_ult.rwa_risco_credito == Decimal("392260989.69")
+    basileia = (dre_ult.patrimonio_referencia_pr / dre_ult.rwa_risco_credito) * Decimal("100")
+    assert Decimal("40.50") <= basileia <= Decimal("40.80")
+
+    # Composição por modalidade (Giro ~62%, Rural ~25%, Consumo ~13%, Habitacional 0%)
+    saldo_giro = sum(
+        (
+            c.saldo_devedor_contabil
+            for c in contratos_ult
+            if linhas_map[c.id_linha].grupo_modalidade.value == "Capital de Giro"
+        ),
+        Decimal("0.00"),
+    )
+    saldo_rural = sum(
+        (
+            c.saldo_devedor_contabil
+            for c in contratos_ult
+            if linhas_map[c.id_linha].grupo_modalidade.value == "Credito Rural"
+        ),
+        Decimal("0.00"),
+    )
+    saldo_consumo = sum(
+        (
+            c.saldo_devedor_contabil
+            for c in contratos_ult
+            if linhas_map[c.id_linha].grupo_modalidade.value == "Consumo"
+        ),
+        Decimal("0.00"),
+    )
+    saldo_pj = sum(
+        (
+            c.saldo_devedor_contabil
+            for c in contratos_ult
+            if assocs_map[c.id_associado].tipo_pessoa.value == "PJ"
+        ),
+        Decimal("0.00"),
+    )
+
+    assert Decimal("0.58") <= saldo_giro / total_cart <= Decimal("0.66")
+    assert Decimal("0.21") <= saldo_rural / total_cart <= Decimal("0.29")
+    assert Decimal("0.10") <= saldo_consumo / total_cart <= Decimal("0.17")
+    assert Decimal("0.60") <= saldo_pj / total_cart <= Decimal("0.69")
+
+    # Indicadores de risco (AP ~5,5%, Provisão ~5,2%, Over90/AP ~55%)
+    assert Decimal("0.048") <= total_ap / total_cart <= Decimal("0.064")
+    assert Decimal("0.047") <= total_prov / total_cart <= Decimal("0.058")
+    assert Decimal("0.48") <= total_over90 / total_ap <= Decimal("0.65")
 
 
 def test_ref_client_obter_estudo_quebra_4966_sncc() -> None:
