@@ -139,3 +139,14 @@ O pipeline `src/pipeline.py` materializa os dados nas três camadas físicas con
 * **Raw (`data/raw/`):** Arquivos originais JSON/JSONL (`singular/`, `bacen/ifdata/`, `bacen/ref/`) acompanhados de `manifest_sha256.json`.
 * **Interim (`data/interim/`):** Arquivos Parquet validados via Pydantic V2 (`calendario_staging.parquet`, `associados_staging.parquet`, `linhas_credito_staging.parquet`, `carteira_staging.parquet`, `dre_staging.parquet`, `ifdata_staging.parquet`, `ref_staging.parquet`).
 * **Processed (`data/processed/`):** Banco analítico `radar_4966.duckdb`, arquivo `dashboard_data.json` e marts em `data/processed/marts/` (`f_carteira_mensal.parquet`, `f_dre_gerencial.parquet`, `f_ifdata_sncc.parquet`, `f_ref_macro_bcb.parquet`, `vintages_mob.parquet`, `metricas_consolidadas.parquet`).
+
+---
+
+## 6. Estruturas Analíticas Consolidadas (`dashboard_data.json`)
+
+Além das tabelas do esquema estrela, o exportador `src/analytics/data_exporter.py` consolida quatro visões derivadas em DuckDB para consumo direto pelo painel executivo:
+
+* **`resumo_ecl_por_estagio`:** Agregação por `estagio` (`1`, `2`, `3`) contendo `qtd_contratos`, `saldo_devedor`, `percentual_carteira`, `pd_media_ponderada_pct`, `lgd_medio_ponderado_pct`, `ecl_estimada`, `provisao_constituida` e `taxa_cobertura_estagio_pct`.
+* **`matriz_migracao_estagios`:** Matriz *roll-rate* mensal 3x3 (`data_origem`, `data_destino`, `celulas` com `estagio_origem`, `estagio_destino`, `qtd_contratos`, `saldo_atual`, `percentual_origem`) e `resumo` de contratos e saldos para `estavel`, `deterioracao_sicr`, `default_novo` e `cura`.
+* **`ponte_dre_capital_12m`:** Janela móvel de 12 meses conectando `despesa_bruta_pdd_12m`, `recuperacao_credito_12m`, `despesa_liquida_pdd_12m`, `sobras_liquidas_12m`, `sobras_mes_atual`, `patrimonio_referencia`, `rwa_risco_credito`, `saldo_carteira_total`, `indice_basileia_pct` e `margem_solvencia_pp`.
+* **`dispersao_linhas`:** Visão por modalidade de crédito com `saldo_linha`, `provisao_linha`, `taxa_risco_linha`, `tipo_garantia_predominante`, `crescimento_12m_pct`, `taxa_ap_linha_pct`, `pd_media_pct` e `lgd_medio_pct`.
