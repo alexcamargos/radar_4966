@@ -47,6 +47,7 @@ select = [
     "D",    # pydocstyle (docstrings)
     "UP",   # pyupgrade (modernização de sintaxe Python 3.12)
     "B",    # flake8-bugbear
+    "BLE001",  # blind-except
     "SIM",  # flake8-simplify
     "RUF",  # regras específicas do Ruff
 ]
