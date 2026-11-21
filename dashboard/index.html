@@ -1,61 +1,76 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Radar 4966 | Sicoob Credijequitinhonha</title>
+  <title>Radar 4966 | Inteligência em Risco de Crédito e Capital</title>
   <link rel="stylesheet" href="styles.css">
-  <!-- Chart.js para visualizações gráficas de alta performance -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-  <!-- Cabeçalho Executivo -->
+  <!-- Cabeçalho Executivo Compacto -->
   <header class="header-container">
-    <div class="header-branding">
-      <div class="brand-row">
-        <span class="brand-badge" id="badge-mode-type">Visão 1: Panorama Sistêmico Bacen</span>
-        <span class="brand-badge secondary">Resolução CMN nº 4.966 / IFRS 9</span>
-        <span class="brand-badge highlight">IF.data &amp; REF Bacen</span>
+    <div class="header-inner">
+      <div class="header-branding">
+        <div class="brand-row">
+          <span class="brand-badge" id="badge-mode-type">Visão 1: Panorama Sistêmico Bacen</span>
+          <span class="brand-badge secondary">Res. CMN nº 4.966 / IFRS 9</span>
+          <span class="brand-badge highlight">Res. BCB nº 352</span>
+        </div>
+        <h1 class="header-title" id="main-header-title">Radar 4966 — Panorama Sistêmico Nacional</h1>
+        <p class="header-subtitle" id="main-header-subtitle">Inteligência Macroprudencial de Crédito | SFN, Grandes Bancos e Sistema Cooperativo (SNCC) | Séries Oficiais Bacen 2020 a 06/2026</p>
       </div>
-      <h1 class="header-title" id="main-header-title">Radar 4966 — Panorama Sistêmico Nacional</h1>
-      <p class="header-subtitle" id="main-header-subtitle">Inteligência Macroprudencial de Crédito | SFN, Grandes Bancos &amp; Sistema Cooperativo (SNCC) | Séries Oficiais Bacen 2020 a 06/2026</p>
-    </div>
-    <div class="header-actions-meta">
-      <div class="header-quick-actions" id="header-quick-actions">
-        <button id="btn-open-briefing" class="action-btn primary" title="Visualizar síntese executiva dos pontos críticos para o C-level">
-          <span class="btn-icon">📋</span> Briefing da Diretoria
-        </button>
-        <button id="btn-open-matriz" class="action-btn accent" title="Ações prescritivas por papel C-level (CEO, CRO, CFO, CCO)">
-          <span class="btn-icon">🏛️</span> Matriz de Decisão Executiva
-        </button>
-        <button id="btn-open-glossario" class="action-btn secondary" title="Consultar conceitos e regras da Res. 4.966">
-          <span class="btn-icon">📖</span> Glossário &amp; Regulação
-        </button>
-        <button id="btn-export-pdf" class="action-btn outline" title="Imprimir ou gerar relatório executivo em PDF">
-          <span class="btn-icon">🖨️</span> Exportar Relatório (PDF)
-        </button>
-      </div>
-      <div class="header-meta" id="header-meta-block">
-        <p>Data-Base Mais Recente: <strong id="meta-competencia">--/----</strong> | Ativo: <strong id="meta-ativo-total" style="color: var(--color-primary)">R$ 881,8M</strong></p>
-        <p>Basileia: <strong id="meta-basileia" style="color: var(--color-success)">17,18% (+6,68 p.p.)</strong> | Status: <strong id="meta-status-text" style="color: var(--color-success)">100% Séries Oficiais Bacen</strong></p>
+
+      <div class="header-actions-meta">
+        <div class="header-quick-actions" id="header-quick-actions">
+          <button type="button" id="btn-open-briefing" class="action-btn secondary" title="Síntese executiva dos pontos críticos para Diretoria e Conselho">
+            <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Briefing</span>
+          </button>
+          <button type="button" id="btn-open-matriz" class="action-btn secondary" title="Plano de ação prescritivo por papel C-level (CEO, CRO, CFO, CCO)">
+            <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>Matriz C-Level</span>
+          </button>
+          <button type="button" id="btn-open-glossario" class="action-btn secondary" title="Conceitos normativos das Resoluções CMN 4.966 e BCB 352">
+            <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Glossário</span>
+          </button>
+          <button type="button" id="btn-toggle-theme" class="action-btn secondary" aria-label="Alternar tema claro e escuro" title="Alternar entre tema escuro e tema claro para projeção em sala">
+            <svg class="btn-svg" id="icon-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <span id="label-theme">Tema Claro</span>
+          </button>
+          <button type="button" id="btn-export-pdf" class="action-btn primary" title="Gerar relatório executivo formatado para impressão ou PDF">
+            <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Exportar PDF</span>
+          </button>
+        </div>
+
+        <div class="header-meta" id="header-meta-block">
+          <span>Data-Base: <strong id="meta-competencia">--/----</strong></span>
+          <span class="meta-sep" aria-hidden="true">|</span>
+          <span><span id="meta-primary-label">Carteira SNCC</span>: <strong id="meta-primary-value" class="meta-accent">--</strong></span>
+          <span class="meta-sep" aria-hidden="true">|</span>
+          <span><span id="meta-secondary-label">Fonte</span>: <strong id="meta-secondary-value" class="meta-success">100% Séries Oficiais Bacen</strong></span>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- Barra de Seleção de Nível de Análise (Duas Caras Distintas) -->
+  <!-- Barra de Seleção de Escopo (Visão 1 Macro vs. Visão 2 Singular) -->
   <div class="view-mode-bar">
     <div class="view-mode-container">
       <div class="view-mode-label">
-        <span class="view-mode-icon">🎯</span> Nível de Análise:
+        <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span>Escopo Analítico</span>
       </div>
-      <div class="view-mode-switch" role="tablist">
-        <button class="mode-toggle-btn active" id="btn-mode-macro" data-mode="macro" role="tab" aria-selected="true" title="Análise agregada oficial do Sistema Financeiro Nacional, Grandes Bancos e Cooperativismo">
-          <span class="mode-icon">🌐</span> Visão 1: Panorama Sistêmico Nacional (SFN, Grandes Bancos &amp; SNCC)
+      <div class="view-mode-switch" role="tablist" aria-label="Selecionar nível de análise">
+        <button type="button" class="mode-toggle-btn active" id="btn-mode-macro" data-mode="macro" role="tab" aria-selected="true" aria-controls="section-view-macro">
+          <span class="mode-title">Visão 1: Panorama Sistêmico Nacional (SFN, Grandes Bancos &amp; SNCC)</span>
           <span class="mode-pill official">Dados Oficiais Bacen</span>
         </button>
-        <button class="mode-toggle-btn" id="btn-mode-coop" data-mode="coop" role="tab" aria-selected="false" title="Estudo de caso no nível de contrato e cooperado com motor sintético para fins de PoC">
-          <span class="mode-icon">🏛️</span> Visão 2: Estudo de Caso Singular (Sicoob Credijequitinhonha)
-          <span class="mode-pill sandbox">Sandbox PoC Educativo</span>
+        <button type="button" class="mode-toggle-btn" id="btn-mode-coop" data-mode="coop" role="tab" aria-selected="false" aria-controls="section-view-coop">
+          <span class="mode-title">Visão 2: Estudo de Caso Singular (Sicoob Credijequitinhonha)</span>
+          <span class="mode-pill sandbox">Sandbox PoC 4.966</span>
         </button>
       </div>
     </div>
@@ -65,174 +80,165 @@
     <!-- ====================================================================
          VISÃO 1: PANORAMA SISTÊMICO NACIONAL (SFN, GRANDES BANCOS & SNCC)
          ==================================================================== -->
-    <div id="section-view-macro" class="view-section active">
+    <div id="section-view-macro" class="view-section active" role="tabpanel" aria-labelledby="btn-mode-macro">
       <div class="macro-intro-card">
-        <div>
-          <div class="brand-row" style="margin-bottom: 0.5rem;">
-            <span class="brand-badge highlight">Séries Oficiais Bacen (2020 - 06/2026)</span>
-            <span class="brand-badge secondary">Relatório de Estabilidade Financeira (REF)</span>
-            <span class="brand-badge">Sistema IF.data</span>
-          </div>
+        <div class="macro-intro-text">
           <h2 class="macro-intro-title">Panorama Macroprudencial do Crédito no Brasil</h2>
           <p class="macro-intro-desc">
-            Análise consolidada e oficial do Sistema Financeiro Nacional (SFN / Grandes Bancos Comerciais e Múltiplos) confrontada com o Sistema Nacional de Crédito Cooperativo (SNCC) e Cooperativas Singulares. Dados 100% públicos extraídos das estatísticas trimestrais e semestrais do Banco Central do Brasil.
+            Confronto oficial entre o Sistema Financeiro Nacional (SFN / Grandes Bancos Comerciais e Múltiplos), o Sistema Nacional de Crédito Cooperativo (SNCC) e as Cooperativas Singulares. Séries públicas trimestrais (IF.data) e semestrais (REF) do Banco Central do Brasil.
           </p>
         </div>
         <div class="macro-badge-group">
-          <span class="mode-pill official" style="font-size: 0.8rem; padding: 0.35rem 0.8rem;">100% Dados Oficiais Bacen</span>
-          <span style="font-size: 0.78rem; color: var(--text-muted);">Última Data-Base: Jun/2026</span>
+          <span class="source-pill official">100% Dados Oficiais Bacen</span>
+          <span class="macro-date-note">Data-Base: <strong id="macro-intro-date">--/----</strong></span>
         </div>
       </div>
 
-      <!-- KPIs Sistêmicos do Sistema Financeiro Nacional & Cooperativismo -->
+      <!-- KPIs Sistêmicos (Grid 3x2 Equilibrado) -->
       <div class="kpi-grid">
-        <!-- CARD 1: Carteira SFN Total -->
-        <div class="kpi-card" title="Volume total da carteira classificada ativa do Sistema Financeiro Nacional (Bancos Comerciais, Múltiplos e demais IFs).">
+        <article class="kpi-card">
           <div class="kpi-card-header">
             <span class="kpi-label">Carteira SFN Total</span>
             <span class="kpi-badge info">Grandes Bancos &amp; SFN</span>
           </div>
           <div class="kpi-value-container">
-            <div class="kpi-value" id="macro-kpi-carteira-sfn">R$ 7,34 Tri</div>
+            <div class="kpi-value" id="macro-kpi-carteira-sfn">--</div>
           </div>
-          <div class="kpi-subtext">Crédito Amplo no Brasil</div>
+          <div class="kpi-subtext" id="macro-kpi-carteira-sfn-sub">Crédito Classificado Amplo no Brasil</div>
           <div class="kpi-metrics-row">
-            <span>IF.data Bacen: <strong>Jun/2026</strong></span>
-            <span>Crescimento 5A: <strong>+81,8%</strong></span>
+            <span>IF.data Bacen: <strong id="macro-kpi-sfn-data">--</strong></span>
+            <span>Expansão 5A: <strong id="macro-kpi-sfn-cresc">--</strong></span>
           </div>
           <div class="kpi-footer-status">
             <span class="status-indicator info"></span>
-            <span class="status-text">Série Oficial SFN Total</span>
+            <span class="status-text">Série Oficial IF.data — SFN Total</span>
           </div>
-        </div>
+        </article>
 
-        <!-- CARD 2: Carteira SNCC Consolidado -->
-        <div class="kpi-card" title="Volume agregado da carteira de crédito do Sistema Nacional de Crédito Cooperativo.">
+        <article class="kpi-card">
           <div class="kpi-card-header">
             <span class="kpi-label">Carteira SNCC (Cooperativas)</span>
             <span class="kpi-badge success">SNCC Consolidado</span>
           </div>
           <div class="kpi-value-container">
-            <div class="kpi-value" id="macro-kpi-carteira-sncc" style="color: var(--color-success)">R$ 701,25 Bi</div>
+            <div class="kpi-value value-success" id="macro-kpi-carteira-sncc">--</div>
           </div>
-          <div class="kpi-subtext">Participação de Mercado: ~9,6%</div>
+          <div class="kpi-subtext" id="macro-kpi-sncc-share">Participação de Mercado: --</div>
           <div class="kpi-metrics-row">
-            <span>Singulares: <strong>R$ 593,37 Bi</strong></span>
-            <span>Crescimento 5A: <strong>+82,0%</strong></span>
+            <span>Singulares: <strong id="macro-kpi-sing-cart">--</strong></span>
+            <span>Expansão 5A: <strong id="macro-kpi-sncc-cresc">--</strong></span>
           </div>
           <div class="kpi-footer-status">
             <span class="status-indicator success"></span>
-            <span class="status-text">Expansão contínua de market share</span>
+            <span class="status-text">Expansão sustentada de participação no SFN</span>
           </div>
-        </div>
+        </article>
 
-        <!-- CARD 3: Ativo Problemático SFN vs SNCC -->
-        <div class="kpi-card" title="Taxa agregada de Ativos Problemáticos (atraso > 90 dias, renegociações em estresse e perdas esperadas).">
+        <article class="kpi-card">
           <div class="kpi-card-header">
             <span class="kpi-label">Ativo Problemático (AP)</span>
             <span class="kpi-badge warning">SFN vs. SNCC</span>
           </div>
           <div class="kpi-value-container">
-            <div class="kpi-value" id="macro-kpi-ap-comparativo">6,64% <span style="font-size: 0.9rem; font-weight: 500; color: var(--text-secondary)">vs 5,68%</span></div>
+            <div class="kpi-value" id="macro-kpi-ap-comparativo">--</div>
           </div>
-          <div class="kpi-subtext">SFN (6,64%) | SNCC (5,68%)</div>
+          <div class="kpi-subtext" id="macro-kpi-ap-sub">SFN vs. SNCC Consolidado</div>
           <div class="kpi-metrics-row">
-            <span>Singulares: <strong>5,48%</strong></span>
-            <span>Spread Cooperativo: <strong style="color: var(--color-success)">-0,96 p.p.</strong></span>
+            <span>Singulares: <strong id="macro-kpi-ap-sing">--</strong></span>
+            <span>Spread SNCC: <strong id="macro-kpi-ap-spread" class="text-success">--</strong></span>
           </div>
           <div class="kpi-footer-status">
             <span class="status-indicator success"></span>
-            <span class="status-text">Cooperativas mantêm menor taxa de AP</span>
+            <span class="status-text" id="macro-kpi-ap-status">Cooperativismo opera abaixo da média do SFN</span>
           </div>
-        </div>
+        </article>
 
-        <!-- CARD 4: Inadimplência Crônica Over90 -->
-        <div class="kpi-card" title="Parcela de créditos em atraso superior a 90 dias no SFN e no SNCC.">
+        <article class="kpi-card">
           <div class="kpi-card-header">
             <span class="kpi-label">Inadimplência Over90</span>
-            <span class="kpi-badge warning">Créditos Vencidos</span>
+            <span class="kpi-badge warning">Créditos &gt; 90 Dias</span>
           </div>
           <div class="kpi-value-container">
-            <div class="kpi-value" id="macro-kpi-over90-sfn">R$ 282,5 Bi</div>
+            <div class="kpi-value" id="macro-kpi-over90-sfn">--</div>
           </div>
-          <div class="kpi-subtext">58,0% do AP do SFN Total</div>
+          <div class="kpi-subtext" id="macro-kpi-over90-sub">-- do AP do SFN Total</div>
           <div class="kpi-metrics-row">
-            <span>SNCC Over90: <strong>R$ 21,1 Bi (53,0%)</strong></span>
-            <span>Singulares: <strong>R$ 17,5 Bi</strong></span>
+            <span>SNCC: <strong id="macro-kpi-over90-sncc">--</strong></span>
+            <span>Singulares: <strong id="macro-kpi-over90-sing">--</strong></span>
           </div>
           <div class="kpi-footer-status">
             <span class="status-indicator warning"></span>
-            <span class="status-text">SFN concentra maior proporção de Over90</span>
+            <span class="status-text">SFN concentra maior fração em atraso crônico</span>
           </div>
-        </div>
+        </article>
 
-        <!-- CARD 5: Estoque de Provisão & Cobertura -->
-        <div class="kpi-card" title="Estoque acumulado de Provisão de Crédito e taxa de provisionamento da carteira total.">
+        <article class="kpi-card">
           <div class="kpi-card-header">
-            <span class="kpi-label">Provisão Constituída</span>
-            <span class="kpi-badge info">Estoque PDD</span>
+            <span class="kpi-label">Provisão Constituída (PDD)</span>
+            <span class="kpi-badge info">Estoque Regulatório</span>
           </div>
           <div class="kpi-value-container">
-            <div class="kpi-value" id="macro-kpi-prov-sfn">R$ 432,8 Bi</div>
+            <div class="kpi-value" id="macro-kpi-prov-sfn">--</div>
           </div>
-          <div class="kpi-subtext">Taxa SFN: 5,90% | SNCC: 5,18%</div>
+          <div class="kpi-subtext" id="macro-kpi-prov-sub">Taxa SFN vs. Taxa SNCC</div>
           <div class="kpi-metrics-row">
-            <span>SNCC PDD: <strong>R$ 36,3 Bi</strong></span>
-            <span>Singulares: <strong>R$ 29,5 Bi</strong></span>
+            <span>SNCC PDD: <strong id="macro-kpi-prov-sncc">--</strong></span>
+            <span>Singulares: <strong id="macro-kpi-prov-sing">--</strong></span>
           </div>
           <div class="kpi-footer-status">
             <span class="status-indicator success"></span>
-            <span class="status-text">Provisões adequadas aos marcos Bacen</span>
+            <span class="status-text">Estoques aderentes aos marcos prudenciais</span>
           </div>
-        </div>
+        </article>
 
-        <!-- CARD 6: Custo do Crédito & Cobertura REF -->
-        <div class="kpi-card" title="Dados do Relatório de Estabilidade Financeira (REF Bacen): CoR 12M e Cobertura de Perda Esperada.">
+        <article class="kpi-card">
           <div class="kpi-card-header">
             <span class="kpi-label">Custo do Crédito (REF)</span>
-            <span class="kpi-badge highlight">Relatório REF Bacen</span>
+            <span class="kpi-badge accent">Relatório REF Bacen</span>
           </div>
           <div class="kpi-value-container">
-            <div class="kpi-value" id="macro-kpi-cor-ref" style="color: var(--color-purple)">4,60% <span style="font-size: 0.9rem; font-weight: 500; color: var(--text-secondary)">vs 3,80%</span></div>
+            <div class="kpi-value value-accent" id="macro-kpi-cor-ref">--</div>
           </div>
-          <div class="kpi-subtext">CoR: SFN 4,60% | SNCC 3,80%</div>
+          <div class="kpi-subtext" id="macro-kpi-cor-sub">CoR 12M: SFN vs. SNCC</div>
           <div class="kpi-metrics-row">
-            <span>Cob. Perda Esp. SNCC: <strong style="color: var(--color-success)">1,035x</strong></span>
-            <span>SFN: <strong>0,980x</strong></span>
+            <span>Cob. ECL SNCC: <strong id="macro-kpi-cob-sncc" class="text-success">--</strong></span>
+            <span>SFN: <strong id="macro-kpi-cob-sfn">--</strong></span>
           </div>
           <div class="kpi-footer-status">
             <span class="status-indicator success"></span>
-            <span class="status-text">SNCC com cobertura integral de ECL</span>
+            <span class="status-text">SNCC mantém cobertura integral de Perda Esperada</span>
           </div>
-        </div>
+        </article>
       </div>
 
-      <!-- Gráficos Centrais Macro: Comparativo SFN vs SNCC vs Singulares -->
-      <div class="chart-grid-main" style="margin-top: 1.75rem;">
-        <div class="chart-card">
+      <!-- Gráficos Centrais Macro (Grid 2 Colunas Equilibrado sem Overflow) -->
+      <div class="chart-grid-dual">
+        <section class="chart-card">
           <div class="chart-header">
             <div>
               <div class="chart-badge-row">
-                <span class="chart-tag">Séries Oficiais Bacen (2020 a 06/2026)</span>
-                <span class="chart-tag outline">IF.data Bacen</span>
+                <span class="chart-tag">Séries Oficiais Bacen (2020–06/2026)</span>
+                <span class="chart-tag outline">IF.data Trimestral</span>
               </div>
-              <h3 class="chart-title">Evolução Histórica do Ativo Problemático e Provisão: SFN vs. Cooperativas</h3>
-              <p class="chart-desc">Comparação trimestral das taxas de Ativo Problemático (%) e Provisão Constituída (%) entre o Sistema Financeiro Nacional (Grandes Bancos), SNCC Consolidado e Cooperativas Singulares.</p>
+              <h3 class="chart-title">Evolução Histórica: Ativo Problemático e Provisão (SFN vs. SNCC)</h3>
+              <p class="chart-desc">Comparação trimestral de AP (%) e Provisão Constituída (%) entre SFN Total, SNCC Consolidado e Cooperativas Singulares.</p>
             </div>
           </div>
-          <div class="chart-body" style="height: 380px;">
+          <div class="chart-body chart-body-lg">
             <canvas id="chart-macro-historico"></canvas>
           </div>
-          <div class="executive-insight-box" style="margin-top: 1rem;">
-            <div class="insight-icon">💡</div>
+          <div class="executive-insight-box">
+            <div class="insight-header">
+              <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <span class="insight-title">Diagnóstico Estrutural do Banco Central</span>
+            </div>
             <div class="insight-content">
-              <h4>Diagnóstico Estrutural do Banco Central</h4>
-              <p>Ao longo de todo o ciclo pós-2020 e durante a implantação da Resolução CMN nº 4.966, o Sistema Cooperativo (SNCC) manteve taxas de Ativo Problemático sensivelmente inferiores às do SFN Total (composta precipuamente pelos Grandes Bancos Comerciais), sustentando maior nível de colateralização e menor volatilidade no Custo do Crédito.</p>
+              <p id="macro-insight-historico">Ao longo do ciclo pós-2020 e na vigência da Resolução CMN nº 4.966, o SNCC preservou taxas de Ativo Problemático consistentemente inferiores às do SFN Total, refletindo maior colateralização e disciplina no relacionamento com o cooperado.</p>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div class="chart-card">
+        <section class="chart-card">
           <div class="chart-header">
             <div>
               <div class="chart-badge-row">
@@ -240,94 +246,110 @@
                 <span class="chart-tag outline">REF Bacen Semestral</span>
               </div>
               <h3 class="chart-title">Custo do Crédito 12M e Índice de Cobertura de Perda Esperada</h3>
-              <p class="chart-desc">Séries do Relatório de Estabilidade Financeira (REF) comparando o dispêndio líquido com provisões e a razão de cobertura entre provisão constituída e perda esperada teórica.</p>
+              <p class="chart-desc">Dispêndio líquido com provisões (% a.a.) confrontado com a razão Provisão Constituída / Perda Esperada (x) apurada no REF.</p>
             </div>
           </div>
-          <div class="chart-body" style="height: 380px;">
+          <div class="chart-body chart-body-lg">
             <canvas id="chart-macro-ref"></canvas>
           </div>
-          <div class="executive-insight-box" style="margin-top: 1rem;">
-            <div class="insight-icon">🛡️</div>
+          <div class="executive-insight-box">
+            <div class="insight-header">
+              <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span class="insight-title">Resiliência e Cobertura Prudencial</span>
+            </div>
             <div class="insight-content">
-              <h4>Resiliência e Cobertura Prudencial</h4>
-              <p>O índice de cobertura de perda esperada do cooperativismo (SNCC) permaneceu consistentemente acima de 1,00x (1,035x em Jun/2026), evidenciando que o volume de provisão alocado supera a perda esperada modelada, enquanto o SFN operou em torno de 0,98x a 1,00x.</p>
+              <p id="macro-insight-ref">O índice de cobertura do cooperativismo (SNCC) manteve-se acima de 1,00x, atestando provisão superior à perda esperada modelada, enquanto o SFN operou próximo ou ligeiramente abaixo de 1,00x.</p>
             </div>
           </div>
-        </div>
+        </section>
       </div>
 
-      <!-- DEEP DIVE REGULATÓRIO: A 4.966 É A CULPADA? (REF BACEN OUT/2026) -->
-      <section class="deepdive-4966-card" id="deepdive-4966-section" style="margin-top: 1.75rem;">
+      <!-- DEEP DIVE REGULATÓRIO: A 4.966 É A CULPADA? -->
+      <section class="deepdive-4966-card" id="deepdive-4966-section">
         <div class="deepdive-header">
           <div class="deepdive-header-meta">
-            <span class="deepdive-badge">RESOLUÇÃO CMN 4.966 | SNCC</span>
+            <span class="deepdive-badge">Resolução CMN 4.966 | SNCC</span>
             <span class="deepdive-badge highlight">REF Bacen Out/2026</span>
-            <span class="deepdive-badge break-indicator">Série Quebrada em Jan/25</span>
+            <span class="deepdive-badge break-indicator">Quebra Metodológica em Jan/25</span>
           </div>
           <h2 class="deepdive-title" id="deepdive-title">A 4.966 é a culpada?</h2>
-          <p class="deepdive-subtitle" id="deepdive-subtitle">
-            O AP do SNCC já subia cerca de 1 p.p. ao ano antes da regra.
-          </p>
-          <p class="deepdive-chart-legend">
-            Ativos problemáticos do SNCC, % da carteira, mensal (série quebrada em jan/25)
-          </p>
+          <p class="deepdive-subtitle" id="deepdive-subtitle">O AP do SNCC já subia cerca de 1 p.p. ao ano antes da regra.</p>
+          <p class="deepdive-chart-legend">Ativos problemáticos do SNCC, % da carteira, série mensal (quebra normativa em jan/25)</p>
         </div>
 
-        <!-- Gráfico de Quebra Estrutural com Linha Divisória Tracejada -->
         <div class="deepdive-chart-wrapper">
           <canvas id="chart-quebra-4966-sncc"></canvas>
         </div>
 
-        <!-- Três Cards de Custo de Provisão em 12 Meses -->
         <div class="deepdive-kpi-grid">
           <div class="deepdive-kpi-box">
-            <div class="deepdive-kpi-value" id="kpi-cor-dez24">4,2%</div>
-            <div class="deepdive-kpi-label">custo de provisão</div>
+            <div class="deepdive-kpi-value" id="kpi-cor-dez24">--</div>
+            <div class="deepdive-kpi-label">Custo de Provisão</div>
             <div class="deepdive-kpi-period">12 meses até dez/24</div>
             <div class="deepdive-kpi-regime">Antes: Res. 2.682</div>
           </div>
           <div class="deepdive-kpi-box highlight">
-            <div class="deepdive-kpi-value" id="kpi-cor-dez25">3,5%</div>
-            <div class="deepdive-kpi-label">custo de provisão</div>
+            <div class="deepdive-kpi-value" id="kpi-cor-dez25">--</div>
+            <div class="deepdive-kpi-label">Custo de Provisão</div>
             <div class="deepdive-kpi-period">12 meses até dez/25</div>
             <div class="deepdive-kpi-regime">Transição: Res. 4.966 (1º Ano)</div>
           </div>
           <div class="deepdive-kpi-box">
-            <div class="deepdive-kpi-value" id="kpi-cor-jun26">4,2%</div>
-            <div class="deepdive-kpi-label">custo de provisão</div>
+            <div class="deepdive-kpi-value" id="kpi-cor-jun26">--</div>
+            <div class="deepdive-kpi-label">Custo de Provisão</div>
             <div class="deepdive-kpi-period">12 meses até jun/26</div>
             <div class="deepdive-kpi-regime">Depois: Res. 4.966 (Regime Pleno)</div>
           </div>
         </div>
 
-        <!-- Punchline / Frase Síntese Executiva -->
         <div class="deepdive-punchline-box">
           <div class="punchline-statement">
             A regra mudou. <span class="punchline-highlight">O risco de crédito continua sendo o risco da carteira.</span>
           </div>
           <p class="punchline-explanation">
-            A elevação contínua do Ativo Problemático observada entre 2022 e 2026 decorre da maturação do ciclo macroeconômico de crédito. A Resolução CMN nº 4.966 não gerou novos riscos: ela apenas eliminou a assimetria do modelo de perda incorrida (Res. 2.682), forçando o reconhecimento tempestivo (ECL) de operações renegociadas ou com aumento significativo de risco (SICR). A estabilidade do Custo de Provisão anualizado (4,2% em 2024 vs. 4,2% em 2026) atesta a solvência e resiliência do cooperativismo.
+            A trajetória de alta do Ativo Problemático entre 2022 e 2026 reflete a maturação do ciclo macroeconômico de crédito. A Resolução CMN nº 4.966 não criou inadimplência nova: eliminou o atraso de reconhecimento do modelo de perda incorrida (Res. 2.682) ao exigir provisão prospectiva (ECL) para renegociações e aumentos significativos de risco (SICR). A estabilidade do Custo de Provisão anualizado (4,20% em dez/24 e 4,20% em jun/26) comprova a absorção ordenada pelo sistema cooperativo.
           </p>
         </div>
 
-        <!-- Rodapé e Citação Oficial da Fonte -->
         <div class="deepdive-footer">
           <p class="deepdive-footnote" id="deepdive-footnote">
-            <strong>Fonte:</strong> Banco Central do Brasil, Relatório de Estabilidade Financeira (REF out/2026), Anexo Estatístico (gráficos 1.2.2.17 e 1.2.3.5). Dados agregados. A variação de jan/25 mistura a quebra metodológica e o movimento do mês. O 1º semestre de 2025 subiu mais rápido, o que pode incluir efeito de transição.
+            <strong>Fonte:</strong> Banco Central do Brasil, Relatório de Estabilidade Financeira (REF out/2026), Anexo Estatístico (gráficos 1.2.2.17 e 1.2.3.5).
           </p>
         </div>
       </section>
 
-      <!-- Tabela Comparativa de Séries Oficiais do Bacen (IF.data) -->
-      <div class="chart-card" style="margin-top: 1.75rem;">
-        <div class="chart-header">
+      <!-- Tabela Comparativa Filtrável (IF.data Bacen) -->
+      <section class="chart-card">
+        <div class="chart-header chart-header-wrap">
           <div>
             <div class="chart-badge-row">
               <span class="chart-tag">Base Trimestral Consolidada</span>
-              <span class="chart-tag outline">Tabela Oficial Bacen</span>
+              <span class="chart-tag outline">Tabela Oficial IF.data</span>
             </div>
-            <h3 class="chart-title">Painel de Benchmarking Trimestral: SFN Total, SNCC e Cooperativas Singulares</h3>
-            <p class="chart-desc">Confronto direto dos indicadores de carteira, saldo em risco e taxas médias em cada trimestre civil apurado pelo Banco Central.</p>
+            <h3 class="chart-title">Benchmarking Trimestral: SFN Total, SNCC e Cooperativas Singulares</h3>
+            <p class="chart-desc">Confronto direto de volume de carteira, estoque de AP, inadimplência Over90 e provisão constituída.</p>
+          </div>
+          <div class="table-filters-row" aria-label="Filtros da tabela oficial Bacen">
+            <label class="inline-select-label">
+              <span>Segmento</span>
+              <select id="filter-macro-segmento" class="exec-select">
+                <option value="todos">Todos os Segmentos</option>
+                <option value="SFN Total">SFN Total</option>
+                <option value="SNCC Consolidado">SNCC Consolidado</option>
+                <option value="Cooperativas Singulares">Cooperativas Singulares</option>
+              </select>
+            </label>
+            <label class="inline-select-label">
+              <span>Ano</span>
+              <select id="filter-macro-ano" class="exec-select">
+                <option value="todos">Últimos 8 Trimestres</option>
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+                <option value="2020-2022">2020 a 2022</option>
+              </select>
+            </label>
           </div>
         </div>
         <div class="macro-table-container">
@@ -336,562 +358,758 @@
               <tr>
                 <th>Trimestre</th>
                 <th>Segmento Bacen</th>
-                <th>Carteira Classificada</th>
-                <th>Ativo Problemático (AP)</th>
-                <th>Taxa AP (%)</th>
-                <th>Inadimplência Over90</th>
-                <th>Over90 / AP (%)</th>
-                <th>Provisão Constituída</th>
-                <th>Taxa Provisão (%)</th>
+                <th class="num-col">Carteira Classificada</th>
+                <th class="num-col">Ativo Problemático</th>
+                <th class="num-col">Taxa AP</th>
+                <th class="num-col">Over90</th>
+                <th class="num-col">Over90 / AP</th>
+                <th class="num-col">Provisão PDD</th>
+                <th class="num-col">Taxa Prov.</th>
               </tr>
             </thead>
-            <tbody id="tbody-macro-bacen">
-              <!-- Preenchido via app.js -->
-            </tbody>
+            <tbody id="tbody-macro-bacen"></tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
 
     <!-- ====================================================================
-         VISÃO 2: ESTUDO DE CASO SINGULAR (SICOOB CREDIJEQUITINHONHA - SANDBOX POC)
+         VISÃO 2: ESTUDO DE CASO SINGULAR (SICOOB CREDIJEQUITINHONHA)
          ==================================================================== -->
-    <div id="section-view-coop" class="view-section">
-      <!-- Banner de Disclaimer e Governança do Sandbox Educacional -->
-      <div class="sandbox-disclaimer-banner">
-        <div class="sandbox-disclaimer-icon">⚠️</div>
-        <div class="sandbox-disclaimer-content">
-          <div class="sandbox-disclaimer-title">AMBIENTE DE SANDBOX &amp; PROVA DE CONCEITO (PoC) EDUCACIONAL</div>
-          <p>
-            <strong>Aviso de Governança e Transparência:</strong> Este módulo é um estudo analítico externo projetado para demonstrar e homologar os impactos da <strong>Resolução CMN nº 4.966 / IFRS 9</strong> no cooperativismo de crédito. Enquanto os parâmetros agregados de porte (Ativo de R$ 881,8M, Carteira de R$ 495,1M e Basileia de 17,18%) refletem demonstrações financeiras públicas auditadas e relatórios do Banco Central, <strong>as operações, associados e contratos individuais apresentados são gerados por um motor sintético determinístico (seed=42) para fins estritamente pedagógicos e de prova de conceito</strong>. Não devem ser interpretados como balanço oficial, auditoria interna ou posição contábil definitiva da Cooperativa de Crédito Credijequitinhonha Ltda.
-          </p>
-        </div>
-      </div>
+    <div id="section-view-coop" class="view-section" role="tabpanel" aria-labelledby="btn-mode-coop">
+      <!-- Faixa Compacta Expansível de Governança do Sandbox -->
+      <details class="sandbox-bar">
+        <summary class="sandbox-bar-summary">
+          <span class="sandbox-summary-left">
+            <svg class="btn-svg text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <strong>Sandbox PoC Educacional (Seed 42)</strong>
+            <span class="sandbox-summary-short">Contratos individuais sintéticos calibrados sobre o porte público da Sicoob Credijequitinhonha.</span>
+          </span>
+          <span class="sandbox-expand-hint">Ver nota metodológica</span>
+        </summary>
+        <p class="sandbox-bar-detail">
+          <strong>Nota de Governança e Transparência:</strong> Este módulo demonstra a gestão de risco de crédito e capital sob as Resoluções CMN nº 4.966 e BCB nº 352. Os parâmetros de porte institucional, composição setorial, capital e transição (Ativo de R$ 881,8M, Carteira Ativa de R$ 258,1M, Basileia de 40,63%, ajuste de abertura de R$ 3,53M e séries IF.data/REF) derivam diretamente das publicações oficiais do Banco Central (IF.data código 71243034, data-base 06/2026), enquanto os contratos individuais, saldos mensais, estágios e simulações são produzidos pelo motor sintético determinístico (<code>seed=42</code>) com conciliação integral entre carteira e DRE. Não representa auditoria interna ou balancete oficial da cooperativa.
+        </p>
+      </details>
 
-      <!-- Navegação por Abas Executivas e Filtro Temporal da Cooperativa -->
-      <div class="nav-bar-container">
-        <nav class="nav-tabs" aria-label="Navegação do Dashboard da Singular">
-          <button class="tab-btn active" data-target="pane-post-executivo">
-            <span class="tab-number">1</span> Posicionamento &amp; Benchmarking
+      <!-- Barra Única Sticky: Navegação de Abas + Recorte Temporal -->
+      <div class="nav-bar-container" id="coop-sticky-nav">
+        <nav class="nav-tabs" role="tablist" aria-label="Abas analíticas da Cooperativa Singular">
+          <button type="button" class="tab-btn active" id="tab-post-executivo" data-target="pane-post-executivo" role="tab" aria-selected="true" aria-controls="pane-post-executivo">
+            <span class="tab-number">1</span> Posicionamento &amp; Transição 4.966
           </button>
-          <button class="tab-btn" data-target="pane-anatomia-risco">
-            <span class="tab-number">2</span> Anatomia do Risco 4.966 &amp; Mix Regional
+          <button type="button" class="tab-btn" id="tab-anatomia-risco" data-target="pane-anatomia-risco" role="tab" aria-selected="false" aria-controls="pane-anatomia-risco">
+            <span class="tab-number">2</span> Anatomia ECL, Migração &amp; Linhas
           </button>
-          <button class="tab-btn" data-target="pane-safras-capital">
-            <span class="tab-number">3</span> Safras &amp; Simulador de Capital
+          <button type="button" class="tab-btn" id="tab-safras-capital" data-target="pane-safras-capital" role="tab" aria-selected="false" aria-controls="pane-safras-capital">
+            <span class="tab-number">3</span> Safras, Ponte DRE &amp; Capital
           </button>
         </nav>
-        <div class="period-filter-group" aria-label="Filtro de Período Temporal">
-          <span class="filter-label">Recorte Temporal:</span>
-          <button class="filter-chip active" data-period="all">Série Completa (2020 - 2026)</button>
-          <button class="filter-chip" data-period="pre">5 Anos Pré-4.966 (2020 - 2024)</button>
-          <button class="filter-chip" data-period="post">Vigência 4.966 (2025 - 2026)</button>
-          <button class="filter-chip" data-period="12m">Últimos 12M</button>
+
+        <div class="period-filter-group" id="period-filter-group" aria-label="Filtro de período temporal das séries mensais">
+          <span class="filter-label">Recorte Mensal:</span>
+          <button type="button" class="filter-chip active" data-period="all">2020–2026</button>
+          <button type="button" class="filter-chip" data-period="pre">Pré-4.966 (2020–2024)</button>
+          <button type="button" class="filter-chip" data-period="post">Vigência 4.966 (2025–2026)</button>
+          <button type="button" class="filter-chip" data-period="12m">Últimos 12M</button>
         </div>
       </div>
 
-    <!-- TELA 1: Posicionamento Estratégico e Benchmarking (O Post Executivo) -->
-    <section id="pane-post-executivo" class="tab-pane active">
-      <!-- KPI Header Cards com Contexto Executivo Completo (6 Cards) -->
-      <div class="kpi-grid">
-        <!-- CARD 1: Carteira Classificada Total -->
-        <div class="kpi-card" title="Volume total da carteira de crédito classificada e ativa na data-base de fechamento contábil.">
-          <div class="kpi-card-header">
-            <span class="kpi-label">Carteira Classificada</span>
-            <span class="kpi-badge info" id="kpi-carteira-tag">Ativo: R$ 881,8M</span>
-          </div>
-          <div class="kpi-value-container">
-            <div class="kpi-value" id="kpi-carteira-valor">R$ --</div>
-          </div>
-          <div class="kpi-subtext" id="kpi-carteira-sub">Saldo Contábil DRE (Fechamento)</div>
-          <div class="kpi-metrics-row">
-            <span>Ativo Total: <strong id="kpi-carteira-ativo">R$ 881,78M</strong></span>
-            <span>Média 12M: <strong id="kpi-carteira-media">R$ --</strong></span>
-          </div>
-          <div class="kpi-footer-status">
-            <span class="status-indicator success"></span>
-            <span class="status-text">100% Conciliado com Balancete</span>
+      <!-- Barra de Lente Executiva por Papel C-Level -->
+      <div class="role-lens-bar" aria-label="Lente executiva por papel de governança">
+        <div class="role-lens-controls">
+          <span class="role-lens-label">Lente de Governança:</span>
+          <div class="role-lens-chips" role="group" aria-label="Selecionar papel executivo">
+            <button type="button" class="lens-chip active" data-lens="geral">Visão Consolidada</button>
+            <button type="button" class="lens-chip" data-lens="ceo">CEO &amp; Conselho</button>
+            <button type="button" class="lens-chip" data-lens="cro">CRO (Riscos)</button>
+            <button type="button" class="lens-chip" data-lens="cfo">CFO (DRE &amp; Capital)</button>
+            <button type="button" class="lens-chip" data-lens="cco">CCO (Comercial)</button>
           </div>
         </div>
-
-        <!-- CARD 2: Ativo Problemático (AP) -->
-        <div class="kpi-card" title="Proporção da carteira de crédito em situação de atraso superior a 90 dias, renegociação por estresse ou Estágio 3.">
-          <div class="kpi-card-header">
-            <span class="kpi-label">Ativo Problemático (AP)</span>
-            <span class="kpi-badge warning" id="kpi-ap-tag">SNCC: 5,68% (+8,02 p.p.)</span>
-          </div>
-          <div class="kpi-value-container">
-            <div class="kpi-value" id="kpi-ap-valor">--%</div>
-          </div>
-          <div class="kpi-subtext" id="kpi-ap-sub">Saldo em Risco: R$ --</div>
-          <div class="kpi-metrics-row">
-            <span>Singulares: <strong id="kpi-ap-singulares">5,10%</strong></span>
-            <span>SFN Total: <strong id="kpi-ap-sfn">4,80%</strong></span>
-          </div>
-          <div class="kpi-footer-status">
-            <span class="status-indicator alert" id="kpi-ap-indicator"></span>
-            <span class="status-text" id="kpi-ap-status-text">Exposição elevada vs. média setorial</span>
-          </div>
-        </div>
-
-        <!-- CARD 3: Provisão Constituída (PDD) -->
-        <div class="kpi-card" title="Volume total de Provisão para Perdas Esperadas (PDD) constituído no balanço patrimonial frente à ECL calculada.">
-          <div class="kpi-card-header">
-            <span class="kpi-label">Provisão Constituída</span>
-            <span class="kpi-badge danger" id="kpi-prov-tag">Gap: --%</span>
-          </div>
-          <div class="kpi-value-container">
-            <div class="kpi-value" id="kpi-prov-valor">--%</div>
-          </div>
-          <div class="kpi-subtext" id="kpi-prov-sub">Estoque PDD: R$ --</div>
-          <div class="kpi-metrics-row">
-            <span>Cobertura ECL: <strong id="kpi-prov-cobertura">1,000x (Integral)</strong></span>
-            <span>Gap vs. AP: <strong id="kpi-prov-gap">-9,80 p.p.</strong></span>
-          </div>
-          <div class="kpi-footer-status">
-            <span class="status-indicator success" id="kpi-prov-indicator"></span>
-            <span class="status-text" id="kpi-prov-status-text">Conforme com a Resolução CMN 4.966</span>
-          </div>
-        </div>
-
-        <!-- CARD 4: Custo do Crédito (CoR 12M) -->
-        <div class="kpi-card" title="Despesa líquida de provisão acumulada nos últimos 12 meses dividida pela carteira de crédito classificada média.">
-          <div class="kpi-card-header">
-            <span class="kpi-label">Custo do Crédito (CoR)</span>
-            <span class="kpi-badge info" id="kpi-cor-tag">Móvel 12M</span>
-          </div>
-          <div class="kpi-value-container">
-            <div class="kpi-value" id="kpi-cor-valor">--%</div>
-          </div>
-          <div class="kpi-subtext" id="kpi-cor-sub">Despesa PDD 12M: R$ --</div>
-          <div class="kpi-metrics-row">
-            <span>Carteira Média: <strong id="kpi-cor-media">R$ --</strong></span>
-            <span>Média SNCC: <strong>~1,80%</strong></span>
-          </div>
-          <div class="kpi-footer-status">
-            <span class="status-indicator info"></span>
-            <span class="status-text">Débito acumulado na DRE do exercício</span>
-          </div>
-        </div>
-
-        <!-- CARD 5: Inadimplência Crônica (Over90) -->
-        <div class="kpi-card" title="Créditos com atraso superior a 90 dias na carteira e sua representatividade no Ativo Problemático.">
-          <div class="kpi-card-header">
-            <span class="kpi-label">Inadimplência Over90</span>
-            <span class="kpi-badge warning" id="kpi-over90-tag">91,27% do AP</span>
-          </div>
-          <div class="kpi-value-container">
-            <div class="kpi-value" id="kpi-over90-valor">--%</div>
-          </div>
-          <div class="kpi-subtext" id="kpi-over90-sub">Volume Over90: R$ --</div>
-          <div class="kpi-metrics-row">
-            <span>No AP: <strong id="kpi-over90-no-ap">91,27%</strong></span>
-            <span>Na Carteira: <strong id="kpi-over90-na-carteira">12,50%</strong></span>
-          </div>
-          <div class="kpi-footer-status">
-            <span class="status-indicator warning"></span>
-            <span class="status-text">Prevalência de default consolidado</span>
-          </div>
-        </div>
-
-        <!-- CARD 6: Índice de Basileia & Solvência -->
-        <div class="kpi-card" title="Relação entre o Patrimônio de Referência (PR) e os Ativos Ponderados pelo Risco (RWA). Piso Bacen: 10,50%.">
-          <div class="kpi-card-header">
-            <span class="kpi-label">Índice de Basileia</span>
-            <span class="kpi-badge success" id="kpi-basileia-tag">Piso Bacen: 10,5%</span>
-          </div>
-          <div class="kpi-value-container">
-            <div class="kpi-value" id="kpi-basileia-valor">17,18%</div>
-          </div>
-          <div class="kpi-subtext" id="kpi-basileia-sub">Folga Prudencial: +6,68 p.p.</div>
-          <div class="kpi-metrics-row">
-            <span>PR: <strong id="kpi-basileia-pr">R$ 114,85M</strong></span>
-            <span>RWA: <strong id="kpi-basileia-rwa">R$ 668,40M</strong></span>
-          </div>
-          <div class="kpi-footer-status">
-            <span class="status-indicator success"></span>
-            <span class="status-text">Solvência regulatória confortável</span>
-          </div>
+        <div class="role-lens-brief" id="role-lens-brief">
+          Carregando síntese decisória para o Comitê Executivo...
         </div>
       </div>
 
-      <!-- Alerta Executivo da Diretoria de Riscos (Cruzamento de Linhas) -->
-      <div class="alert-callout" id="cruzamento-callout">
-        <div class="alert-callout-icon">⚠️</div>
-        <div class="alert-callout-content">
-          <div class="alert-callout-header">
-            <span class="alert-badge">Alerta do Comitê de Risco e Auditoria</span>
-            <h4 id="alerta-cruzamento-titulo">Inflexão Histórica de Cobertura: Provisão cruzou abaixo do Ativo Problemático</h4>
-          </div>
-          <p id="alerta-cruzamento-desc">O volume de provisão constituída tornou-se inferior aos ativos classificados em estresse e perda esperada, abrindo um déficit de cobertura que requer monitoramento contínuo da Diretoria.</p>
-          <div class="alert-callout-action" id="alerta-cruzamento-acao">
-            <strong>Direcionamento Executivo:</strong> Avaliar reforço prudencial de provisionamento e revisar políticas de renegociação de crédito (forbearance) para conter a expansão do Estágio 3.
-          </div>
-        </div>
-      </div>
+      <!-- ================================================================
+           ABA 1: POSICIONAMENTO, BENCHMARKING & TRANSIÇÃO 4.966 / BCB 352
+           ================================================================ -->
+      <section id="pane-post-executivo" class="tab-pane active" role="tabpanel" aria-labelledby="tab-post-executivo">
+        <!-- Grid 3x2 de KPIs Conciliados -->
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <div class="kpi-card-header">
+              <span class="kpi-label">Carteira Classificada</span>
+              <span class="source-pill synthetic">Motor Conciliado</span>
+            </div>
+            <div class="kpi-value-container">
+              <div class="kpi-value" id="kpi-carteira-valor">R$ --</div>
+            </div>
+            <div class="kpi-subtext" id="kpi-carteira-sub">Saldo Contábil DRE (Fechamento)</div>
+            <div class="kpi-metrics-row">
+              <span>Média 12M: <strong id="kpi-carteira-media">R$ --</strong></span>
+              <span>Ativo Ref.: <strong id="kpi-carteira-ativo">R$ --</strong></span>
+            </div>
+            <div class="kpi-footer-status">
+              <span class="status-indicator success"></span>
+              <span class="status-text">100% conciliado com balancete DRE</span>
+            </div>
+          </article>
 
-      <!-- Gráfico Central Temporal com Quadruple Benchmarking + Régua de Cobertura REF -->
-      <div class="chart-grid-main">
-        <div class="chart-card">
-          <div class="chart-header">
+          <article class="kpi-card">
+            <div class="kpi-card-header">
+              <span class="kpi-label">Ativo Problemático (AP)</span>
+              <span class="kpi-badge info" id="kpi-ap-tag">vs. SNCC: --</span>
+            </div>
+            <div class="kpi-value-container">
+              <div class="kpi-value" id="kpi-ap-valor">--</div>
+            </div>
+            <div class="kpi-subtext" id="kpi-ap-sub">Saldo em Risco: R$ --</div>
+            <div class="kpi-metrics-row">
+              <span>Singulares: <strong id="kpi-ap-singulares">--</strong></span>
+              <span>SFN Total: <strong id="kpi-ap-sfn">--</strong></span>
+            </div>
+            <div class="kpi-footer-status">
+              <span class="status-indicator info" id="kpi-ap-indicator"></span>
+              <span class="status-text" id="kpi-ap-status-text">Calculando posição setorial...</span>
+            </div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-card-header">
+              <span class="kpi-label">Provisão Constituída (PDD)</span>
+              <span class="kpi-badge danger" id="kpi-prov-tag">Gap: --</span>
+            </div>
+            <div class="kpi-value-container">
+              <div class="kpi-value" id="kpi-prov-valor">--</div>
+            </div>
+            <div class="kpi-subtext" id="kpi-prov-sub">Estoque PDD: R$ --</div>
+            <div class="kpi-metrics-row">
+              <span>Cobertura ECL: <strong id="kpi-prov-cobertura">--</strong></span>
+              <span>Gap vs. AP: <strong id="kpi-prov-gap">--</strong></span>
+            </div>
+            <div class="kpi-footer-status">
+              <span class="status-indicator success" id="kpi-prov-indicator"></span>
+              <span class="status-text" id="kpi-prov-status-text">Cobertura integral da ECL (Res. 4.966)</span>
+            </div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-card-header">
+              <span class="kpi-label">Custo do Crédito (CoR 12M)</span>
+              <span class="kpi-badge info" id="kpi-cor-tag">Janela Móvel 12M</span>
+            </div>
+            <div class="kpi-value-container">
+              <div class="kpi-value" id="kpi-cor-valor">--</div>
+            </div>
+            <div class="kpi-subtext" id="kpi-cor-sub">Despesa Líquida 12M: R$ --</div>
+            <div class="kpi-metrics-row">
+              <span>Carteira Média: <strong id="kpi-cor-media">R$ --</strong></span>
+              <span>SNCC (REF): <strong id="kpi-cor-sncc">--</strong></span>
+            </div>
+            <div class="kpi-footer-status">
+              <span class="status-indicator success" id="kpi-cor-indicator"></span>
+              <span class="status-text" id="kpi-cor-status-text">Custo líquido sobre carteira média</span>
+            </div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-card-header">
+              <span class="kpi-label">Inadimplência Over90</span>
+              <span class="kpi-badge warning" id="kpi-over90-tag">-- do AP</span>
+            </div>
+            <div class="kpi-value-container">
+              <div class="kpi-value" id="kpi-over90-valor">--</div>
+            </div>
+            <div class="kpi-subtext" id="kpi-over90-sub">Volume Over90: R$ --</div>
+            <div class="kpi-metrics-row">
+              <span>Fração no AP: <strong id="kpi-over90-no-ap">--</strong></span>
+              <span>Na Carteira: <strong id="kpi-over90-na-carteira">--</strong></span>
+            </div>
+            <div class="kpi-footer-status">
+              <span class="status-indicator warning"></span>
+              <span class="status-text">Parcela do AP em atraso &gt; 90d vs. estresse preventivo</span>
+            </div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-card-header">
+              <span class="kpi-label">Índice de Basileia</span>
+              <span class="kpi-badge success" id="kpi-basileia-tag">Piso Bacen: 10,50%</span>
+            </div>
+            <div class="kpi-value-container">
+              <div class="kpi-value value-success" id="kpi-basileia-valor">--</div>
+            </div>
+            <div class="kpi-subtext" id="kpi-basileia-sub">Folga Prudencial: --</div>
+            <div class="kpi-metrics-row">
+              <span>PR: <strong id="kpi-basileia-pr">R$ --</strong></span>
+              <span>RWA: <strong id="kpi-basileia-rwa">R$ --</strong></span>
+            </div>
+            <div class="kpi-footer-status">
+              <span class="status-indicator success"></span>
+              <span class="status-text">Acima da meta interna de 15,00%</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Painel de Transição Normativa: Res. CMN 4.966 & Escalonamento Res. BCB 352 -->
+        <section class="transition-card" aria-label="Impacto de Transição Normativa Res. CMN 4.966 e Res. BCB 352">
+          <div class="transition-header">
             <div>
               <div class="chart-badge-row">
-                <span class="chart-tag">Monitoramento Estratégico</span>
-                <span class="chart-tag outline">Benchmarking Quádruplo Bacen</span>
+                <span class="chart-tag">Adoção Inicial — 01/01/2025</span>
+                <span class="source-pill reference">Referência Institucional / Notas Explicativas</span>
               </div>
-              <h3 class="chart-title">Evolução Histórica: Taxa de AP vs. Provisão vs. Mercado</h3>
-              <p class="chart-desc">Série contínua do Sicoob Credijequitinhonha confrontada com o Sistema Nacional de Crédito Cooperativo (SNCC), Cooperativas Singulares e SFN Total (IF.data Bacen)</p>
+              <h3 class="chart-title">Impacto de Transição: Resolução CMN nº 4.966 e Escalonamento Prudencial (Res. BCB nº 352)</h3>
+              <p class="chart-desc">Efeito de abertura no Patrimônio Líquido pela migração de perda incorrida (Res. 2.682) para perda esperada (ECL) e absorção gradual no Patrimônio de Referência.</p>
             </div>
           </div>
-
-          <!-- Seletor Interativo de Séries de Comparação (Quadruple Benchmarking) -->
-          <div class="benchmark-selector-container">
-            <span class="benchmark-selector-label">Comparadores Ativos no Gráfico:</span>
-            <div class="benchmark-chips-row">
-              <label class="benchmark-toggle-chip active" id="chip-singular-ap">
-                <input type="checkbox" checked data-series="singular-ap"> Credijequitinhonha (AP)
-              </label>
-              <label class="benchmark-toggle-chip active" id="chip-singular-prov">
-                <input type="checkbox" checked data-series="singular-prov"> Provisão Constituída (Singular)
-              </label>
-              <label class="benchmark-toggle-chip active" id="chip-sncc">
-                <input type="checkbox" checked data-series="sncc"> SNCC Consolidado (Bacen)
-              </label>
-              <label class="benchmark-toggle-chip" id="chip-singulares">
-                <input type="checkbox" data-series="singulares"> Singulares Brasil (Bacen)
-              </label>
-              <label class="benchmark-toggle-chip" id="chip-sfn">
-                <input type="checkbox" data-series="sfn"> SFN Total (Bacen)
-              </label>
-              <label class="benchmark-toggle-chip" id="chip-credijequitinhonha-trim">
-                <input type="checkbox" data-series="credijequitinhonha-trim"> Credijequitinhonha Trimestral (IF.data)
-              </label>
+          <div class="transition-grid">
+            <div class="transition-metric">
+              <span class="transition-metric-label">Ajuste no Balanço de Abertura</span>
+              <strong class="transition-metric-value text-warning" id="trans-ajuste-abertura">--</strong>
+              <span class="transition-metric-sub">Reforço inicial de provisão em 01/01/2025</span>
             </div>
-          </div>
-
-          <div class="chart-body">
-            <canvas id="chart-historico-ap-prov"></canvas>
-          </div>
-          <!-- Box de Diagnóstico Executivo Dinâmico -->
-          <div class="executive-insight-box">
-            <div class="insight-header">
-              <span class="insight-icon">💡</span>
-              <span class="insight-title">Diagnóstico para o C-Level</span>
+            <div class="transition-metric">
+              <span class="transition-metric-label">Salto na Taxa de Provisão</span>
+              <strong class="transition-metric-value" id="trans-salto-prov">--</strong>
+              <span class="transition-metric-sub" id="trans-delta-prov">Pré-4.966 vs. Pós-4.966</span>
             </div>
-            <div class="insight-content">
-              <p id="insight-diagnostico-ap"><strong>Diagnóstico:</strong> A taxa de Ativo Problemático da Singular atingiu 13,70%, distanciando-se da média do SNCC (~5,30%) e das Singulares (~5,10%). Sob a Resolução 4.966, a modelagem de perda esperada exige reconhecimento prospectivo de risco com base em variáveis macroeconômicas e comportamentais.</p>
-              <p id="insight-impacto-sobras"><strong>Impacto nas Sobras:</strong> O gap de provisão (-9,80 p.p. frente ao AP) expõe as sobras futuras a contingenciamentos adicionais caso haja aceleração das perdas efetivas no agronegócio ou comércio regional.</p>
+            <div class="transition-metric">
+              <span class="transition-metric-label">Impacto no Patrimônio Líquido</span>
+              <strong class="transition-metric-value text-danger" id="trans-impacto-pl">--</strong>
+              <span class="transition-metric-sub">Reconhecimento direto em lucros/sobras acumuladas</span>
             </div>
-          </div>
-        </div>
-
-        <div class="chart-card">
-          <div class="chart-header">
-            <div>
-              <div class="chart-badge-row">
-                <span class="chart-tag">Conformidade e Cobertura</span>
+            <div class="transition-metric">
+              <span class="transition-metric-label">Escalonamento Prudencial (BCB 352)</span>
+              <div class="schedule-bars" id="trans-schedule-bars">
+                <div class="schedule-step"><span>2025</span><div class="schedule-track"><div class="schedule-fill" style="width:25%"></div></div><strong>25%</strong></div>
+                <div class="schedule-step active"><span>2026</span><div class="schedule-track"><div class="schedule-fill" style="width:50%"></div></div><strong>50%</strong></div>
+                <div class="schedule-step"><span>2027</span><div class="schedule-track"><div class="schedule-fill" style="width:75%"></div></div><strong>75%</strong></div>
+                <div class="schedule-step"><span>2028</span><div class="schedule-track"><div class="schedule-fill" style="width:100%"></div></div><strong>100%</strong></div>
               </div>
-              <h3 class="chart-title">Régua de Cobertura da Perda Esperada (ECL)</h3>
-              <p class="chart-desc">Provisão Constituída sobre ECL Estimada vs. Benchmarking Bacen (Relatório de Estabilidade Financeira - REF)</p>
+              <span class="transition-metric-sub" id="trans-absorcao-atual">Absorção acumulada no PR em 2026</span>
             </div>
           </div>
-          <div class="chart-body">
-            <canvas id="chart-regua-cobertura"></canvas>
+        </section>
+
+        <!-- Alerta Executivo de Inflexão Histórica -->
+        <div class="alert-callout" id="cruzamento-callout">
+          <div class="alert-callout-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           </div>
-          <!-- Box de Diagnóstico Executivo -->
-          <div class="executive-insight-box">
-            <div class="insight-header">
-              <span class="insight-icon">⚖️</span>
-              <span class="insight-title">Leitura de Adequação Regulatória</span>
+          <div class="alert-callout-content">
+            <div class="alert-callout-header">
+              <span class="alert-badge">Alerta do Comitê de Risco e Auditoria</span>
+              <h4 id="alerta-cruzamento-titulo">Monitoramento de Inflexão de Cobertura</h4>
             </div>
-            <div class="insight-content">
-              <p id="insight-regua-posicao"><strong>Posicionamento Singular (1,000x):</strong> A Singular cobre exatamente 100% da perda esperada calculada, satisfazendo estritamente a exigência normativa da Resolução 4.966.</p>
-              <p id="insight-regua-mercado"><strong>Referência de Mercado:</strong> O SNCC opera em 1,030x (colchão prudencial de 3%), enquanto o total do Sistema Financeiro Nacional opera em 0,980x.</p>
+            <p id="alerta-cruzamento-desc">Avaliando a série histórica entre taxa de provisão e ativo problemático...</p>
+            <div class="alert-callout-action" id="alerta-cruzamento-acao">
+              <strong>Direcionamento Executivo:</strong> Conter migrações preventivas para Estágio 2 (SICR) e reforçar garantias reais.
             </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- TELA 2: Anatomia do Risco, Mix Setorial & Perfil Regional -->
-    <section id="pane-anatomia-risco" class="tab-pane">
-      <div class="chart-grid-dual">
-        <div class="chart-card">
-          <div class="chart-header">
-            <div>
-              <div class="chart-badge-row">
-                <span class="chart-tag">Pilares da Resolução 4.966</span>
+        <!-- Gráfico Central Benchmarking Quádruplo + Régua de Cobertura -->
+        <div class="chart-grid-main">
+          <section class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-badge-row">
+                  <span class="chart-tag">Monitoramento Estratégico</span>
+                  <span class="chart-tag outline">Benchmarking Quádruplo Bacen</span>
+                </div>
+                <h3 class="chart-title">Evolução Histórica: Taxa de AP vs. Provisão vs. Mercado</h3>
+                <p class="chart-desc">Série mensal da Singular confrontada com SNCC Consolidado, Cooperativas Singulares e SFN Total (IF.data Bacen).</p>
               </div>
-              <h3 class="chart-title">Migração de Carteira por Estágios</h3>
-              <p class="chart-desc">Acompanhamento temporal: Estágio 1 (Risco Inicial), Estágio 2 (SICR - Alerta) e Estágio 3 (Ativo Problemático)</p>
             </div>
-            <div class="view-toggle-group" aria-label="Alternar exibição de saldos">
-              <button class="toggle-btn active" id="btn-toggle-estagios-nominal" data-mode="nominal">Saldo (R$)</button>
-              <button class="toggle-btn" id="btn-toggle-estagios-pct" data-mode="pct">Share (%)</button>
-            </div>
-          </div>
-          <div class="chart-body">
-            <canvas id="chart-evolucao-estagios"></canvas>
-          </div>
-          <div class="executive-insight-box">
-            <div class="insight-header">
-              <span class="insight-icon">🔍</span>
-              <span class="insight-title">Interpretação para Tomada de Decisão</span>
-            </div>
-            <div class="insight-content">
-              <p><strong>Estágio 2 (SICR):</strong> Operações em alerta preventivo (degradação de rating em 2+ níveis ou atraso 31-90 dias) demandam provisão vitalícia (Lifetime ECL). Controlar a entrada no Estágio 2 é a melhor defesa contra surpresas no resultado contábil.</p>
-            </div>
-          </div>
-        </div>
 
-        <div class="chart-card">
-          <div class="chart-header">
-            <div>
-              <div class="chart-badge-row">
-                <span class="chart-tag">Composição do Risco</span>
+            <div class="benchmark-selector-container">
+              <span class="benchmark-selector-label">Séries Ativas:</span>
+              <div class="benchmark-chips-row">
+                <label class="benchmark-toggle-chip active" id="chip-singular-ap">
+                  <input type="checkbox" checked data-series="singular-ap"> Singular (AP)
+                </label>
+                <label class="benchmark-toggle-chip active" id="chip-singular-prov">
+                  <input type="checkbox" checked data-series="singular-prov"> Provisão (Singular)
+                </label>
+                <label class="benchmark-toggle-chip active" id="chip-sncc">
+                  <input type="checkbox" checked data-series="sncc"> SNCC (Bacen)
+                </label>
+                <label class="benchmark-toggle-chip" id="chip-singulares">
+                  <input type="checkbox" data-series="singulares"> Singulares Brasil
+                </label>
+                <label class="benchmark-toggle-chip" id="chip-sfn">
+                  <input type="checkbox" data-series="sfn"> SFN Total
+                </label>
+                <label class="benchmark-toggle-chip" id="chip-credijequitinhonha-trim">
+                  <input type="checkbox" data-series="credijequitinhonha-trim"> IF.data Trimestral
+                </label>
               </div>
-              <h3 class="chart-title">Decomposição das Causas do Ativo Problemático</h3>
-              <p class="chart-desc">Inadimplência prolongada (&gt;90d), Renegociações por Estresse (Forbearance) e Deterioração de Rating (10) / Perda Objetiva</p>
             </div>
-          </div>
-          <div class="chart-body">
-            <canvas id="chart-decomposicao-ap"></canvas>
-          </div>
-          <div class="executive-insight-box">
-            <div class="insight-header">
-              <span class="insight-icon">📊</span>
-              <span class="insight-title">Diagnóstico de Recuperação</span>
-            </div>
-            <div class="insight-content">
-              <p id="insight-decomposicao-texto"><strong>Atraso Prolongado (&gt;90d):</strong> Representa a esmagadora maioria do saldo de AP (91,3%). Priorizar acordos judiciais/extrajudiciais e intensificar a esteira de cobrança ágil antes da marcação contábil definitiva de prejuízo.</p>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      <!-- PAINEL EXCLUSIVO: Concentração Econômica Regional & Garantias (Capelinha / Vale do Jequitinhonha) -->
-      <div class="regional-profile-card">
-        <div class="regional-card-header">
-          <div class="brand-row">
-            <span class="brand-badge highlight">Raio-X Regional da Singular</span>
-            <span class="brand-badge secondary">Capelinha &amp; Vale do Jequitinhonha (MG)</span>
-            <span class="brand-badge">Notas Explicativas &amp; Auditoria</span>
-          </div>
-          <h3 class="chart-title">Concentração Econômica e Estrutura de Mitigadores de Risco (LGD)</h3>
-          <p class="chart-desc">Composição da carteira por vocação econômica local e aderência de colaterais tangíveis que ancoram a severidade de perda sob a Resolução 4.966.</p>
-        </div>
+            <div class="chart-body chart-body-lg">
+              <canvas id="chart-historico-ap-prov"></canvas>
+            </div>
+            <div class="executive-insight-box">
+              <div class="insight-header">
+                <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <span class="insight-title">Diagnóstico para a Diretoria</span>
+              </div>
+              <div class="insight-content">
+                <p id="insight-diagnostico-ap">Carregando diagnóstico comparativo...</p>
+                <p id="insight-impacto-sobras">Carregando avaliação de sobras...</p>
+              </div>
+            </div>
+          </section>
 
+          <section class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-badge-row">
+                  <span class="chart-tag">Conformidade 4.966</span>
+                  <span class="source-pill official">REF Bacen</span>
+                </div>
+                <h3 class="chart-title">Régua de Cobertura da Perda Esperada (ECL)</h3>
+                <p class="chart-desc">Razão Provisão Constituída / Perda Esperada Estimada vs. referências do REF Bacen.</p>
+              </div>
+            </div>
+            <div class="chart-body chart-body-lg">
+              <canvas id="chart-regua-cobertura"></canvas>
+            </div>
+            <div class="executive-insight-box">
+              <div class="insight-header">
+                <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span class="insight-title">Leitura de Adequação Regulatória</span>
+              </div>
+              <div class="insight-content">
+                <p id="insight-regua-posicao">Carregando cobertura da Singular...</p>
+                <p id="insight-regua-mercado">Carregando referência de mercado...</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           ABA 2: ANATOMIA ECL, MIGRAÇÃO DE ESTÁGIOS & MIX DE LINHAS
+           ================================================================ -->
+      <section id="pane-anatomia-risco" class="tab-pane" role="tabpanel" aria-labelledby="tab-anatomia-risco">
         <div class="chart-grid-dual">
-          <div class="chart-card inner-card">
-            <div class="chart-header">
+          <section class="chart-card">
+            <div class="chart-header chart-header-wrap">
               <div>
-                <span class="chart-tag">Mix Produtivo Regional</span>
-                <h4 class="chart-title-sm">Distribuição Setorial da Carteira</h4>
+                <div class="chart-badge-row">
+                  <span class="chart-tag">Pilares da Resolução 4.966</span>
+                  <span class="source-pill synthetic">Motor Conciliado</span>
+                </div>
+                <h3 class="chart-title">Evolução da Carteira por Estágios (1, 2 e 3)</h3>
+                <p class="chart-desc">Estágio 1 (12M ECL), Estágio 2 (SICR — Alerta Precoce) e Estágio 3 (Ativo Problemático).</p>
+              </div>
+              <div class="view-toggle-group" aria-label="Alternar exibição de saldos">
+                <button type="button" class="toggle-btn active" id="btn-toggle-estagios-nominal" data-mode="nominal">Saldo (R$)</button>
+                <button type="button" class="toggle-btn" id="btn-toggle-estagios-pct" data-mode="pct">Share (%)</button>
               </div>
             </div>
-            <div class="chart-body" style="height: 250px;">
-              <canvas id="chart-mix-setorial"></canvas>
+            <div class="chart-body">
+              <canvas id="chart-evolucao-estagios"></canvas>
             </div>
-            <div class="mini-stat-legend" id="legend-mix-setorial"></div>
-          </div>
-
-          <div class="chart-card inner-card">
-            <div class="chart-header">
-              <div>
-                <span class="chart-tag outline">Colateralização &amp; LGD</span>
-                <h4 class="chart-title-sm">Estrutura de Garantias Predominantes</h4>
+            <div class="executive-insight-box">
+              <div class="insight-header">
+                <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                <span class="insight-title">Gestão Preventiva do Estágio 2 (SICR)</span>
+              </div>
+              <div class="insight-content">
+                <p id="insight-estagios-texto">Operações em Estágio 2 (degradação de rating &ge; 2 níveis, PD &ge; 2,5x origem ou atraso de 31–90 dias) passam a exigir provisão vitalícia (Lifetime ECL). Conter a entrada no Estágio 2 reduz a volatilidade mensal da DRE.</p>
               </div>
             </div>
-            <div class="chart-body" style="height: 250px;">
-              <canvas id="chart-garantias"></canvas>
+          </section>
+
+          <section class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-badge-row">
+                  <span class="chart-tag">Composição do Estágio 3</span>
+                  <span class="source-pill synthetic">Motor Conciliado</span>
+                </div>
+                <h3 class="chart-title">Decomposição das Causas do Ativo Problemático</h3>
+                <p class="chart-desc">Quebra estruturada por gatilho regulatório: Atraso &gt; 90 dias, Renegociação por Estresse (Forbearance) e Deterioração / Perda Objetiva.</p>
+              </div>
             </div>
-            <div class="mini-stat-legend" id="legend-garantias"></div>
-          </div>
+            <div class="ap-breakdown-panel" id="ap-breakdown-panel">
+              <!-- Barras horizontais estruturadas renderizadas via app.js -->
+            </div>
+            <div class="executive-insight-box">
+              <div class="insight-header">
+                <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span class="insight-title">Diagnóstico de Recuperação</span>
+              </div>
+              <div class="insight-content">
+                <p id="insight-decomposicao-texto">Carregando decomposição do Ativo Problemático...</p>
+              </div>
+            </div>
+          </section>
         </div>
 
-        <div class="executive-insight-box">
-          <div class="insight-header">
-            <span class="insight-icon">🌾</span>
-            <span class="insight-title">Análise de Risco Regional &amp; LGD pelo CRO</span>
-          </div>
-          <div class="insight-content">
-            <p id="insight-regional-analise">A singular possui <strong>42% de exposição ao agronegócio regional</strong> (café arábica de montanha, silvicultura de eucalipto e pecuária no Alto Jequitinhonha). A solidez desse portfólio fundamenta-se em <strong>60% de colateralização forte</strong> (alienação fiduciária de imóveis rurais e penhor mercantil/agrícola), o que confere LGD estruturalmente reduzido e alta recuperabilidade em caso de default na Resolução CMN 4.966.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Mapa de Linhas de Crédito -->
-      <div class="chart-card">
-        <div class="chart-header">
-          <div>
-            <div class="chart-badge-row">
-              <span class="chart-tag">Portfólio de Produtos</span>
-              <span class="chart-tag outline">Sensibilidade de Risco</span>
+        <!-- Novo Bloco P2: Parâmetros ECL (PD x LGD x EAD) por Estágio + Matriz de Migração Roll-Rate -->
+        <div class="chart-grid-dual">
+          <section class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-badge-row">
+                  <span class="chart-tag">Modelagem Quantitativa CRO</span>
+                  <span class="chart-tag outline">ECL = EAD × PD × LGD</span>
+                </div>
+                <h3 class="chart-title">Parâmetros Médios de Perda Esperada por Estágio</h3>
+                <p class="chart-desc">Exposição (EAD), Probabilidade de Default ponderada (PD), Severidade (LGD) e cobertura efetiva na última data-base.</p>
+              </div>
             </div>
-            <h3 class="chart-title">Mapa de Exposição e Risco por Linha de Crédito</h3>
-            <p class="chart-desc">Volume total concedido em cada linha versus respectiva taxa de provisão requerida pela Resolução 4.966</p>
-          </div>
-        </div>
-        <div class="chart-body" style="min-height: 280px;">
-          <canvas id="chart-dispersao-linhas"></canvas>
-        </div>
-        <div class="executive-insight-box">
-          <div class="insight-header">
-            <span class="insight-icon">🎯</span>
-            <span class="insight-title">Direcionamento de Mix de Carteira</span>
-          </div>
-          <div class="insight-content">
-            <p><strong>Apetite a Risco por Linha:</strong> Linhas de crédito pessoal e giro sem garantia real demandam taxas de provisão substancialmente maiores. O direcionamento do comitê de crédito deve privilegiar linhas com garantia autoliquidável e custódia de recebíveis para otimizar o consumo de capital e PDD.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TELA 3: Safras & Simulador de Capital -->
-    <section id="pane-safras-capital" class="tab-pane">
-      <div class="chart-card">
-        <div class="chart-header">
-          <div>
-            <div class="chart-badge-row">
-              <span class="chart-tag">Qualidade da Concessão</span>
-              <span class="chart-tag outline">Vintage Analysis</span>
+            <div class="macro-table-container">
+              <table class="macro-data-table compact-table" id="tabela-ecl-estagios">
+                <thead>
+                  <tr>
+                    <th>Estágio</th>
+                    <th class="num-col">Contr.</th>
+                    <th class="num-col">Saldo (Share)</th>
+                    <th class="num-col">PD Méd.</th>
+                    <th class="num-col">LGD Méd.</th>
+                    <th class="num-col">Provisão</th>
+                    <th class="num-col">Cob.</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-ecl-estagios"></tbody>
+              </table>
             </div>
-            <h3 class="chart-title">Curvas de Safra: Maturação do Ativo Problemático por MOB</h3>
-            <p class="chart-desc">Evolução percentual de Ativo Problemático ao longo dos meses de vida do contrato (MOB: 1, 3, 6, 12 e 24 meses pós-originação)</p>
-          </div>
-          <div class="view-toggle-group" aria-label="Alternar visão de safras">
-            <button type="button" class="toggle-btn active" id="btn-toggle-vintages-anuais" data-mode="anuais">Safras Anuais (2021-2025)</button>
-            <button type="button" class="toggle-btn" id="btn-toggle-vintages-maduras" data-mode="maduras">Safras Maduras (MOB 24)</button>
-            <button type="button" class="toggle-btn" id="btn-toggle-vintages-recentes" data-mode="recentes">Safras Recentes (MOB 12)</button>
-          </div>
-        </div>
-        <div class="chart-body" style="min-height: 320px;">
-          <canvas id="chart-vintages"></canvas>
-        </div>
-        <div class="executive-insight-box">
-          <div class="insight-header">
-            <span class="insight-icon">📈</span>
-            <span class="insight-title">Leitura de Safras Críticas</span>
-          </div>
-          <div class="insight-content">
-            <p><strong>Entendendo o MOB (Month on Book):</strong> Indica a idade da operação em meses. Safras que apresentam inclinação acentuada entre o MOB 1 e o MOB 6 denotam falhas na esteira de concessão. Safras maduras tendem a estabilizar a curva de inadimplência após o MOB 12.</p>
-          </div>
-        </div>
-      </div>
+          </section>
 
-      <!-- Simulador Interativo What-If de Capital -->
-      <div class="simulator-panel">
-        <div class="simulator-header">
-          <div class="simulator-badge-row">
-            <span class="chart-tag accent">Planejamento de Capital</span>
-            <span class="chart-tag outline">Resolução CMN nº 4.966 &amp; Basileia</span>
-          </div>
-          <h3 class="chart-title">Simulador Executivo What-If: Estresse no Ativo Problemático</h3>
-          <p class="chart-desc">Avalie instantaneamente o impacto de choques marginais de inadimplência no AP sobre a necessidade de PDD na DRE, Sobras do Exercício e o Índice de Basileia.</p>
+          <section class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-badge-row">
+                  <span class="chart-tag">Dinâmica Mensal (Roll-Rate)</span>
+                  <span class="chart-tag outline" id="migracao-periodo-tag">Mês Anterior → Atual</span>
+                </div>
+                <h3 class="chart-title">Matriz de Migração entre Estágios (S1 / S2 / S3)</h3>
+                <p class="chart-desc">Fluxo de contratos que permaneceram estáveis, migraram para SICR (deterioração) ou retornaram por cura de crédito.</p>
+              </div>
+            </div>
+            <div class="migration-summary-pills" id="migration-summary-pills"></div>
+            <div class="macro-table-container">
+              <table class="migration-matrix-table" id="tabela-matriz-migracao">
+                <thead>
+                  <tr>
+                    <th>Origem \ Destino</th>
+                    <th class="num-col">Estágio 1</th>
+                    <th class="num-col">Estágio 2 (SICR)</th>
+                    <th class="num-col">Estágio 3 (AP)</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-matriz-migracao"></tbody>
+              </table>
+            </div>
+          </section>
         </div>
 
-        <div class="simulator-controls">
-          <div class="scenario-buttons-row">
-            <span class="scenario-label">Cenários Rápidos de Estresse:</span>
-            <button class="scenario-btn" data-stress="0.5">Leve (+0,5%)</button>
-            <button class="scenario-btn" data-stress="1.0">Base (+1,0%)</button>
-            <button class="scenario-btn active" data-stress="1.5">Moderado (+1,5%)</button>
-            <button class="scenario-btn" data-stress="2.5">Severo (+2,5%)</button>
-            <button class="scenario-btn" data-stress="3.0">Crítico (+3,0%)</button>
+        <!-- Raio-X Regional & Garantias (LGD) -->
+        <section class="regional-profile-card">
+          <div class="regional-card-header">
+            <div class="brand-row">
+              <span class="brand-badge highlight">Raio-X Regional da Singular</span>
+              <span class="brand-badge secondary">Capelinha &amp; Vale do Jequitinhonha (MG)</span>
+              <span class="source-pill reference">Notas Explicativas</span>
+            </div>
+            <h3 class="chart-title">Concentração Econômica e Estrutura de Mitigadores de Risco (LGD)</h3>
+            <p class="chart-desc">Vocação produtiva regional e aderência de colaterais tangíveis que ancoram a severidade de perda sob a Resolução 4.966.</p>
           </div>
 
-          <div class="slider-group">
-            <div class="slider-label-row">
-              <span>Ajuste Fino do Choque Adicional no AP (+ΔAP):</span>
-              <span class="stress-value" id="slider-valor-display">+1.5%</span>
+          <div class="chart-grid-dual">
+            <div class="chart-card inner-card">
+              <div class="chart-header">
+                <div>
+                  <span class="chart-tag">Mix Produtivo Regional</span>
+                  <h4 class="chart-title-sm">Distribuição Setorial da Carteira</h4>
+                </div>
+              </div>
+              <div class="chart-body chart-body-sm">
+                <canvas id="chart-mix-setorial"></canvas>
+              </div>
+              <div class="mini-stat-legend" id="legend-mix-setorial"></div>
             </div>
-            <input type="range" id="stress-slider" min="0.5" max="3.0" step="0.1" value="1.5">
-            <div class="slider-scale-labels">
-              <span>+0,5% (Cenário Benigno)</span>
-              <span>+1,75% (Estresse Médio)</span>
-              <span>+3,0% (Estresse Crítico)</span>
-            </div>
-          </div>
-        </div>
 
-        <!-- Régua Visual de Solvência de Capital (Gauge / Progress Tracker) -->
-        <div class="basileia-gauge-container">
-          <div class="basileia-gauge-header">
-            <span>Régua Visual de Solvência de Capital (Basileia):</span>
-            <span id="basileia-gauge-status-label" class="gauge-status-badge">Confortável (17,18%)</span>
-          </div>
-          <div class="basileia-gauge-track">
-            <div class="gauge-zone zone-critical" title="Zona Crítica: Abaixo do Piso Bacen (10,50%)" style="width: 52.5%;">
-              <span class="gauge-marker-label">Piso Bacen 10,5%</span>
+            <div class="chart-card inner-card">
+              <div class="chart-header">
+                <div>
+                  <span class="chart-tag outline">Colateralização &amp; LGD</span>
+                  <h4 class="chart-title-sm">Estrutura de Garantias Predominantes</h4>
+                </div>
+              </div>
+              <div class="chart-body chart-body-sm">
+                <canvas id="chart-garantias"></canvas>
+              </div>
+              <div class="mini-stat-legend" id="legend-garantias"></div>
             </div>
-            <div class="gauge-zone zone-alert" title="Zona de Alerta: 10,50% a 13,00%" style="width: 12.5%;">
-              <span class="gauge-marker-label">Alerta 13,0%</span>
-            </div>
-            <div class="gauge-zone zone-comfortable" title="Zona de Conforto: Acima de 13,00%" style="width: 35%;">
-              <span class="gauge-marker-label">Meta Interna 15,0%+</span>
-            </div>
-            <div class="gauge-pointer" id="basileia-gauge-pointer" style="left: 85.9%;" title="Índice de Basileia Simulado"></div>
-          </div>
-          <div class="gauge-scale-legend">
-            <span>0%</span>
-            <span>5,0%</span>
-            <span>10,5% (Piso Regulatório)</span>
-            <span>13,0%</span>
-            <span>15,0%</span>
-            <span>17,18% (Base Histórica)</span>
-            <span>20,0%</span>
-          </div>
-        </div>
-
-        <div class="impact-grid">
-          <div class="impact-box">
-            <div class="impact-box-title">Consumo Adicional de PDD</div>
-            <div class="impact-comparison">
-              <span class="impact-simulated negative" id="sim-delta-provisao">R$ +0,00</span>
-            </div>
-            <p class="kpi-subtext">Débito imediato de despesa de provisão na DRE</p>
           </div>
 
-          <div class="impact-box">
-            <div class="impact-box-title">Sobras Líquidas Projetadas</div>
-            <div class="impact-comparison">
-              <span class="impact-curr" id="sim-sobras-atual">R$ --</span>
-              <span class="impact-arrow">→</span>
-              <span class="impact-simulated" id="sim-sobras-projetada">R$ --</span>
+          <div class="executive-insight-box">
+            <div class="insight-header">
+              <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span class="insight-title">Leitura Regional de Risco &amp; LGD pelo CRO</span>
             </div>
-            <p class="kpi-subtext" id="sim-sobras-impacto-pct">Impacto percentual nas sobras do exercício</p>
+            <div class="insight-content">
+              <p id="insight-regional-analise">A singular concentra <strong>42,0% no agronegócio regional</strong> (café arábica, silvicultura e pecuária) ancorado em <strong>60,0% de colateralização forte</strong> (alienação fiduciária e penhor agrícola), mantendo LGD estruturalmente contido e alta recuperabilidade em cenários adversos.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Mapa de Quadrantes por Linha de Crédito (Crescimento 12M x Taxa de Risco) -->
+        <section class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-badge-row">
+                <span class="chart-tag">Portfólio &amp; Precificação (CCO)</span>
+                <span class="chart-tag outline">Dispersão Crescimento 12M × Taxa de Provisão</span>
+              </div>
+              <h3 class="chart-title">Matriz de Quadrantes: Expansão vs. Risco por Linha de Crédito</h3>
+              <p class="chart-desc">Eixo horizontal: crescimento de saldo em 12M (%). Eixo vertical: taxa de provisão requerida (%). Tamanho da bolha: volume da linha; cor: garantia predominante.</p>
+            </div>
+          </div>
+          <div class="chart-body chart-body-lg">
+            <canvas id="chart-dispersao-linhas"></canvas>
+          </div>
+          <div class="macro-table-container">
+            <table class="macro-data-table" id="tabela-linhas-credito">
+              <thead>
+                <tr>
+                  <th>Modalidade / Linha</th>
+                  <th>Garantia</th>
+                  <th class="num-col">Saldo Ativo</th>
+                  <th class="num-col">Cresc. 12M</th>
+                  <th class="num-col">Taxa AP</th>
+                  <th class="num-col">LGD Médio</th>
+                  <th class="num-col">Provisão (%)</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-linhas-credito"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================================================================
+           ABA 3: SAFRAS (VINTAGES), PONTE DRE-CAPITAL & SIMULADOR WHAT-IF
+           ================================================================ -->
+      <section id="pane-safras-capital" class="tab-pane" role="tabpanel" aria-labelledby="tab-safras-capital">
+        <section class="chart-card">
+          <div class="chart-header chart-header-wrap">
+            <div>
+              <div class="chart-badge-row">
+                <span class="chart-tag">Qualidade da Originação</span>
+                <span class="chart-tag outline">Vintage Analysis (MOB)</span>
+              </div>
+              <h3 class="chart-title">Curvas de Safra: Maturação do Ativo Problemático por MOB</h3>
+              <p class="chart-desc">Evolução do Ativo Problemático ao longo da idade da operação (MOB 1, 3, 6, 12 e 24 meses pós-concessão).</p>
+            </div>
+            <div class="vintages-controls-group">
+              <div class="view-toggle-group" aria-label="Selecionar agrupamento de safras">
+                <button type="button" class="toggle-btn active" id="btn-toggle-vintages-anuais" data-mode="anuais">Anuais (2021–2025)</button>
+                <button type="button" class="toggle-btn" id="btn-toggle-vintages-maduras" data-mode="maduras">Maduras (MOB 24)</button>
+                <button type="button" class="toggle-btn" id="btn-toggle-vintages-recentes" data-mode="recentes">Recentes (MOB 12)</button>
+              </div>
+              <div class="view-toggle-group" aria-label="Alternar entre gráfico e heatmap">
+                <button type="button" class="toggle-btn active" id="btn-vintages-view-chart" data-view="chart">Gráfico</button>
+                <button type="button" class="toggle-btn" id="btn-vintages-view-heatmap" data-view="heatmap">Heatmap</button>
+              </div>
+            </div>
           </div>
 
-          <div class="impact-box">
-            <div class="impact-box-title">Índice de Basileia Projetado</div>
-            <div class="impact-comparison">
-              <span class="impact-curr" id="sim-capital-atual">--%</span>
-              <span class="impact-arrow">→</span>
-              <span class="impact-simulated" id="sim-capital-projetado">--%</span>
-            </div>
-            <p class="kpi-subtext">Patrimônio de Referência sobre RWA (Piso: 10,50%)</p>
+          <div class="chart-body" id="vintages-chart-container">
+            <canvas id="chart-vintages"></canvas>
+          </div>
+          <div class="macro-table-container is-hidden" id="vintages-heatmap-container">
+            <table class="heatmap-table" id="tabela-vintages-heatmap">
+              <thead>
+                <tr>
+                  <th>Safra</th>
+                  <th class="num-col">MOB 1</th>
+                  <th class="num-col">MOB 3</th>
+                  <th class="num-col">MOB 6</th>
+                  <th class="num-col">MOB 12</th>
+                  <th class="num-col">MOB 24</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-vintages-heatmap"></tbody>
+            </table>
           </div>
 
-          <div class="impact-box">
-            <div class="impact-box-title">Margem de Solvência Restante</div>
-            <div class="impact-comparison">
-              <span class="impact-simulated" id="sim-margem-basileia">+0,00 p.p.</span>
+          <div class="executive-insight-box">
+            <div class="insight-header">
+              <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              <span class="insight-title">Leitura de Safras para o Comitê de Crédito</span>
             </div>
-            <p class="kpi-subtext">Distância prudencial até o limite regulatório Bacen</p>
+            <div class="insight-content">
+              <p><strong>MOB (Month on Book):</strong> Mede a idade da safra em meses. Inclinações acentuadas entre MOB 1 e MOB 6 sinalizam afrouxamento de política na esteira de concessão; após MOB 12, safras maduras tendem à estabilização.</p>
+            </div>
           </div>
-        </div>
+        </section>
 
-        <!-- Parecer Executivo de Sensibilidade Dinâmico -->
-        <div class="dynamic-opinion-box" id="simulador-parecer-box">
-          <div class="opinion-header">
-            <span class="opinion-badge">Parecer de Sensibilidade da Diretoria de Riscos</span>
-            <span class="opinion-status-tag" id="sim-status-tag">Status: Adequado</span>
+        <!-- Ponte Econômico-Financeira 12M (DRE -> Sobras -> Patrimônio de Referência) -->
+        <section class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-badge-row">
+                <span class="chart-tag">Visão CFO &amp; Conselho Fiscal</span>
+                <span class="source-pill synthetic">DRE 12M Conciliada</span>
+              </div>
+              <h3 class="chart-title">Ponte Econômico-Financeira 12M: Custo de Risco, Sobras e Capital</h3>
+              <p class="chart-desc">Relação direta entre despesa bruta de PDD, recuperação de crédito, despesa líquida (CoR), sobras acumuladas em 12 meses e Patrimônio de Referência.</p>
+            </div>
           </div>
-          <p id="sim-parecer-texto">Carregando análise executiva...</p>
-        </div>
-      </div>
-    </section>
-  </div> <!-- Fecha section-view-coop -->
+          <div class="ponte-summary-grid" id="ponte-dre-cards"></div>
+          <div class="chart-body chart-body-sm">
+            <canvas id="chart-ponte-dre"></canvas>
+          </div>
+        </section>
+
+        <!-- Simulador Interativo What-If de Capital & Sensibilidade -->
+        <section class="simulator-panel">
+          <div class="simulator-header">
+            <div class="simulator-badge-row">
+              <span class="chart-tag accent">Planejamento de Capital &amp; Stress Test</span>
+              <span class="chart-tag outline">Base Conciliada (Carteira, Sobras 12M e PR)</span>
+            </div>
+            <h3 class="chart-title">Simulador Executivo What-If: Estresse no AP e Severidade (LGD)</h3>
+            <p class="chart-desc">Simule choques marginais de Ativo Problemático combinados com a severidade de perda (LGD) sobre a necessidade adicional de PDD, as Sobras Líquidas 12M e o Índice de Basileia.</p>
+          </div>
+
+          <div class="simulator-controls">
+            <div class="scenario-buttons-row">
+              <span class="scenario-label">Cenários Rápidos (+ΔAP):</span>
+              <button type="button" class="scenario-btn" data-stress="0.5">Leve (+0,5%)</button>
+              <button type="button" class="scenario-btn" data-stress="1.0">Base (+1,0%)</button>
+              <button type="button" class="scenario-btn active" data-stress="1.5">Moderado (+1,5%)</button>
+              <button type="button" class="scenario-btn" data-stress="2.5">Severo (+2,5%)</button>
+              <button type="button" class="scenario-btn" data-stress="3.0">Crítico (+3,0%)</button>
+            </div>
+
+            <div class="sliders-dual-grid">
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <label for="stress-slider">Choque Adicional no Ativo Problemático (+ΔAP)</label>
+                  <span class="stress-value" id="slider-valor-display">+1,5%</span>
+                </div>
+                <input type="range" id="stress-slider" min="0.5" max="3.0" step="0.1" value="1.5">
+                <div class="slider-scale-labels">
+                  <span>+0,5% (Benigno)</span>
+                  <span>+1,75% (Médio)</span>
+                  <span>+3,0% (Crítico)</span>
+                </div>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <label for="lgd-slider">Severidade de Perda (LGD Efetivo no Estágio 3)</label>
+                  <span class="stress-value" id="lgd-valor-display">50,0%</span>
+                </div>
+                <input type="range" id="lgd-slider" min="35" max="70" step="1" value="50">
+                <div class="slider-scale-labels">
+                  <span>35% (Garantia Forte)</span>
+                  <span>50% (Base Atual)</span>
+                  <span>70% (Sem Colateral)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Régua Proporcional de Solvência de Capital (0% a 50%) -->
+          <div class="basileia-gauge-container">
+            <div class="basileia-gauge-header">
+              <span>Régua Proporcional de Solvência de Capital (Índice de Basileia — Escala 0% a 50%)</span>
+              <div class="gauge-badges-pair">
+                <span id="basileia-gauge-status-label" class="gauge-status-badge">Solvência: Confortável</span>
+                <span id="sobras-status-badge" class="gauge-status-badge alert">Resultado: Impacto Moderado</span>
+              </div>
+            </div>
+
+            <div class="basileia-gauge-stage">
+              <div class="gauge-pointer-wrap" id="basileia-gauge-pointer" style="left: 81.3%;">
+                <span class="gauge-pointer-tag" id="basileia-pointer-tag">40,63%</span>
+                <span class="gauge-pointer-pin" aria-hidden="true"></span>
+              </div>
+              <div class="basileia-gauge-track">
+                <div class="gauge-zone zone-critical" title="Zona Crítica: abaixo do piso Bacen (10,50%)" style="width: 21%;">
+                  <span class="gauge-marker-label">&lt; 10,5%</span>
+                </div>
+                <div class="gauge-zone zone-alert" title="Zona de Alerta: 10,50% a 13,00%" style="width: 5%;">
+                  <span class="gauge-marker-label"></span>
+                </div>
+                <div class="gauge-zone zone-watch" title="Atenção: 13,00% a 15,00%" style="width: 4%;">
+                  <span class="gauge-marker-label"></span>
+                </div>
+                <div class="gauge-zone zone-comfortable" title="Meta Interna Confortável: acima de 15,00%" style="width: 70%;">
+                  <span class="gauge-marker-label">Zona Confortável (Meta &ge; 15%)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="gauge-scale-proportional" aria-hidden="true">
+              <span style="left: 0%">0%</span>
+              <span style="left: 21%">10,5% Piso</span>
+              <span style="left: 30%">15% Meta</span>
+              <span style="left: 60%">30%</span>
+              <span style="left: 80%">40%</span>
+              <span style="left: 100%">50%</span>
+            </div>
+          </div>
+
+          <div class="impact-grid">
+            <div class="impact-box">
+              <div class="impact-box-title">Consumo Adicional de PDD</div>
+              <div class="impact-comparison">
+                <span class="impact-simulated negative" id="sim-delta-provisao">+ R$ 0</span>
+              </div>
+              <p class="kpi-subtext" id="sim-delta-ap-volume">Débito imediato de provisão na DRE</p>
+            </div>
+
+            <div class="impact-box">
+              <div class="impact-box-title">Sobras Líquidas 12M Projetadas</div>
+              <div class="impact-comparison impact-flow">
+                <span class="impact-curr" id="sim-sobras-atual">R$ --</span>
+                <span class="impact-arrow" aria-hidden="true">→</span>
+                <span class="impact-simulated" id="sim-sobras-projetada">R$ --</span>
+              </div>
+              <p class="kpi-subtext" id="sim-sobras-impacto-pct">Variação nas sobras acumuladas 12M</p>
+            </div>
+
+            <div class="impact-box">
+              <div class="impact-box-title">Índice de Basileia Projetado</div>
+              <div class="impact-comparison impact-flow">
+                <span class="impact-curr" id="sim-capital-atual">--</span>
+                <span class="impact-arrow" aria-hidden="true">→</span>
+                <span class="impact-simulated" id="sim-capital-projetado">--</span>
+              </div>
+              <p class="kpi-subtext">Patrimônio de Referência / RWA (Piso: 10,50%)</p>
+            </div>
+
+            <div class="impact-box">
+              <div class="impact-box-title">Folga Prudencial Restante</div>
+              <div class="impact-comparison">
+                <span class="impact-simulated" id="sim-margem-basileia">+0,00 p.p.</span>
+              </div>
+              <p class="kpi-subtext">Distância até o limite regulatório Bacen</p>
+            </div>
+          </div>
+
+          <div class="dynamic-opinion-box" id="simulador-parecer-box">
+            <div class="opinion-header">
+              <span class="opinion-badge">Parecer de Sensibilidade — Diretoria de Riscos e Finanças</span>
+              <span class="opinion-status-tag" id="sim-status-tag">Analisando cenário...</span>
+            </div>
+            <p id="sim-parecer-texto">Carregando parecer dinâmico...</p>
+          </div>
+        </section>
+      </section>
+    </div>
   </main>
 
   <!-- MODAL 1: Briefing da Diretoria Executiva -->
@@ -899,11 +1117,11 @@
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <span class="brand-badge">Documento Estratégico para C-Level</span>
-          <h2 class="modal-title" id="modal-briefing-title">Briefing da Diretoria Executiva &amp; Conselho de Administração</h2>
-          <p class="modal-subtitle">Síntese executiva automatizada sob a Resolução CMN nº 4.966 / IFRS 9</p>
+          <span class="brand-badge">Documento Estratégico para Diretoria e Conselho</span>
+          <h2 class="modal-title" id="modal-briefing-title">Briefing da Diretoria Executiva e Conselho de Administração</h2>
+          <p class="modal-subtitle">Síntese executiva automatizada sob as Resoluções CMN nº 4.966 / IFRS 9 e BCB nº 352</p>
         </div>
-        <button class="modal-close-btn" id="btn-close-briefing" aria-label="Fechar modal">&times;</button>
+        <button type="button" class="modal-close-btn" id="btn-close-briefing" aria-label="Fechar modal">&times;</button>
       </div>
       <div class="modal-body">
         <div class="briefing-grid">
@@ -912,41 +1130,34 @@
               <span class="briefing-num">1</span>
               <h4>Exposição em Ativo Problemático vs. Benchmarking Setorial</h4>
             </div>
-            <p id="briefing-item-1">Carregando dados da Singular...</p>
+            <p id="briefing-item-1">Carregando síntese...</p>
           </div>
-
           <div class="briefing-item">
             <div class="briefing-item-header">
               <span class="briefing-num">2</span>
-              <h4>Desafio do Gap de Provisão e Transição 4.966</h4>
+              <h4>Cobertura ECL, Gap de Provisão e Transição 4.966 / BCB 352</h4>
             </div>
-            <p id="briefing-item-2">Carregando dados da Singular...</p>
+            <p id="briefing-item-2">Carregando síntese...</p>
           </div>
-
           <div class="briefing-item">
             <div class="briefing-item-header">
               <span class="briefing-num">3</span>
-              <h4>Solvência e Conforto do Índice de Basileia</h4>
+              <h4>Solvência, Sobras 12M e Folga do Índice de Basileia</h4>
             </div>
-            <p id="briefing-item-3">Carregando dados da Singular...</p>
+            <p id="briefing-item-3">Carregando síntese...</p>
           </div>
-
           <div class="briefing-item">
             <div class="briefing-item-header">
               <span class="briefing-num">4</span>
-              <h4>Recomendações Práticas do Comitê de Risco</h4>
+              <h4>Encaminhamentos Prioritários do Comitê de Risco</h4>
             </div>
-            <ul class="briefing-list" id="briefing-item-4">
-              <li><strong>Priorizar Cobrança Especializada:</strong> Atuar de forma assertiva sobre o estoque de Over90 crônico.</li>
-              <li><strong>Gestão Ativa do Estágio 2:</strong> Monitorar precocemente aumentos significativos no risco (SICR) antes da migração para Estágio 3.</li>
-              <li><strong>Foco em Garantias Reais:</strong> Reorientar o mix de originação para penhor agrícola e alienação fiduciária com LGD reduzido.</li>
-            </ul>
+            <ul class="briefing-list" id="briefing-item-4"></ul>
           </div>
         </div>
       </div>
       <div class="modal-footer">
-        <button class="action-btn secondary" id="btn-print-briefing">🖨️ Imprimir Resumo</button>
-        <button class="action-btn primary" id="btn-dismiss-briefing">Entendido e Alinhado</button>
+        <button type="button" class="action-btn secondary" id="btn-print-briefing">Imprimir Briefing (PDF)</button>
+        <button type="button" class="action-btn primary" id="btn-dismiss-briefing">Fechar</button>
       </div>
     </div>
   </div>
@@ -956,128 +1167,65 @@
     <div class="modal-card wide">
       <div class="modal-header">
         <div>
-          <span class="brand-badge accent">Governança &amp; Ação Prescritiva</span>
-          <h2 class="modal-title" id="modal-matriz-title">Matriz de Decisão Executiva: Plano de Ação por Papel C-Level</h2>
-          <p class="modal-subtitle">Diretrizes estratégicas e operacionais para conformidade, preservação de sobras e solvência sob a Resolução CMN 4.966</p>
+          <span class="brand-badge secondary">Governança e Ação Prescritiva</span>
+          <h2 class="modal-title" id="modal-matriz-title">Matriz de Decisão Executiva por Papel C-Level</h2>
+          <p class="modal-subtitle">Diretrizes parametrizadas para conformidade regulatória, preservação de sobras e gestão de capital</p>
         </div>
-        <button class="modal-close-btn" id="btn-close-matriz" aria-label="Fechar modal">&times;</button>
+        <button type="button" class="modal-close-btn" id="btn-close-matriz" aria-label="Fechar modal">&times;</button>
       </div>
       <div class="modal-body">
-        <div class="role-matrix-grid">
-          <!-- Card CEO -->
-          <div class="role-card">
-            <div class="role-card-header ceo">
-              <span class="role-badge">CEO / Diretor-Presidente</span>
-              <span class="role-icon">👔</span>
-            </div>
-            <h4 class="role-headline">Alocação Estratégica de Capital &amp; Relacionamento com Conselho</h4>
-            <ul class="role-actions-list">
-              <li><strong>Preservação das Sobras:</strong> Proteger o resultado anual (R$ 18,45M) estabelecendo limite orçamentário para contingenciamento de perdas esperadas.</li>
-              <li><strong>Pacto de Capital com Conselho:</strong> Apresentar ao Conselho de Administração a destinação prudencial das sobras para o Fundo de Reserva, mantendo Basileia &ge; 15,0%.</li>
-              <li><strong>Evidência Regulatória para o Conselho:</strong> Utilizar as séries históricas do REF Bacen comprovando que o crescimento do AP é ciclo macroeconômico (~1 p.p./ano), blindando a governança de falsas correlações com a vigência da Res. 4.966.</li>
-              <li><strong>Liderança Regional no Jequitinhonha:</strong> Alinhar a expansão comercial à capacidade de retenção patrimonial sem recorrer a chamadas de capital aos associados.</li>
-            </ul>
-          </div>
-
-          <!-- Card CRO -->
-          <div class="role-card">
-            <div class="role-card-header cro">
-              <span class="role-badge">CRO / Diretor de Riscos</span>
-              <span class="role-icon">🛡️</span>
-            </div>
-            <h4 class="role-headline">Contenção de Estágio 2 (SICR) &amp; Modelagem Prospectiva</h4>
-            <ul class="role-actions-list">
-              <li><strong>Esteira de Alerta Precoce (Early Warning):</strong> Acionar comitê preventivo quando a operação apresentar degradação de rating &ge; 2 níveis antes do atraso financeiro.</li>
-              <li><strong>Barreira ao Estágio 2:</strong> Evitar migrações em massa para provisão vitalícia (Lifetime ECL), refinando as réguas de renegociação sem caracterizar <em>forbearance</em> involuntário.</li>
-              <li><strong>Desmistificação da 4.966 em Auditoria:</strong> Demonstrar perante conselhos e auditores que a estabilidade do Custo de Provisão em 4,2% (dez/24 e jun/26) decorre da antecipação tempestiva de perdas, e não de explosão de risco novo.</li>
-              <li><strong>Calibragem de LGD Agrícola:</strong> Incorporar o histórico de valorização de garantias rurais (imóveis e penhor de café/eucalipto) para otimizar o percentual de provisão.</li>
-            </ul>
-          </div>
-
-          <!-- Card CFO -->
-          <div class="role-card">
-            <div class="role-card-header cfo">
-              <span class="role-badge">CFO / Diretor Financeiro</span>
-              <span class="role-icon">💼</span>
-            </div>
-            <h4 class="role-headline">Gestão de Custo do Crédito (CoR) &amp; Otimização de RWA</h4>
-            <ul class="role-actions-list">
-              <li><strong>Monitoramento de CoR Móvel:</strong> Acompanhar a convergência do Custo do Crédito 12M e planejar safras para amortecer picos de despesas de provisão no balancete.</li>
-              <li><strong>Alívio de RWA de Crédito:</strong> Fomentar operações com mitigadores elegíveis de risco para diminuir os ativos ponderados pelo risco (RWA) e elevar o índice de Basileia.</li>
-              <li><strong>Simulações Contínuas de Estresse:</strong> Rodar cenários trimestrais de estresse no AP para garantir folga prudencial superior a +5,0 p.p. sobre o piso Bacen.</li>
-            </ul>
-          </div>
-
-          <!-- Card CCO -->
-          <div class="role-card">
-            <div class="role-card-header cco">
-              <span class="role-badge">CCO / Diretor Comercial</span>
-              <span class="role-icon">🤝</span>
-            </div>
-            <h4 class="role-headline">Qualificação da Originação &amp; Cobrança Especializada</h4>
-            <ul class="role-actions-list">
-              <li><strong>Foco em Garantias Tangíveis:</strong> Priorizar linhas de CPR, penhor mercantil e alienação fiduciária, restringindo crédito pessoal limpo sem garantia real.</li>
-              <li><strong>Força-Tarefa Over90:</strong> Implementar comitê intensivo de recuperação de créditos em atraso superior a 90 dias com opções estruturadas de quitação ou repactuação.</li>
-              <li><strong>Treinamento de Gerentes de Contas:</strong> Capacitar as agências locais para identificação prévia de cooperados em estresse no ciclo produtivo regional.</li>
-            </ul>
-          </div>
+        <div class="role-matrix-grid" id="role-matrix-grid">
+          <!-- Hidratado dinamicamente em app.js com métricas correntes -->
         </div>
       </div>
       <div class="modal-footer">
-        <button class="action-btn secondary" id="btn-print-matriz">🖨️ Imprimir Matriz</button>
-        <button class="action-btn primary" id="btn-dismiss-matriz">Concluir Alinhamento</button>
+        <button type="button" class="action-btn secondary" id="btn-print-matriz">Imprimir Matriz (PDF)</button>
+        <button type="button" class="action-btn primary" id="btn-dismiss-matriz">Fechar</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 3: Glossário & Regulação CMN 4.966 -->
+  <!-- MODAL 3: Glossário e Regulação -->
   <div class="modal-overlay" id="modal-glossario" role="dialog" aria-modal="true" aria-labelledby="modal-glossario-title">
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <span class="brand-badge secondary">Guia Didático para Conselheiros</span>
+          <span class="brand-badge secondary">Referência Normativa para Conselheiros</span>
           <h2 class="modal-title" id="modal-glossario-title">Glossário Executivo: Resoluções CMN 4.966 e BCB 352</h2>
-          <p class="modal-subtitle">Conceitos fundamentais da regulação contábil bancária e mensuração de risco de crédito</p>
+          <p class="modal-subtitle">Conceitos essenciais da contabilidade bancária de instrumentos financeiros e risco de crédito</p>
         </div>
-        <button class="modal-close-btn" id="btn-close-glossario" aria-label="Fechar modal">&times;</button>
+        <button type="button" class="modal-close-btn" id="btn-close-glossario" aria-label="Fechar modal">&times;</button>
       </div>
       <div class="modal-body">
         <div class="glossary-grid">
           <div class="glossary-card">
             <h4>Ativo Problemático (AP)</h4>
-            <p>Conceito abrangente regulamentado pela Resolução 4.966 que engloba: (1) atrasos superiores a 90 dias; (2) renegociações/reestruturações por estresse financeiro do cooperado (<em>forbearance</em>); e (3) operações em Estágio 3 com indício objetivo de perda. Todo contrato em Estágio 3 é Ativo Problemático.</p>
+            <p>Operações com atraso superior a 90 dias, renegociações por dificuldade financeira (<em>forbearance</em>) ou enquadramento em Estágio 3 por perda objetiva. Todo contrato em Estágio 3 é Ativo Problemático.</p>
           </div>
-
           <div class="glossary-card">
-            <h4>Modelo de Perda Esperada (ECL) vs. Incorrida (2.682)</h4>
-            <p>A antiga Resolução 2.682 operava por <em>perda incorrida</em> baseada estritamente em faixas de dias de atraso. A Resolução 4.966 / IFRS 9 substitui esse mecanismo pela <em>perda esperada</em>, calculada com variáveis prospectivas (<em>forward-looking</em>), probabilidade de default (PD), perda dada o default (LGD) e exposição no default (EAD).</p>
+            <h4>Perda Esperada (ECL) vs. Res. 2.682</h4>
+            <p>A Res. CMN 4.966 / IFRS 9 substitui o provisionamento reativo por faixas de atraso (Res. 2.682) pelo cálculo prospectivo <code>EAD × PD × LGD</code>, antecipando provisões antes da inadimplência de 90 dias.</p>
           </div>
-
           <div class="glossary-card">
-            <h4>Estágios 1, 2 e 3 da Resolução 4.966</h4>
-            <p><strong>Estágio 1:</strong> Operações sem deterioração relevante de crédito desde a originação (provisão para perdas esperadas em 12 meses).<br>
-            <strong>Estágio 2:</strong> Operações com Aumento Significativo do Risco de Crédito - SICR (provisão para a vida útil inteira do contrato).<br>
-            <strong>Estágio 3:</strong> Operações com perda creditícia objetiva / Ativo Problemático (provisão vitalícia).</p>
+            <h4>Estágios 1, 2 e 3</h4>
+            <p><strong>Estágio 1:</strong> Risco inicial (ECL 12 meses).<br><strong>Estágio 2:</strong> Aumento significativo de risco — SICR (ECL vitalícia).<br><strong>Estágio 3:</strong> Ativo Problemático com perda objetiva (ECL vitalícia e <em>stop accrual</em>).</p>
           </div>
-
           <div class="glossary-card">
-            <h4>SICR (Significant Increase in Credit Risk)</h4>
-            <p>Gatilho que aciona a migração de um contrato do Estágio 1 para o Estágio 2. Ocorre quando há rebaixamento de rating &ge; 2 níveis, quando a PD atual &ge; 2,5 vezes a PD de origem, ou quando há atrasos entre 31 e 90 dias.</p>
+            <h4>Resolução BCB nº 352 e Transição</h4>
+            <p>Regulamenta critérios operacionais de provisionamento, pisos por carteira, cura de ativos problemáticos e escalonamento prudencial do impacto inicial da Res. 4.966 no Patrimônio de Referência (2025–2028).</p>
           </div>
-
           <div class="glossary-card">
-            <h4>Cost of Risk (CoR / Custo do Crédito)</h4>
-            <p>Mensura o dispêndio líquido com provisões no período dividido pela carteira de crédito classificada média. Indica quantos centavos de provisão líquida a cooperativa precisa desembolsar para sustentar cada real concedido na carteira.</p>
+            <h4>Cost of Risk (CoR 12M)</h4>
+            <p>Despesa líquida de provisão acumulada nos últimos 12 meses (despesa bruta menos recuperações) dividida pela carteira classificada média do período.</p>
           </div>
-
           <div class="glossary-card">
-            <h4>MOB (Month on Book) &amp; Vintage Analysis</h4>
-            <p>Métrica de safras que acompanha a maturidade dos contratos ao longo do tempo (ex.: 1, 3, 6, 12 e 24 meses após a contratação). Permite isolar a qualidade da originação de cada safra e diagnosticar se novas concessões estão mais ou menos sadias que as anteriores.</p>
+            <h4>Matriz de Migração (Roll-Rate) e MOB</h4>
+            <p>A matriz de migração mede o trânsito mensal de contratos entre Estágios 1, 2 e 3 (deterioração vs. cura). O MOB acompanha a maturação do AP por idade da safra (1, 3, 6, 12 e 24 meses).</p>
           </div>
         </div>
       </div>
       <div class="modal-footer">
-        <button class="action-btn primary" id="btn-dismiss-glossario">Fechar Glossário</button>
+        <button type="button" class="action-btn primary" id="btn-dismiss-glossario">Fechar Glossário</button>
       </div>
     </div>
   </div>
