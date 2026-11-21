@@ -158,11 +158,7 @@ def test_fato_ref_macro_bcb_valida() -> None:
 
 
 def test_ponto_serie_quebra_sncc_schema_valido() -> None:
-    """Valida a criação de ponto mensal da série de quebra do SNCC com dados válidos.
-
-    Returns:
-        None.
-    """
+    """Valida a criação de ponto mensal da série de quebra do SNCC com dados válidos."""
     ponto = PontoSerieQuebraSNCCSchema(
         mes_ano="dez/22",
         data_competencia=date(2022, 12, 31),
@@ -177,11 +173,7 @@ def test_ponto_serie_quebra_sncc_schema_valido() -> None:
 
 
 def test_custo_provisao_benchmark_schema_valido() -> None:
-    """Valida o schema de custo de provisão de benchmark do REF.
-
-    Returns:
-        None.
-    """
+    """Valida o schema de custo de provisão de benchmark do REF."""
     custo = CustoProvisaoBenchmarkSchema(
         periodo_referencia="12 meses até dez/24",
         custo_provisao_pct=Decimal("4.20"),
@@ -193,11 +185,7 @@ def test_custo_provisao_benchmark_schema_valido() -> None:
 
 
 def test_estudo_quebra_4966_sncc_schema_valido() -> None:
-    """Valida o schema do estudo consolidado de quebra regulatória da 4.966.
-
-    Returns:
-        None.
-    """
+    """Valida o schema do estudo consolidado de quebra regulatória da 4.966."""
     ponto = PontoSerieQuebraSNCCSchema(
         mes_ano="jan/25",
         data_competencia=date(2025, 1, 31),
@@ -219,7 +207,10 @@ def test_estudo_quebra_4966_sncc_schema_valido() -> None:
         custos_provisao_periodos=[custo],
         frase_sintese="A regra mudou. O risco de crédito continua sendo o risco da carteira.",
         nota_metodologica="A variação de jan/25 mistura a quebra e o movimento do mês.",
-        fonte="Banco Central do Brasil, REF out/2026, Anexo Estatístico (gráficos 1.2.2.17 e 1.2.3.5).",
+        fonte=(
+            "Banco Central do Brasil, REF out/2026, "
+            "Anexo Estatístico (gráficos 1.2.2.17 e 1.2.3.5)."
+        ),
     )
     assert len(estudo.serie_mensal_ap) == 1
     assert estudo.custos_provisao_periodos[0].custo_provisao_pct == Decimal("3.50")

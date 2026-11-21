@@ -270,11 +270,7 @@ def test_synthetic_generator_pd_estagio_3() -> None:
 
 
 def test_ref_client_obter_estudo_quebra_4966_sncc() -> None:
-    """Verifica a extração da série oficial do estudo de quebra da 4.966 no SNCC.
-
-    Returns:
-        None.
-    """
+    """Verifica a extração da série oficial do estudo de quebra da 4.966 no SNCC."""
     client = REFClient()
     estudo = client.obter_estudo_quebra_4966_sncc()
 
