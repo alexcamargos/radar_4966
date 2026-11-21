@@ -53,6 +53,7 @@ def test_gitkeep_presentes_nas_folhas_de_dados() -> None:
         cfg.INTERIM_DATA_DIR / ".gitkeep",
         cfg.PROCESSED_MARTS_DIR / ".gitkeep",
         cfg.REFERENCES_DIR / ".gitkeep",
+        cfg.DOCS_DIR / ".gitkeep",
     ]
 
     for gk in gitkeeps:
