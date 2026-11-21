@@ -68,7 +68,7 @@ class IFDataClient:
             dados = self._requisitar_api_remota(data_trimestre)
             if not dados:
                 dados = self._obter_fallback_offline(data_trimestre)
-        except Exception as exc:
+        except (OSError, ValueError, KeyError, RuntimeError) as exc:
             logger.warning(
                 "Falha na consulta remota ao IF.data (%s). Utilizando base de fallback.",
                 exc,

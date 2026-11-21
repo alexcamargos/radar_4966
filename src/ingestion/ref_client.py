@@ -67,7 +67,7 @@ class REFClient:
             dados = self._requisitar_api_remota(data_semestre)
             if not dados:
                 dados = self._obter_fallback_offline(data_semestre)
-        except Exception as exc:
+        except (OSError, ValueError, KeyError, RuntimeError) as exc:
             logger.warning(
                 "Falha na consulta ao REF (%s). Utilizando base de fallback.",
                 exc,
