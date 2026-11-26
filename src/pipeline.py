@@ -12,17 +12,18 @@ import json
 import shutil
 import sys
 from datetime import UTC, datetime
-from decimal import Decimal
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 import duckdb
+import httpx
 import pyarrow as pa
 import pyarrow.parquet as pq
-from pydantic import TypeAdapter
+from pydantic import BaseModel, TypeAdapter
 
 import src.config as cfg
-from src.analytics.data_exporter import converter_serializavel, exportar_dashboard_data
+from src.analytics.data_exporter import exportar_dashboard_data
 from src.analytics.metrics import MotorAnaliticoDuckDB
 from src.ingestion.ifdata_client import IFDataClient
 from src.ingestion.ref_client import REFClient
@@ -36,7 +37,7 @@ from src.schemas.facts import (
     FatoCarteiraMensalSchema,
     FatoDREGerencialSchema,
     FatoIFDataSNCCSchema,
-    FatoREFMacroBCBSchema,
+    PublicacaoREFSchema,
 )
 from src.staging.classifier_4966 import MotorClassificador4966
 
@@ -83,15 +84,26 @@ def ingest_raw(
     Raises:
         OSError: Se houver falha de escrita no sistema de arquivos.
     """
-    raiz_raw = diretorio_raiz_raw or cfg.RAW_DATA_DIR
+    coletado_em = datetime.now(UTC)
+    raiz_raw = diretorio_raiz_raw or (
+        cfg.RAW_DATA_DIR / "coletas" / coletado_em.strftime("%Y%m%dT%H%M%S%fZ")
+    )
+    if (raiz_raw / "manifest_sha256.json").exists():
+        raise FileExistsError(f"Coleta já registrada em {raiz_raw}.")
     dir_singular = raiz_raw / "singular"
     dir_ifdata = raiz_raw / "bacen" / "ifdata"
     dir_ref = raiz_raw / "bacen" / "ref"
 
-    for d in (dir_singular, dir_ifdata, dir_ref):
+    dir_respostas = dir_ifdata / "respostas"
+    for d in (dir_singular, dir_respostas, dir_ref):
         d.mkdir(parents=True, exist_ok=True)
 
-    # 1. Geração determinística da cooperativa singular
+    # Fontes públicas obrigatórias. Falhas impedem a conclusão da coleta.
+    ifdata_cli = IFDataClient(diretorio_respostas=dir_respostas)
+    dados_ifdata = ifdata_cli.obter_dados_trimestrais()
+    arq_anexo = dir_ref / "anexo_estatistico.xlsx"
+    publicacao_ref = REFClient().obter_publicacao(arq_anexo)
+
     generator = SyntheticDataGenerator(seed=seed)
     base = generator.gerar_base_completa()
 
@@ -120,20 +132,13 @@ def ingest_raw(
         cal_dicts = [json.loads(cal.model_dump_json()) for cal in base["d_Calendario"]]
         f.write(json.dumps(cal_dicts, indent=2))
 
-    # 2. Ingestão das séries históricas públicas do Banco Central
-    ifdata_cli = IFDataClient()
-    dados_ifdata = ifdata_cli.obter_dados_trimestrais()
     arq_ifdata = dir_ifdata / "ifdata_trimestral.json"
     with open(arq_ifdata, "w", encoding="utf-8") as f:
         ifdata_dicts = [json.loads(item.model_dump_json()) for item in dados_ifdata]
         f.write(json.dumps(ifdata_dicts, indent=2))
 
-    ref_cli = REFClient()
-    dados_ref = ref_cli.obter_dados_semestrais()
-    arq_ref = dir_ref / "ref_semestral.json"
-    with open(arq_ref, "w", encoding="utf-8") as f:
-        ref_dicts = [json.loads(item.model_dump_json()) for item in dados_ref]
-        f.write(json.dumps(ref_dicts, indent=2))
+    arq_ref = dir_ref / "ref_publicacao.json"
+    arq_ref.write_text(publicacao_ref.model_dump_json(indent=2), encoding="utf-8")
 
     # 3. Construção do manifesto SHA-256 para rastreabilidade e auditoria
     arquivos_alvo = [
@@ -143,7 +148,9 @@ def ingest_raw(
         (arq_linhas, len(base["d_LinhaCredito"])),
         (arq_calendario, len(base["d_Calendario"])),
         (arq_ifdata, len(dados_ifdata)),
-        (arq_ref, len(dados_ref)),
+        (arq_ref, len(publicacao_ref.indicadores)),
+        (arq_anexo, None),
+        *((arquivo, None) for arquivo in sorted(dir_respostas.glob("*.json"))),
     ]
 
     manifesto_itens: list[dict[str, Any]] = []
@@ -163,8 +170,10 @@ def ingest_raw(
     manifesto = {
         "versao_manifesto": "1.0",
         "algoritmo": "SHA-256",
-        "timestamp_coleta": datetime.now(UTC).isoformat(),
+        "timestamp_coleta": coletado_em.isoformat(),
+        "diretorio_coleta": str(raiz_raw),
         "seed_deterministica": seed,
+        "fontes": {"ifdata": ifdata_cli.base_url, "ref": publicacao_ref.estudo.fonte_url},
         "arquivos": manifesto_itens,
     }
 
@@ -198,16 +207,20 @@ def process_interim(
         FileNotFoundError: Se algum arquivo de entrada obrigatório não existir.
         ValueError: Se houver falha de validação de integridade ou violação de contrato.
     """
-    raiz_raw = diretorio_origem_raw or cfg.RAW_DATA_DIR
+    raiz_raw = diretorio_origem_raw
+    if raiz_raw is None:
+        coletas = sorted((cfg.RAW_DATA_DIR / "coletas").glob("*/manifest_sha256.json"))
+        if not coletas:
+            raise FileNotFoundError("Nenhuma coleta concluída. Execute a etapa raw.")
+        raiz_raw = coletas[-1].parent
     dir_interim = diretorio_destino_interim or cfg.INTERIM_DATA_DIR
     dir_interim.mkdir(parents=True, exist_ok=True)
 
     # 1. Auditoria de integridade criptográfica
     caminho_manifesto = raiz_raw / "manifest_sha256.json"
-    if validar_integridade and caminho_manifesto.exists():
-        with open(caminho_manifesto, encoding="utf-8") as f:
-            manifesto = json.load(f)
-        for item in manifesto.get("arquivos", []):
+    manifesto = json.loads(caminho_manifesto.read_text(encoding="utf-8"))
+    if validar_integridade:
+        for item in manifesto["arquivos"]:
             arq_path = raiz_raw / item["caminho_relativo"]
             hash_atual = calcular_hash_sha256(arq_path)
             if hash_atual != item["sha256"]:
@@ -278,11 +291,17 @@ def process_interim(
     pq.write_table(tbl_ifdata, dir_interim / "ifdata_staging.parquet")
 
     # G. REF Macro Bacen
-    arq_ref = raiz_raw / "bacen" / "ref" / "ref_semestral.json"
-    with open(arq_ref, encoding="utf-8") as f:
-        ref_validados = TypeAdapter(list[FatoREFMacroBCBSchema]).validate_json(f.read())
+    arq_ref = raiz_raw / "bacen" / "ref" / "ref_publicacao.json"
+    publicacao_ref = PublicacaoREFSchema.model_validate_json(arq_ref.read_bytes())
+    ref_validados = publicacao_ref.indicadores
     tbl_ref = pa.Table.from_pylist([item.model_dump() for item in ref_validados])
     pq.write_table(tbl_ref, dir_interim / "ref_staging.parquet")
+    (dir_interim / "ref_publicacao.json").write_text(
+        publicacao_ref.model_dump_json(indent=2), encoding="utf-8"
+    )
+    (dir_interim / "coleta.json").write_text(
+        json.dumps({"seed": manifesto["seed_deterministica"]}), encoding="utf-8"
+    )
 
     return {
         "status": "sucesso",
@@ -384,33 +403,64 @@ def build_processed(
     mapa_cor = {c["data_fechamento"]: c["percentual_cor_12m"] for c in cor_12m}
     for item in serie_mensal:
         dt = item["data_fechamento"]
-        item["percentual_cor_12m"] = mapa_cor.get(dt, Decimal("0.00"))
-    tbl_serie = pa.Table.from_pylist([converter_serializavel(s) for s in serie_mensal])
+        item["percentual_cor_12m"] = mapa_cor.get(dt)
+    tbl_serie = pa.Table.from_pylist(serie_mensal)
     pq.write_table(tbl_serie, dir_marts / "metricas_consolidadas.parquet")
 
     # 3. Compilação do JSON do Dashboard C-Level
     resultado_dashboard: dict[str, Any] = {}
     if exportar_dashboard:
         caminho_json_processed = dir_processed / "dashboard_data.json"
+        tabelas: dict[str, tuple[str, type[BaseModel]]] = {
+            "d_Calendario": ("calendario", DimCalendarioSchema),
+            "d_Associado": ("associados", DimAssociadoSchema),
+            "d_LinhaCredito": ("linhas_credito", DimLinhaCreditoSchema),
+            "f_Carteira_Mensal": ("carteira", FatoCarteiraMensalSchema),
+            "f_DRE_Gerencial": ("dre", FatoDREGerencialSchema),
+        }
+        base_singular = {
+            tabela: [
+                schema.model_validate(item, strict=False)
+                for item in pq.read_table(dir_interim / f"{arquivo}_staging.parquet").to_pylist()
+            ]
+            for tabela, (arquivo, schema) in tabelas.items()
+        }
+        dados_ifdata = [
+            FatoIFDataSNCCSchema.model_validate(item, strict=False)
+            for item in pq.read_table(dir_interim / "ifdata_staging.parquet").to_pylist()
+        ]
+        publicacao_ref = PublicacaoREFSchema.model_validate_json(
+            (dir_interim / "ref_publicacao.json").read_bytes()
+        )
+        coleta = json.loads((dir_interim / "coleta.json").read_text(encoding="utf-8"))
         resultado_dashboard = exportar_dashboard_data(
             caminho_saida=caminho_json_processed,
-            seed=cfg.DEFAULT_SEED,
+            seed=coleta["seed"],
+            base_singular=base_singular,
+            dados_ifdata=dados_ifdata,
+            publicacao_ref=publicacao_ref,
         )
-        cfg.DASHBOARD_DATA_DIR.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(caminho_json_processed, cfg.DASHBOARD_DATA_PATH)
+        cfg.DASHBOARD_DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
+        destino = cfg.DASHBOARD_DATA_PATH
+        temporario = destino.with_name(f".{destino.name}.{uuid4().hex}.tmp")
+        try:
+            shutil.copyfile(caminho_json_processed, temporario)
+            temporario.replace(destino)
+        finally:
+            temporario.unlink(missing_ok=True)
 
     con.close()
 
-    marts_nomes = (
-        [f"{m}.parquet" for m in marts_sql]
-        + ["vintages_mob.parquet", "metricas_consolidadas.parquet"]
-    )
+    marts_nomes = [f"{m}.parquet" for m in marts_sql] + [
+        "vintages_mob.parquet",
+        "metricas_consolidadas.parquet",
+    ]
     return {
         "status": "sucesso",
         "marts_gerados": marts_nomes,
         "duckdb_banco": str(db_path),
         "dashboard_exportado": exportar_dashboard,
-        "kpis_fechamento": resultado_dashboard.get("kpis_fechamento", {}),
+        "kpis_fechamento": resultado_dashboard.get("kpis_topo", {}),
     }
 
 
@@ -425,7 +475,10 @@ def run_full_pipeline(seed: int = cfg.DEFAULT_SEED) -> dict[str, Any]:
     """
     cfg.garantir_diretorios()
     res_raw = ingest_raw(seed=seed)
-    res_interim = process_interim(validar_integridade=True)
+    res_interim = process_interim(
+        diretorio_origem_raw=Path(res_raw["diretorio_coleta"]),
+        validar_integridade=True,
+    )
     res_processed = build_processed(exportar_dashboard=True)
 
     return {
@@ -470,7 +523,7 @@ def main() -> None:
         elif args.stage == "all":
             res = run_full_pipeline(seed=args.seed)
             print("[OK] Pipeline completo executado com sucesso (Raw -> Interim -> Processed).")
-    except (OSError, ValueError, RuntimeError, duckdb.Error) as exc:
+    except (OSError, ValueError, RuntimeError, duckdb.Error, httpx.HTTPError) as exc:
         print(f"[ERRO] Falha na execução do pipeline: {exc}", file=sys.stderr)
         sys.exit(1)
 
