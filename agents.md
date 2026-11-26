@@ -15,7 +15,7 @@ Este documento define os perfis de agentes, regras de negócio inegociáveis, pa
 Todo assistente de IA operando nesta base de código deve respeitar estritamente as seguintes premissas:
 
 1. **Separação entre Modelos de Perda:**
-   * Nunca confunda a antiga **Resolução 2.682** (modelo de *perda incorrida*, calendarizada por faixas de atraso estritas de 15 a 180 dias) com a **Resolução CMN 4.966 / IFRS 9** (modelo de *perda esperada* - ECL baseada em Estágios 1, 2 e 3 com variáveis *forward-looking*).
+   * A **Resolução 2.682** classificava operações por risco (AA a H), com níveis mínimos por atraso. A **Resolução CMN 4.966 / IFRS 9** adota perdas esperadas e, na metodologia completa, classificação em estágios.
 2. **Definição Estrita de Ativo Problemático (AP):**
    * O AP não é apenas saldo vencido $> 90$ dias. Ele engloba: (a) atrasos superiores a 90 dias; (b) renegociações/reestruturações por estresse financeiro (*forbearance*); e (c) operações em Estágio 3 por deterioração substancial da capacidade de pagamento com indício objetivo de perda. Todo contrato em Estágio 3 é Ativo Problemático.
 3. **Equação do Custo de Risco (*Cost of Risk* - CoR):**
@@ -101,7 +101,7 @@ radar_4966/
 * **Responsabilidades:**
   * Implementar e validar os schemas Pydantic em `src/schemas/`.
   * Construir o gerador de dados sintéticos `src/ingestion/synthetic_generator.py` com `seed=42`, garantindo conciliação matemática com `f_DRE_Gerencial`.
-  * Criar clientes de extração das séries históricas do IF.data e REF do Bacen com fallbacks offline seguros.
+  * Consultar a API do IF.data e o anexo oficial do REF a cada coleta de mercado. Se a fonte falhar, interromper a geração do painel. Dados sintéticos são restritos aos testes e à carteira emulada da Credijequitinhonha, identificada no painel.
 * **Critério de Sucesso:** `uv run pytest tests/test_schemas.py tests/test_ingestion.py` retorna código 0.
 
 ### Agente 2: `@credit-risk-quant` (Modelagem Regulatória e Resolução 4.966)

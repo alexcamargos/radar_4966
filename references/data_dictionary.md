@@ -96,7 +96,7 @@ Demonstrativo contábil mensal e parâmetros de capital regulatório.
 | `saldo_carteira_total` | `Decimal(18,2)` | | $\ge 0.00$ | Saldo total da carteira classificada no balanço. |
 | `sobras_liquidas_exercicio` | `Decimal(18,2)` | | Livre | Resultado contábil acumulado no exercício social. |
 | `patrimonio_referencia_pr` | `Decimal(18,2)` | | $\ge 0.00$ | Capital regulatório apurado para fins de Basileia. |
-| `rwa_risco_credito` | `Decimal(18,2)` | | $\ge 0.00$ | Ativos ponderados pelo risco de crédito. |
+| `rwa_total` | `Decimal(18,2)` | | $\ge 0.00$ | Ativos ponderados pelo risco total no caso emulado. |
 
 ---
 
@@ -132,6 +132,8 @@ Modelos Pydantic em `src/schemas/facts.py` que estruturam a série mensal de que
 
 ---
 
+As taxas de risco do IF.data usam o saldo SCR das instituições com carteira, AP e inadimplência publicados, preservado em `carteira_risco_bacen`. A taxa de provisão usa o saldo bruto Cosif em `carteira_contabil_bacen`. Ausências permanecem nulas. A publicação do REF registra a URL e o SHA-256 da planilha de origem.
+
 ## 5. Camadas de Persistência e Marts Materializados (Medallion)
 
 O pipeline `src/pipeline.py` materializa os dados nas três camadas físicas configuradas em `src/config.py`:
@@ -148,5 +150,5 @@ Além das tabelas do esquema estrela, o exportador `src/analytics/data_exporter.
 
 * **`resumo_ecl_por_estagio`:** Agregação por `estagio` (`1`, `2`, `3`) contendo `qtd_contratos`, `saldo_devedor`, `percentual_carteira`, `pd_media_ponderada_pct`, `lgd_medio_ponderado_pct`, `ecl_estimada`, `provisao_constituida` e `taxa_cobertura_estagio_pct`.
 * **`matriz_migracao_estagios`:** Matriz *roll-rate* mensal 3x3 (`data_origem`, `data_destino`, `celulas` com `estagio_origem`, `estagio_destino`, `qtd_contratos`, `saldo_atual`, `percentual_origem`) e `resumo` de contratos e saldos para `estavel`, `deterioracao_sicr`, `default_novo` e `cura`.
-* **`ponte_dre_capital_12m`:** Janela móvel de 12 meses conectando `despesa_bruta_pdd_12m`, `recuperacao_credito_12m`, `despesa_liquida_pdd_12m`, `sobras_liquidas_12m`, `sobras_mes_atual`, `patrimonio_referencia`, `rwa_risco_credito`, `saldo_carteira_total`, `indice_basileia_pct` e `margem_solvencia_pp`.
+* **`ponte_dre_capital_12m`:** Janela móvel de 12 meses conectando `despesa_bruta_pdd_12m`, `recuperacao_credito_12m`, `despesa_liquida_pdd_12m`, `sobras_liquidas_12m`, `sobras_mes_atual`, `patrimonio_referencia`, `rwa_total`, `saldo_carteira_total`, `indice_basileia_pct` e `margem_solvencia_pp`.
 * **`dispersao_linhas`:** Visão por modalidade de crédito com `saldo_linha`, `provisao_linha`, `taxa_risco_linha`, `tipo_garantia_predominante`, `crescimento_12m_pct`, `taxa_ap_linha_pct`, `pd_media_pct` e `lgd_medio_pct`.
