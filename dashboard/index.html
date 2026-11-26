@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Radar 4966 | Inteligência em Risco de Crédito e Capital</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1"></script>
 </head>
 <body>
   <!-- Cabeçalho Executivo Compacto -->
@@ -18,7 +18,7 @@
           <span class="brand-badge highlight">Res. BCB nº 352</span>
         </div>
         <h1 class="header-title" id="main-header-title">Radar 4966 — Panorama Sistêmico Nacional</h1>
-        <p class="header-subtitle" id="main-header-subtitle">Inteligência Macroprudencial de Crédito | SFN, Grandes Bancos e Sistema Cooperativo (SNCC) | Séries Oficiais Bacen 2020 a 06/2026</p>
+        <p class="header-subtitle" id="main-header-subtitle">Crédito, ativos problemáticos e provisões nos dados oficiais do Banco Central</p>
       </div>
 
       <div class="header-actions-meta">
@@ -48,9 +48,9 @@
         <div class="header-meta" id="header-meta-block">
           <span>Data-Base: <strong id="meta-competencia">--/----</strong></span>
           <span class="meta-sep" aria-hidden="true">|</span>
-          <span><span id="meta-primary-label">Carteira SNCC</span>: <strong id="meta-primary-value" class="meta-accent">--</strong></span>
+          <span><span id="meta-primary-label">AP SNCC · REF</span>: <strong id="meta-primary-value" class="meta-accent">--</strong></span>
           <span class="meta-sep" aria-hidden="true">|</span>
-          <span><span id="meta-secondary-label">Fonte</span>: <strong id="meta-secondary-value" class="meta-success">100% Séries Oficiais Bacen</strong></span>
+          <span><span id="meta-secondary-label">Fonte</span>: <strong id="meta-secondary-value" class="meta-success">IF.data e REF</strong></span>
         </div>
       </div>
     </div>
@@ -85,11 +85,11 @@
         <div class="macro-intro-text">
           <h2 class="macro-intro-title">Panorama Macroprudencial do Crédito no Brasil</h2>
           <p class="macro-intro-desc">
-            Confronto oficial entre o Sistema Financeiro Nacional (SFN / Grandes Bancos Comerciais e Múltiplos), o Sistema Nacional de Crédito Cooperativo (SNCC) e as Cooperativas Singulares. Séries públicas trimestrais (IF.data) e semestrais (REF) do Banco Central do Brasil.
+            Como evoluíram os ativos problemáticos antes e depois da Resolução CMN 4.966? Os gráficos usam o REF. A tabela trimestral mostra as rubricas públicas do IF.data em seu próprio recorte.
           </p>
         </div>
         <div class="macro-badge-group">
-          <span class="source-pill official">100% Dados Oficiais Bacen</span>
+          <span class="source-pill official">Banco Central do Brasil</span>
           <span class="macro-date-note">Data-Base: <strong id="macro-intro-date">--/----</strong></span>
         </div>
       </div>
@@ -98,58 +98,58 @@
       <div class="kpi-grid">
         <article class="kpi-card">
           <div class="kpi-card-header">
-            <span class="kpi-label">Carteira SFN Total</span>
-            <span class="kpi-badge info">Grandes Bancos &amp; SFN</span>
+            <span class="kpi-label">Carteira ativa do IF.data</span>
+            <span class="kpi-badge info">IF.data · SCR</span>
           </div>
           <div class="kpi-value-container">
             <div class="kpi-value" id="macro-kpi-carteira-sfn">--</div>
           </div>
-          <div class="kpi-subtext" id="macro-kpi-carteira-sfn-sub">Crédito Classificado Amplo no Brasil</div>
+          <div class="kpi-subtext" id="macro-kpi-carteira-sfn-sub">Conglomerados prudenciais e instituições independentes</div>
           <div class="kpi-metrics-row">
             <span>IF.data Bacen: <strong id="macro-kpi-sfn-data">--</strong></span>
-            <span>Expansão 5A: <strong id="macro-kpi-sfn-cresc">--</strong></span>
+            <span>Variação em 12 meses: <strong id="macro-kpi-sfn-cresc">--</strong></span>
           </div>
           <div class="kpi-footer-status">
             <span class="status-indicator info"></span>
-            <span class="status-text">Série Oficial IF.data — SFN Total</span>
+            <span class="status-text">Variação nominal em reais correntes</span>
           </div>
         </article>
 
         <article class="kpi-card">
           <div class="kpi-card-header">
-            <span class="kpi-label">Carteira SNCC (Cooperativas)</span>
-            <span class="kpi-badge success">SNCC Consolidado</span>
+            <span class="kpi-label">Carteira das cooperativas singulares</span>
+            <span class="kpi-badge success">Singulares · IF.data</span>
           </div>
           <div class="kpi-value-container">
             <div class="kpi-value value-success" id="macro-kpi-carteira-sncc">--</div>
           </div>
           <div class="kpi-subtext" id="macro-kpi-sncc-share">Participação de Mercado: --</div>
           <div class="kpi-metrics-row">
-            <span>Singulares: <strong id="macro-kpi-sing-cart">--</strong></span>
-            <span>Expansão 5A: <strong id="macro-kpi-sncc-cresc">--</strong></span>
+
+            <span>Variação em 12 meses: <strong id="macro-kpi-sncc-cresc">--</strong></span>
           </div>
           <div class="kpi-footer-status">
             <span class="status-indicator success"></span>
-            <span class="status-text">Expansão sustentada de participação no SFN</span>
+            <span class="status-text">Cooperativas singulares identificadas no cadastro (B3S)</span>
           </div>
         </article>
 
         <article class="kpi-card">
           <div class="kpi-card-header">
             <span class="kpi-label">Ativo Problemático (AP)</span>
-            <span class="kpi-badge warning">SFN vs. SNCC</span>
+            <span class="kpi-badge warning">SNCC e privados S1</span>
           </div>
           <div class="kpi-value-container">
             <div class="kpi-value" id="macro-kpi-ap-comparativo">--</div>
           </div>
-          <div class="kpi-subtext" id="macro-kpi-ap-sub">SFN vs. SNCC Consolidado</div>
+          <div class="kpi-subtext" id="macro-kpi-ap-sub">SFN vs. Singulares · IF.data</div>
           <div class="kpi-metrics-row">
             <span>Singulares: <strong id="macro-kpi-ap-sing">--</strong></span>
-            <span>Spread SNCC: <strong id="macro-kpi-ap-spread" class="text-success">--</strong></span>
+            <span>SNCC menos S1: <strong id="macro-kpi-ap-spread" class="text-success">--</strong></span>
           </div>
           <div class="kpi-footer-status">
             <span class="status-indicator success"></span>
-            <span class="status-text" id="macro-kpi-ap-status">Cooperativismo opera abaixo da média do SFN</span>
+            <span class="status-text" id="macro-kpi-ap-status">Comparação REF por segmento. Singulares em recorte distinto do IF.data.</span>
           </div>
         </article>
 
@@ -161,33 +161,33 @@
           <div class="kpi-value-container">
             <div class="kpi-value" id="macro-kpi-over90-sfn">--</div>
           </div>
-          <div class="kpi-subtext" id="macro-kpi-over90-sub">-- do AP do SFN Total</div>
+          <div class="kpi-subtext" id="macro-kpi-over90-sub">--</div>
           <div class="kpi-metrics-row">
-            <span>SNCC: <strong id="macro-kpi-over90-sncc">--</strong></span>
+
             <span>Singulares: <strong id="macro-kpi-over90-sing">--</strong></span>
           </div>
           <div class="kpi-footer-status">
             <span class="status-indicator warning"></span>
-            <span class="status-text">SFN concentra maior fração em atraso crônico</span>
+            <span class="status-text">Inadimplência na carteira com rubricas de risco publicadas no IF.data</span>
           </div>
         </article>
 
         <article class="kpi-card">
           <div class="kpi-card-header">
             <span class="kpi-label">Provisão Constituída (PDD)</span>
-            <span class="kpi-badge info">Estoque Regulatório</span>
+            <span class="kpi-badge info">REF · SFN</span>
           </div>
           <div class="kpi-value-container">
             <div class="kpi-value" id="macro-kpi-prov-sfn">--</div>
           </div>
           <div class="kpi-subtext" id="macro-kpi-prov-sub">Taxa SFN vs. Taxa SNCC</div>
           <div class="kpi-metrics-row">
-            <span>SNCC PDD: <strong id="macro-kpi-prov-sncc">--</strong></span>
-            <span>Singulares: <strong id="macro-kpi-prov-sing">--</strong></span>
+            <span>Taxa no SNCC: <strong id="macro-kpi-prov-sncc">--</strong></span>
+
           </div>
           <div class="kpi-footer-status">
             <span class="status-indicator success"></span>
-            <span class="status-text">Estoques aderentes aos marcos prudenciais</span>
+            <span class="status-text">Perímetro e estimativa de perda definidos pelo BCB</span>
           </div>
         </article>
 
@@ -199,14 +199,14 @@
           <div class="kpi-value-container">
             <div class="kpi-value value-accent" id="macro-kpi-cor-ref">--</div>
           </div>
-          <div class="kpi-subtext" id="macro-kpi-cor-sub">CoR 12M: SFN vs. SNCC</div>
+          <div class="kpi-subtext" id="macro-kpi-cor-sub">CoR 12M: SNCC e privados S1</div>
           <div class="kpi-metrics-row">
             <span>Cob. ECL SNCC: <strong id="macro-kpi-cob-sncc" class="text-success">--</strong></span>
             <span>SFN: <strong id="macro-kpi-cob-sfn">--</strong></span>
           </div>
           <div class="kpi-footer-status">
             <span class="status-indicator success"></span>
-            <span class="status-text">SNCC mantém cobertura integral de Perda Esperada</span>
+            <span class="status-text">Despesa com provisões em relação à carteira média</span>
           </div>
         </article>
       </div>
@@ -217,23 +217,23 @@
           <div class="chart-header">
             <div>
               <div class="chart-badge-row">
-                <span class="chart-tag">Séries Oficiais Bacen (2020–06/2026)</span>
-                <span class="chart-tag outline">IF.data Trimestral</span>
+                <span class="chart-tag">Série mensal do Banco Central</span>
+                <span class="chart-tag outline">REF · Gráfico 1.2.2.17</span>
               </div>
-              <h3 class="chart-title">Evolução Histórica: Ativo Problemático e Provisão (SFN vs. SNCC)</h3>
-              <p class="chart-desc">Comparação trimestral de AP (%) e Provisão Constituída (%) entre SFN Total, SNCC Consolidado e Cooperativas Singulares.</p>
+              <h3 class="chart-title">Ativos problemáticos por segmento</h3>
+              <p class="chart-desc">Percentual da carteira por segmento no gráfico 1.2.2.17 do REF.</p>
             </div>
           </div>
           <div class="chart-body chart-body-lg">
-            <canvas id="chart-macro-historico"></canvas>
+            <canvas id="chart-macro-historico" role="img" aria-label="Série mensal de ativos problemáticos por segmento no REF"></canvas>
           </div>
           <div class="executive-insight-box">
             <div class="insight-header">
               <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-              <span class="insight-title">Diagnóstico Estrutural do Banco Central</span>
+              <span class="insight-title">Mudança na medida do AP</span>
             </div>
             <div class="insight-content">
-              <p id="macro-insight-historico">Ao longo do ciclo pós-2020 e na vigência da Resolução CMN nº 4.966, o SNCC preservou taxas de Ativo Problemático consistentemente inferiores às do SFN Total, refletindo maior colateralização e disciplina no relacionamento com o cooperado.</p>
+              <p id="macro-insight-historico">Em janeiro de 2025, o BCB substituiu a parcela da proxy de AP baseada nos níveis E–H pela marcação de ativo problemático no SCR. O BCB também aponta efeito das regras de baixa a prejuízo sobre os saldos observados.</p>
             </div>
           </div>
         </section>
@@ -245,26 +245,26 @@
                 <span class="chart-tag">Macroprudencial</span>
                 <span class="chart-tag outline">REF Bacen Semestral</span>
               </div>
-              <h3 class="chart-title">Custo do Crédito 12M e Índice de Cobertura de Perda Esperada</h3>
-              <p class="chart-desc">Dispêndio líquido com provisões (% a.a.) confrontado com a razão Provisão Constituída / Perda Esperada (x) apurada no REF.</p>
+              <h3 class="chart-title">Custo com provisões em 12 meses e cobertura da perda esperada</h3>
+              <p class="chart-desc">Despesa com provisões sobre a carteira média e razão entre provisão constituída e perda estimada pelo BCB.</p>
             </div>
           </div>
           <div class="chart-body chart-body-lg">
-            <canvas id="chart-macro-ref"></canvas>
+            <canvas id="chart-macro-ref" role="img" aria-label="Custo com provisões e cobertura de perda esperada no REF"></canvas>
           </div>
           <div class="executive-insight-box">
             <div class="insight-header">
               <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              <span class="insight-title">Resiliência e Cobertura Prudencial</span>
+              <span class="insight-title">Provisão e perda estimada</span>
             </div>
             <div class="insight-content">
-              <p id="macro-insight-ref">O índice de cobertura do cooperativismo (SNCC) manteve-se acima de 1,00x, atestando provisão superior à perda esperada modelada, enquanto o SFN operou próximo ou ligeiramente abaixo de 1,00x.</p>
+              <p id="macro-insight-ref"></p>
             </div>
           </div>
         </section>
       </div>
 
-      <!-- DEEP DIVE REGULATÓRIO: A 4.966 É A CULPADA? -->
+      <!-- ESTUDO DA TRANSIÇÃO NO SNCC -->
       <section class="deepdive-4966-card" id="deepdive-4966-section">
         <div class="deepdive-header">
           <div class="deepdive-header-meta">
@@ -272,13 +272,13 @@
             <span class="deepdive-badge highlight">REF Bacen Out/2026</span>
             <span class="deepdive-badge break-indicator">Quebra Metodológica em Jan/25</span>
           </div>
-          <h2 class="deepdive-title" id="deepdive-title">A 4.966 é a culpada?</h2>
-          <p class="deepdive-subtitle" id="deepdive-subtitle">O AP do SNCC já subia cerca de 1 p.p. ao ano antes da regra.</p>
+          <h2 class="deepdive-title" id="deepdive-title">O que mudou na medida do risco em 2025?</h2>
+          <p class="deepdive-subtitle" id="deepdive-subtitle">Ativos problemáticos no crédito cooperativo antes e depois de janeiro de 2025.</p>
           <p class="deepdive-chart-legend">Ativos problemáticos do SNCC, % da carteira, série mensal (quebra normativa em jan/25)</p>
         </div>
 
         <div class="deepdive-chart-wrapper">
-          <canvas id="chart-quebra-4966-sncc"></canvas>
+          <canvas id="chart-quebra-4966-sncc" role="img" aria-label="Ativos problemáticos do SNCC e marco de janeiro de 2025"></canvas>
         </div>
 
         <div class="deepdive-kpi-grid">
@@ -303,12 +303,7 @@
         </div>
 
         <div class="deepdive-punchline-box">
-          <div class="punchline-statement">
-            A regra mudou. <span class="punchline-highlight">O risco de crédito continua sendo o risco da carteira.</span>
-          </div>
-          <p class="punchline-explanation">
-            A trajetória de alta do Ativo Problemático entre 2022 e 2026 reflete a maturação do ciclo macroeconômico de crédito. A Resolução CMN nº 4.966 não criou inadimplência nova: eliminou o atraso de reconhecimento do modelo de perda incorrida (Res. 2.682) ao exigir provisão prospectiva (ECL) para renegociações e aumentos significativos de risco (SICR). A estabilidade do Custo de Provisão anualizado (4,20% em dez/24 e 4,20% em jun/26) comprova a absorção ordenada pelo sistema cooperativo.
-          </p>
+          <p class="punchline-explanation" id="deepdive-sintese"></p>
         </div>
 
         <div class="deepdive-footer">
@@ -326,39 +321,37 @@
               <span class="chart-tag">Base Trimestral Consolidada</span>
               <span class="chart-tag outline">Tabela Oficial IF.data</span>
             </div>
-            <h3 class="chart-title">Benchmarking Trimestral: SFN Total, SNCC e Cooperativas Singulares</h3>
-            <p class="chart-desc">Confronto direto de volume de carteira, estoque de AP, inadimplência Over90 e provisão constituída.</p>
+            <h3 class="chart-title">Carteira, ativos problemáticos e provisão no IF.data</h3>
+            <p class="chart-desc">Carteira, AP e inadimplência vêm do SCR. A taxa de provisão usa o valor bruto das operações de crédito no Cosif. Cada taxa usa as instituições com as rubricas necessárias publicadas.</p>
           </div>
           <div class="table-filters-row" aria-label="Filtros da tabela oficial Bacen">
             <label class="inline-select-label">
               <span>Segmento</span>
               <select id="filter-macro-segmento" class="exec-select">
                 <option value="todos">Todos os Segmentos</option>
-                <option value="SFN Total">SFN Total</option>
-                <option value="SNCC Consolidado">SNCC Consolidado</option>
+                <option value="Universo IF.data">Universo IF.data</option>
                 <option value="Cooperativas Singulares">Cooperativas Singulares</option>
               </select>
             </label>
             <label class="inline-select-label">
               <span>Ano</span>
               <select id="filter-macro-ano" class="exec-select">
-                <option value="todos">Últimos 8 Trimestres</option>
-                <option value="2026">2026</option>
-                <option value="2025">2025</option>
-                <option value="2024">2024</option>
-                <option value="2023">2023</option>
-                <option value="2020-2022">2020 a 2022</option>
+                <option value="todos">Mais recentes</option>
               </select>
             </label>
           </div>
         </div>
+        <p class="chart-desc">
+          <a href="https://www3.bcb.gov.br/ifdata/">Relatórios e metodologia do IF.data</a>
+          · <a href="data/dashboard_data.json" download>Baixar dados do painel em JSON</a>
+        </p>
         <div class="macro-table-container">
           <table class="macro-data-table" id="tabela-macro-bacen">
             <thead>
               <tr>
                 <th>Trimestre</th>
                 <th>Segmento Bacen</th>
-                <th class="num-col">Carteira Classificada</th>
+                <th class="num-col">Carteira ativa SCR</th>
                 <th class="num-col">Ativo Problemático</th>
                 <th class="num-col">Taxa AP</th>
                 <th class="num-col">Over90</th>
@@ -382,15 +375,31 @@
         <summary class="sandbox-bar-summary">
           <span class="sandbox-summary-left">
             <svg class="btn-svg text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            <strong>Sandbox PoC Educacional (Seed 42)</strong>
-            <span class="sandbox-summary-short">Contratos individuais sintéticos calibrados sobre o porte público da Sicoob Credijequitinhonha.</span>
+            <strong>Carteira emulada · estudo independente</strong>
+            <span class="sandbox-summary-short">Contratos, estágios, DRE e cenários emulados com referências públicas da Credijequitinhonha.</span>
           </span>
           <span class="sandbox-expand-hint">Ver nota metodológica</span>
         </summary>
         <p class="sandbox-bar-detail">
-          <strong>Nota de Governança e Transparência:</strong> Este módulo demonstra a gestão de risco de crédito e capital sob as Resoluções CMN nº 4.966 e BCB nº 352. Os parâmetros de porte institucional, composição setorial, capital e transição (Ativo de R$ 881,8M, Carteira Ativa de R$ 258,1M, Basileia de 40,63%, ajuste de abertura de R$ 3,53M e séries IF.data/REF) derivam diretamente das publicações oficiais do Banco Central (IF.data código 71243034, data-base 06/2026), enquanto os contratos individuais, saldos mensais, estágios e simulações são produzidos pelo motor sintético determinístico (<code>seed=42</code>) com conciliação integral entre carteira e DRE. Não representa auditoria interna ou balancete oficial da cooperativa.
+          A avaliação usa uma carteira emulada, pois os contratos da cooperativa são privados.
+          Os totais públicos orientam a calibração. A distribuição dos contratos, as migrações,
+          as garantias e a despesa mensal são hipóteses do exercício.
         </p>
       </details>
+
+      <section class="chart-card" aria-label="Dados públicos da Credijequitinhonha">
+        <h3 class="chart-title">Credijequitinhonha no IF.data</h3>
+        <p class="chart-desc">Indicadores observados no trimestre de referência da emulação.
+          <a href="https://www3.bcb.gov.br/ifdata/">IF.data, código 71243034, relatórios 2 e 16</a>.
+        </p>
+        <div class="kpi-metrics-row">
+          <span>Trimestre <strong id="singular-observado-data">--</strong></span>
+          <span>Carteira ativa SCR <strong id="singular-observado-carteira">--</strong></span>
+          <span>AP <strong id="singular-observado-ap">--</strong></span>
+          <span>Inadimplência <strong id="singular-observado-over90">--</strong></span>
+          <span>Provisão / operações brutas <strong id="singular-observado-provisao">--</strong></span>
+        </div>
+      </section>
 
       <!-- Barra Única Sticky: Navegação de Abas + Recorte Temporal -->
       <div class="nav-bar-container" id="coop-sticky-nav">
@@ -453,7 +462,7 @@
             </div>
             <div class="kpi-footer-status">
               <span class="status-indicator success"></span>
-              <span class="status-text">100% conciliado com balancete DRE</span>
+              <span class="status-text">Conciliação interna entre carteira e DRE emuladas</span>
             </div>
           </article>
 
@@ -468,7 +477,7 @@
             <div class="kpi-subtext" id="kpi-ap-sub">Saldo em Risco: R$ --</div>
             <div class="kpi-metrics-row">
               <span>Singulares: <strong id="kpi-ap-singulares">--</strong></span>
-              <span>SFN Total: <strong id="kpi-ap-sfn">--</strong></span>
+              <span>Universo IF.data: <strong id="kpi-ap-sfn">--</strong></span>
             </div>
             <div class="kpi-footer-status">
               <span class="status-indicator info" id="kpi-ap-indicator"></span>
@@ -491,7 +500,7 @@
             </div>
             <div class="kpi-footer-status">
               <span class="status-indicator success" id="kpi-prov-indicator"></span>
-              <span class="status-text" id="kpi-prov-status-text">Cobertura integral da ECL (Res. 4.966)</span>
+              <span class="status-text" id="kpi-prov-status-text">Cobertura modelada</span>
             </div>
           </article>
 
@@ -536,7 +545,7 @@
           <article class="kpi-card">
             <div class="kpi-card-header">
               <span class="kpi-label">Índice de Basileia</span>
-              <span class="kpi-badge success" id="kpi-basileia-tag">Piso Bacen: 10,50%</span>
+              <span class="kpi-badge success" id="kpi-basileia-tag">Referência PRS5</span>
             </div>
             <div class="kpi-value-container">
               <div class="kpi-value value-success" id="kpi-basileia-valor">--</div>
@@ -548,48 +557,29 @@
             </div>
             <div class="kpi-footer-status">
               <span class="status-indicator success"></span>
-              <span class="status-text">Acima da meta interna de 15,00%</span>
+              <span class="status-text">PR sobre RWA total no cenário emulado</span>
             </div>
           </article>
         </div>
 
         <!-- Painel de Transição Normativa: Res. CMN 4.966 & Escalonamento Res. BCB 352 -->
-        <section class="transition-card" aria-label="Impacto de Transição Normativa Res. CMN 4.966 e Res. BCB 352">
+        <section class="transition-card" aria-label="Transição regulatória no exercício">
           <div class="transition-header">
             <div>
-              <div class="chart-badge-row">
-                <span class="chart-tag">Adoção Inicial — 01/01/2025</span>
-                <span class="source-pill reference">Referência Institucional / Notas Explicativas</span>
-              </div>
-              <h3 class="chart-title">Impacto de Transição: Resolução CMN nº 4.966 e Escalonamento Prudencial (Res. BCB nº 352)</h3>
-              <p class="chart-desc">Efeito de abertura no Patrimônio Líquido pela migração de perda incorrida (Res. 2.682) para perda esperada (ECL) e absorção gradual no Patrimônio de Referência.</p>
+              <h3 class="chart-title">Transição de 2025 no exercício</h3>
+              <p class="chart-desc">O modelo altera suas hipóteses de provisão em janeiro de 2025. A variação abaixo pertence à carteira emulada.</p>
             </div>
           </div>
           <div class="transition-grid">
             <div class="transition-metric">
-              <span class="transition-metric-label">Ajuste no Balanço de Abertura</span>
-              <strong class="transition-metric-value text-warning" id="trans-ajuste-abertura">--</strong>
-              <span class="transition-metric-sub">Reforço inicial de provisão em 01/01/2025</span>
-            </div>
-            <div class="transition-metric">
-              <span class="transition-metric-label">Salto na Taxa de Provisão</span>
+              <span class="transition-metric-label">Taxa de provisão do cenário</span>
               <strong class="transition-metric-value" id="trans-salto-prov">--</strong>
-              <span class="transition-metric-sub" id="trans-delta-prov">Pré-4.966 vs. Pós-4.966</span>
+              <span class="transition-metric-sub" id="trans-delta-prov">--</span>
             </div>
             <div class="transition-metric">
-              <span class="transition-metric-label">Impacto no Patrimônio Líquido</span>
-              <strong class="transition-metric-value text-danger" id="trans-impacto-pl">--</strong>
-              <span class="transition-metric-sub">Reconhecimento direto em lucros/sobras acumuladas</span>
-            </div>
-            <div class="transition-metric">
-              <span class="transition-metric-label">Escalonamento Prudencial (BCB 352)</span>
-              <div class="schedule-bars" id="trans-schedule-bars">
-                <div class="schedule-step"><span>2025</span><div class="schedule-track"><div class="schedule-fill" style="width:25%"></div></div><strong>25%</strong></div>
-                <div class="schedule-step active"><span>2026</span><div class="schedule-track"><div class="schedule-fill" style="width:50%"></div></div><strong>50%</strong></div>
-                <div class="schedule-step"><span>2027</span><div class="schedule-track"><div class="schedule-fill" style="width:75%"></div></div><strong>75%</strong></div>
-                <div class="schedule-step"><span>2028</span><div class="schedule-track"><div class="schedule-fill" style="width:100%"></div></div><strong>100%</strong></div>
-              </div>
-              <span class="transition-metric-sub" id="trans-absorcao-atual">Absorção acumulada no PR em 2026</span>
+              <span class="transition-metric-label">Reintegração ao capital do ajuste elegível</span>
+              <p class="transition-metric-sub">75% em 2025, 50% em 2026, 25% em 2027 e zero a partir de 2028.</p>
+              <a class="transition-metric-sub" href="https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?numero=5199&amp;tipo=Resolu%C3%A7%C3%A3o+CMN">Resolução CMN 5.199</a>
             </div>
           </div>
         </section>
@@ -601,8 +591,8 @@
           </div>
           <div class="alert-callout-content">
             <div class="alert-callout-header">
-              <span class="alert-badge">Alerta do Comitê de Risco e Auditoria</span>
-              <h4 id="alerta-cruzamento-titulo">Monitoramento de Inflexão de Cobertura</h4>
+              <span class="alert-badge">Carteira emulada</span>
+              <h4 id="alerta-cruzamento-titulo">Cruzamento de taxas no exercício</h4>
             </div>
             <p id="alerta-cruzamento-desc">Avaliando a série histórica entre taxa de provisão e ativo problemático...</p>
             <div class="alert-callout-action" id="alerta-cruzamento-acao">
@@ -618,10 +608,10 @@
               <div>
                 <div class="chart-badge-row">
                   <span class="chart-tag">Monitoramento Estratégico</span>
-                  <span class="chart-tag outline">Benchmarking Quádruplo Bacen</span>
+                  <span class="chart-tag outline">REF e IF.data</span>
                 </div>
                 <h3 class="chart-title">Evolução Histórica: Taxa de AP vs. Provisão vs. Mercado</h3>
-                <p class="chart-desc">Série mensal da Singular confrontada com SNCC Consolidado, Cooperativas Singulares e SFN Total (IF.data Bacen).</p>
+                <p class="chart-desc">Série mensal emulada, AP mensal do SNCC no REF e observações trimestrais do IF.data nas datas publicadas.</p>
               </div>
             </div>
 
@@ -635,7 +625,7 @@
                   <input type="checkbox" checked data-series="singular-prov"> Provisão (Singular)
                 </label>
                 <label class="benchmark-toggle-chip active" id="chip-sncc">
-                  <input type="checkbox" checked data-series="sncc"> SNCC (Bacen)
+                  <input type="checkbox" checked data-series="sncc"> SNCC (REF mensal)
                 </label>
                 <label class="benchmark-toggle-chip" id="chip-singulares">
                   <input type="checkbox" data-series="singulares"> Singulares Brasil
@@ -733,8 +723,8 @@
                   <span class="chart-tag">Composição do Estágio 3</span>
                   <span class="source-pill synthetic">Motor Conciliado</span>
                 </div>
-                <h3 class="chart-title">Decomposição das Causas do Ativo Problemático</h3>
-                <p class="chart-desc">Quebra estruturada por gatilho regulatório: Atraso &gt; 90 dias, Renegociação por Estresse (Forbearance) e Deterioração / Perda Objetiva.</p>
+                <h3 class="chart-title">Composição do ativo problemático emulado</h3>
+                <p class="chart-desc">Grupos mutuamente exclusivos no modelo: Atraso &gt; 90 dias, Renegociação por Estresse (Forbearance) e Outros AP no modelo.</p>
               </div>
             </div>
             <div class="ap-breakdown-panel" id="ap-breakdown-panel">
@@ -762,7 +752,7 @@
                   <span class="chart-tag outline">ECL = EAD × PD × LGD</span>
                 </div>
                 <h3 class="chart-title">Parâmetros Médios de Perda Esperada por Estágio</h3>
-                <p class="chart-desc">Exposição (EAD), Probabilidade de Default ponderada (PD), Severidade (LGD) e cobertura efetiva na última data-base.</p>
+                <p class="chart-desc">Exposição (EAD), Probabilidade de Default ponderada (PD), Severidade (LGD) e provisão sobre saldo da carteira emulada no fechamento.</p>
               </div>
             </div>
             <div class="macro-table-container">
@@ -857,7 +847,7 @@
               <span class="insight-title">Leitura Regional de Risco &amp; LGD pelo CRO</span>
             </div>
             <div class="insight-content">
-              <p id="insight-regional-analise">A singular concentra <strong>42,0% no agronegócio regional</strong> (café arábica, silvicultura e pecuária) ancorado em <strong>60,0% de colateralização forte</strong> (alienação fiduciária e penhor agrícola), mantendo LGD estruturalmente contido e alta recuperabilidade em cenários adversos.</p>
+              <p id="insight-regional-analise">Composição de referência usada na emulação.</p>
             </div>
           </div>
         </section>
@@ -996,9 +986,9 @@
               <div class="slider-group">
                 <div class="slider-label-row">
                   <label for="stress-slider">Choque Adicional no Ativo Problemático (+ΔAP)</label>
-                  <span class="stress-value" id="slider-valor-display">+1,5%</span>
+                  <span class="stress-value" id="slider-valor-display">+1,5 p.p.</span>
                 </div>
-                <input type="range" id="stress-slider" min="0.5" max="3.0" step="0.1" value="1.5">
+                <input type="range" id="stress-slider" min="0" max="3.0" step="0.1" value="1.5">
                 <div class="slider-scale-labels">
                   <span>+0,5% (Benigno)</span>
                   <span>+1,75% (Médio)</span>
@@ -1026,27 +1016,27 @@
             <div class="basileia-gauge-header">
               <span>Régua Proporcional de Solvência de Capital (Índice de Basileia — Escala 0% a 50%)</span>
               <div class="gauge-badges-pair">
-                <span id="basileia-gauge-status-label" class="gauge-status-badge">Solvência: Confortável</span>
+                <span id="basileia-gauge-status-label" class="gauge-status-badge">Capital no cenário</span>
                 <span id="sobras-status-badge" class="gauge-status-badge alert">Resultado: Impacto Moderado</span>
               </div>
             </div>
 
             <div class="basileia-gauge-stage">
               <div class="gauge-pointer-wrap" id="basileia-gauge-pointer" style="left: 81.3%;">
-                <span class="gauge-pointer-tag" id="basileia-pointer-tag">40,63%</span>
+                <span class="gauge-pointer-tag" id="basileia-pointer-tag">--</span>
                 <span class="gauge-pointer-pin" aria-hidden="true"></span>
               </div>
               <div class="basileia-gauge-track">
-                <div class="gauge-zone zone-critical" title="Zona Crítica: abaixo do piso Bacen (10,50%)" style="width: 21%;">
+                <div class="gauge-zone zone-critical" title="Abaixo da referência de capital do exercício" style="width: 24%;">
                   <span class="gauge-marker-label">&lt; 10,5%</span>
                 </div>
-                <div class="gauge-zone zone-alert" title="Zona de Alerta: 10,50% a 13,00%" style="width: 5%;">
+                <div class="gauge-zone zone-alert" title="Faixa de atenção no exercício" style="width: 6%;">
                   <span class="gauge-marker-label"></span>
                 </div>
                 <div class="gauge-zone zone-watch" title="Atenção: 13,00% a 15,00%" style="width: 4%;">
                   <span class="gauge-marker-label"></span>
                 </div>
-                <div class="gauge-zone zone-comfortable" title="Meta Interna Confortável: acima de 15,00%" style="width: 70%;">
+                <div class="gauge-zone zone-comfortable" title="Faixa acima de 15% no cenário" style="width: 70%;">
                   <span class="gauge-marker-label">Zona Confortável (Meta &ge; 15%)</span>
                 </div>
               </div>
@@ -1088,7 +1078,7 @@
                 <span class="impact-arrow" aria-hidden="true">→</span>
                 <span class="impact-simulated" id="sim-capital-projetado">--</span>
               </div>
-              <p class="kpi-subtext">Patrimônio de Referência / RWA (Piso: 10,50%)</p>
+              <p class="kpi-subtext">Patrimônio de Referência / RWA total</p>
             </div>
 
             <div class="impact-box">
@@ -1096,7 +1086,7 @@
               <div class="impact-comparison">
                 <span class="impact-simulated" id="sim-margem-basileia">+0,00 p.p.</span>
               </div>
-              <p class="kpi-subtext">Distância até o limite regulatório Bacen</p>
+              <p class="kpi-subtext">Referência adotada no exercício <span id="sim-referencia-capital">--</span></p>
             </div>
           </div>
 
@@ -1117,9 +1107,9 @@
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <span class="brand-badge">Documento Estratégico para Diretoria e Conselho</span>
+          <span class="brand-badge">Carteira emulada</span>
           <h2 class="modal-title" id="modal-briefing-title">Briefing da Diretoria Executiva e Conselho de Administração</h2>
-          <p class="modal-subtitle">Síntese executiva automatizada sob as Resoluções CMN nº 4.966 / IFRS 9 e BCB nº 352</p>
+          <p class="modal-subtitle" id="briefing-data-origem">Carteira emulada · aplicação didática</p>
         </div>
         <button type="button" class="modal-close-btn" id="btn-close-briefing" aria-label="Fechar modal">&times;</button>
       </div>
@@ -1169,7 +1159,7 @@
         <div>
           <span class="brand-badge secondary">Governança e Ação Prescritiva</span>
           <h2 class="modal-title" id="modal-matriz-title">Matriz de Decisão Executiva por Papel C-Level</h2>
-          <p class="modal-subtitle">Diretrizes parametrizadas para conformidade regulatória, preservação de sobras e gestão de capital</p>
+          <p class="modal-subtitle" id="matriz-data-origem">Questões de gestão para uma carteira emulada.</p>
         </div>
         <button type="button" class="modal-close-btn" id="btn-close-matriz" aria-label="Fechar modal">&times;</button>
       </div>
