@@ -8,122 +8,125 @@ e a conciliação contábil exata centavo a centavo com a DRE.
 from datetime import date
 from decimal import Decimal
 
+import httpx
+import pytest
 from pytest_mock import MockerFixture
 
-from src.ingestion.ifdata_client import IFDataClient
+from src.ingestion.ifdata_client import IFDataClient, _indexar_contas
 from src.ingestion.ref_client import REFClient
 from src.ingestion.synthetic_generator import SyntheticDataGenerator
 from src.schemas.facts import SegmentoIFDataEnum, SegmentoREFEnum
 
 
-def test_ifdata_client_obter_dados_trimestrais_fallback() -> None:
-    """Verifica que o IFDataClient retorna a série histórica de fallback completa (2020 a 2026)."""
-    cliente = IFDataClient()
-    dados = cliente.obter_dados_trimestrais()
-
-    # 26 trimestres x 4 segmentos (Singulares, SNCC, SFN e Credijequitinhonha)
-    assert len(dados) == 104
-    segmentos = {item.segmento_analise for item in dados}
-    assert SegmentoIFDataEnum.COOPERATIVAS_SINGULARES in segmentos
-    assert SegmentoIFDataEnum.SNCC_CONSOLIDADO in segmentos
-    assert SegmentoIFDataEnum.SFN_TOTAL in segmentos
-    assert SegmentoIFDataEnum.SICOOB_CREDIJEQUITINHONHA in segmentos
-
-    # Validação de tipos decimais
-    for item in dados:
-        assert isinstance(item.carteira_total_bacen, Decimal)
-        assert item.carteira_total_bacen > Decimal("0.00")
-        assert item.percentual_ap_ifdata > Decimal("0.00")
-
-
-def test_ifdata_client_filtro_data() -> None:
-    """Verifica que o filtro por data_trimestre restringe a consulta ao trimestre informado."""
-    cliente = IFDataClient()
-    data_filtro = date(2025, 9, 30)
-    dados = cliente.obter_dados_trimestrais(data_trimestre=data_filtro)
-
-    assert len(dados) == 4  # 4 segmentos do mesmo trimestre
-    for item in dados:
-        assert item.data_trimestre == data_filtro
-
-
-def test_ifdata_client_obter_dados_credijequitinhonha() -> None:
-    """Verifica a extração das séries oficiais do Sicoob Credijequitinhonha no IF.data."""
-    cliente = IFDataClient()
-    dados_singular = cliente.obter_dados_credijequitinhonha()
-
-    assert len(dados_singular) == 26  # 26 trimestres de 2020 a 2026
-    for item in dados_singular:
-        assert item.segmento_analise == SegmentoIFDataEnum.SICOOB_CREDIJEQUITINHONHA
-        assert item.carteira_total_bacen >= Decimal("95000000.00")
-        assert item.provisao_total_bacen >= Decimal("2800000.00")
-        assert Decimal("0.0200") <= item.percentual_ap_ifdata <= Decimal("0.0700")
-
-    # Filtro pontual pela última data-base oficial (06/2026)
-    data_filtro = date(2026, 6, 30)
-    dado_recente = cliente.obter_dados_credijequitinhonha(data_trimestre=data_filtro)
-    assert len(dado_recente) == 1
-    assert dado_recente[0].data_trimestre == data_filtro
-    assert dado_recente[0].carteira_total_bacen == Decimal("258119113.20")
-    assert dado_recente[0].provisao_total_bacen == Decimal("13303998.51")
-    assert dado_recente[0].ativo_problematico_bacen == Decimal("14212964.96")
-    assert dado_recente[0].ap_over90_bacen == Decimal("7889381.07")
-
-
-def test_ifdata_client_com_mock_http(mocker: MockerFixture) -> None:
-    """Verifica que falhas de rede no IFDataClient acionam o fallback sem lançar exceção.
+@pytest.mark.usefixtures("fontes_bcb_teste")
+def test_ifdata_client_agrega_rubricas_sem_substituir_nulos() -> None:
+    """Confere saldos, deduplicação e denominadores da consulta pontual.
 
     Args:
-        mocker: Fixture nativa do pytest-mock.
+        Nenhum.
+
+    Returns:
+        None.
+
+    Raises:
+        AssertionError: Se os cálculos alterarem os dados publicados.
     """
-    mocker.patch(
-        "src.ingestion.ifdata_client.IFDataClient._requisitar_api_remota",
-        side_effect=ConnectionError("Bacen timeout simulado"),
-    )
+    trimestre = date(2026, 6, 30)
     cliente = IFDataClient()
-    dados = cliente.obter_dados_trimestrais()
-    assert len(dados) == 104
+    dados = cliente.obter_dados_trimestrais(trimestre)
+    assert len(dados) == 3
+    assert dados == [
+        item for item in cliente.obter_dados_trimestrais() if item.data_trimestre == trimestre
+    ]
+    assert cliente.obter_dados_trimestrais(date(2024, 12, 31)) == []
+    universo = next(row for row in dados if row.segmento_analise == SegmentoIFDataEnum.SFN_TOTAL)
+    assert universo.carteira_total_bacen == Decimal("375000000.00")
+    assert universo.carteira_risco_bacen == Decimal("250000000.00")
+    assert universo.percentual_ap_ifdata == Decimal("0.0600")
+    assert universo.percentual_provisao_ifdata == Decimal("0.0528")
+    assert universo.carteira_contabil_bacen == Decimal("360000000.00")
+    (singular,) = cliente.obter_dados_credijequitinhonha(trimestre)
+    assert singular.segmento_analise == SegmentoIFDataEnum.SICOOB_CREDIJEQUITINHONHA
+    assert singular.ativo_problematico_bacen == Decimal("15000000.00")
+    assert singular.percentual_provisao_ifdata == Decimal("0.0500")
 
 
-def test_ref_client_obter_dados_semestrais_fallback() -> None:
-    """Verifica que o REFClient retorna indicadores macroprudenciais de referência."""
-    cliente = REFClient()
-    dados = cliente.obter_dados_semestrais()
+def test_ifdata_client_propaga_falha_http(mocker: MockerFixture) -> None:
+    """Garante que uma falha da API interrompa a coleta.
 
-    assert len(dados) == 26  # 13 semestres x 2 segmentos (SNCC e SFN)
-    segmentos = {item.segmento for item in dados}
-    assert SegmentoREFEnum.SNCC in segmentos
-    assert SegmentoREFEnum.SFN in segmentos
+    Args:
+        mocker: Fixture do pytest-mock.
 
-    for item in dados:
-        assert item.indice_cobertura_perda_esperada > Decimal("0.90")
-        assert item.taxa_perda_esperada_estimada > Decimal("0.00")
+    Returns:
+        None.
+
+    Raises:
+        AssertionError: Se a falha for convertida em dados sintéticos.
+    """
+    mocker.patch("httpx.Client.get", side_effect=httpx.ConnectError("Olinda indisponível"))
+    with pytest.raises(httpx.ConnectError, match="Olinda indisponível"):
+        IFDataClient().obter_dados_trimestrais(date(2026, 6, 30))
 
 
+def test_ifdata_rejeita_rubrica_conflitante() -> None:
+    """Confere que uma rubrica conflitante não entra nos agregados.
+
+    Args:
+        Nenhum.
+
+    Returns:
+        None.
+
+    Raises:
+        AssertionError: Se o processamento aceitar dois saldos diferentes.
+    """
+    linhas = [{"CodInst": "71243034", "Conta": "24454", "Saldo": saldo} for saldo in (10, 20)]
+    with pytest.raises(ValueError, match=r"Rubrica IF\.data conflitante"):
+        _indexar_contas(linhas)
+
+
+@pytest.mark.usefixtures("fontes_bcb_teste")
 def test_ref_client_filtro_data() -> None:
-    """Verifica filtro por data_semestre no cliente REF."""
-    cliente = REFClient()
-    data_filtro = date(2025, 6, 30)
-    dados = cliente.obter_dados_semestrais(data_semestre=data_filtro)
-
-    assert len(dados) == 2  # SNCC e SFN
-    for item in dados:
-        assert item.data_semestre == data_filtro
-
-
-def test_ref_client_com_mock_http(mocker: MockerFixture) -> None:
-    """Verifica resiliência do REFClient com simulação de erro de transporte HTTP.
+    """Confere taxas, segmentos e data da cobertura do REF.
 
     Args:
-        mocker: Fixture nativa do pytest-mock.
+        Nenhum.
+
+    Returns:
+        None.
+
+    Raises:
+        AssertionError: Se o conector associar datas ou unidades incorretas.
     """
-    mocker.patch(
-        "src.ingestion.ref_client.REFClient._requisitar_api_remota",
-        side_effect=TimeoutError("Erro de comunicação com o Bacen"),
-    )
     cliente = REFClient()
-    dados = cliente.obter_dados_semestrais()
-    assert len(dados) == 26
+    dados = cliente.obter_dados_semestrais(date(2026, 6, 30))
+    assert len(dados) == 2
+    sncc = next(item for item in dados if item.segmento == SegmentoREFEnum.SNCC)
+    assert sncc.taxa_perda_esperada_estimada == Decimal("0.0690")
+    assert sncc.taxa_provisao_constituida == Decimal("0.0710")
+    assert sncc.custo_credito_12m_percentual == Decimal("0.042")
+    assert cliente.obter_dados_semestrais(date(2025, 6, 30)) == []
+    antes = cliente.obter_dados_semestrais(date(2024, 12, 31))
+    sncc_antes = next(item for item in antes if item.segmento == SegmentoREFEnum.SNCC)
+    assert sncc_antes.custo_credito_12m_percentual == Decimal("0.042")
+    assert sncc_antes.indice_cobertura_perda_esperada is None
+
+
+def test_ref_client_propaga_falha_http(mocker: MockerFixture) -> None:
+    """Garante que uma falha no download interrompa a coleta.
+
+    Args:
+        mocker: Fixture do pytest-mock.
+
+    Returns:
+        None.
+
+    Raises:
+        AssertionError: Se a falha for convertida em dados sintéticos.
+    """
+    mocker.patch("src.ingestion.ref_client.httpx.get", side_effect=httpx.ReadTimeout("REF"))
+    with pytest.raises(httpx.ReadTimeout, match="REF"):
+        REFClient().obter_publicacao()
 
 
 def test_synthetic_generator_calendario_24m() -> None:
@@ -295,8 +298,8 @@ def test_synthetic_generator_alinhamento_ifdata_credijequitinhonha() -> None:
     # Porte e capital idênticos às demonstrações públicas IF.data 06/2026
     assert abs(total_cart - Decimal("258119113.20")) < Decimal("100.00")
     assert dre_ult.patrimonio_referencia_pr == Decimal("159368637.04")
-    assert dre_ult.rwa_risco_credito == Decimal("392260989.69")
-    basileia = (dre_ult.patrimonio_referencia_pr / dre_ult.rwa_risco_credito) * Decimal("100")
+    assert dre_ult.rwa_total == Decimal("392260989.69")
+    basileia = (dre_ult.patrimonio_referencia_pr / dre_ult.rwa_total) * Decimal("100")
     assert Decimal("40.50") <= basileia <= Decimal("40.80")
 
     # Composição por modalidade (Giro ~62%, Rural ~25%, Consumo ~13%, Habitacional 0%)
@@ -344,60 +347,30 @@ def test_synthetic_generator_alinhamento_ifdata_credijequitinhonha() -> None:
     assert Decimal("0.48") <= total_over90 / total_ap <= Decimal("0.65")
 
 
+@pytest.mark.usefixtures("fontes_bcb_teste")
 def test_ref_client_obter_estudo_quebra_4966_sncc() -> None:
-    """Verifica a extração da série oficial do estudo de quebra da 4.966 no SNCC."""
-    client = REFClient()
-    estudo = client.obter_estudo_quebra_4966_sncc()
+    """Confere a leitura do marco regulatório da planilha de teste.
 
-    assert estudo.titulo == "A 4.966 é a culpada?"
-    assert "1 p.p. ao ano" in estudo.subtitulo
-    assert len(estudo.serie_mensal_ap) == 43  # dez/22 a jun/26 (43 meses)
+    Args:
+        Nenhum.
 
-    # Verificar pontos-chave exatos do gráfico do Banco Central
-    mapa_meses = {p.mes_ano: p for p in estudo.serie_mensal_ap}
+    Returns:
+        None.
 
-    assert mapa_meses["dez/22"].taxa_ap_sncc == Decimal("4.07")
-    assert mapa_meses["dez/22"].regime_normativo == "Res. 2.682"
-    assert mapa_meses["dez/22"].destaque_rotulo == "4,07%"
-
-    assert mapa_meses["dez/23"].taxa_ap_sncc == Decimal("5.16")
-    assert mapa_meses["dez/23"].regime_normativo == "Res. 2.682"
-    assert mapa_meses["dez/23"].destaque_rotulo == "5,16%"
-
-    assert mapa_meses["dez/24"].taxa_ap_sncc == Decimal("6.22")
-    assert mapa_meses["dez/24"].regime_normativo == "Res. 2.682"
-    assert mapa_meses["dez/24"].destaque_rotulo == "6,22%"
-
-    # Ponto de quebra em Jan/25
-    assert mapa_meses["jan/25"].taxa_ap_sncc == Decimal("5.92")
-    assert mapa_meses["jan/25"].regime_normativo == "Res. 4.966"
-    assert mapa_meses["jan/25"].marco_quebra is True
-    assert mapa_meses["jan/25"].destaque_rotulo == "5,92%"
-
-    assert mapa_meses["jun/25"].taxa_ap_sncc == Decimal("7.30")
-    assert mapa_meses["jun/25"].regime_normativo == "Res. 4.966"
-    assert mapa_meses["jun/25"].destaque_rotulo == "7,30%"
-
-    assert mapa_meses["jun/26"].taxa_ap_sncc == Decimal("8.34")
-    assert mapa_meses["jun/26"].regime_normativo == "Res. 4.966"
-    assert mapa_meses["jun/26"].destaque_rotulo == "8,34%"
-
-    # Validar cards de custo de provisão em 12 meses
-    assert len(estudo.custos_provisao_periodos) == 3
-    c1, c2, c3 = estudo.custos_provisao_periodos
-
-    assert c1.periodo_referencia == "12 meses até dez/24"
-    assert c1.custo_provisao_pct == Decimal("4.20")
-    assert c1.regime_normativo == "Res. 2.682"
-
-    assert c2.periodo_referencia == "12 meses até dez/25"
-    assert c2.custo_provisao_pct == Decimal("3.50")
-    assert c2.regime_normativo == "Transição 4.966"
-
-    assert c3.periodo_referencia == "12 meses até jun/26"
-    assert c3.custo_provisao_pct == Decimal("4.20")
-    assert c3.regime_normativo == "Regime 4.966"
-
-    # Validar frase síntese e fontes
-    assert "O risco de crédito continua sendo o risco da carteira" in estudo.frase_sintese
-    assert "REF out/2026" in estudo.fonte
+    Raises:
+        AssertionError: Se o estudo não refletir as células recebidas.
+    """
+    estudo = REFClient().obter_estudo_quebra_4966_sncc()
+    assert len(estudo.serie_mensal_ap) == 4
+    janeiro = estudo.serie_mensal_ap[1]
+    assert janeiro.data_competencia == date(2025, 1, 31)
+    assert janeiro.taxa_ap_sncc == Decimal("5.88")
+    assert janeiro.marco_quebra
+    assert janeiro.segmentos_ap_pct["Privados S1"] == Decimal("7.10")
+    assert [p.custo_provisao_pct for p in estudo.custos_provisao_periodos] == [
+        Decimal("4.20"),
+        Decimal("3.50"),
+        Decimal("4.20"),
+    ]
+    assert estudo.fonte_url
+    assert estudo.sha256_anexo and len(estudo.sha256_anexo) == 64
