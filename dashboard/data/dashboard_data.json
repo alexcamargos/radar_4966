@@ -1,5 +1,6 @@
 {
   "metadata": {
+    "versao_dados": 2,
     "projeto": "Radar 4966 - Inteligência de Risco e Capital",
     "regulacao": "Resolução CMN nº 4.966 / IFRS 9 e Resolução BCB nº 352",
     "instituicao_singular": {
@@ -9,45 +10,21 @@
       "codigo_bcb": 71243034,
       "sede": "Capelinha - MG"
     },
-    "data_geracao": "2026-11-21",
+    "data_geracao": "2026-11-26",
     "data_inicio": "2020-01-31",
     "competencia_mais_recente": "2026-06-30",
     "marco_vigencia_4966": "2025-01-01",
     "total_competencias": 78,
-    "descricao_periodo": "5 anos pré-vigência (2020 a 2024) até a última data-base disponível (06/2026)"
+    "origem_mercado": "Banco Central do Brasil: IF.data e anexo estatístico do REF",
+    "origem_estudo_singular": "Carteira emulada, com calibração em indicadores públicos",
+    "competencia_ifdata": "2026-06-30",
+    "competencia_ref": "2026-06-30",
+    "seed_singular": 42
   },
   "perfil_institucional": {
-    "instituicao": {
-      "razao_social": "Cooperativa de Crédito Credijequitinhonha Ltda.",
-      "nome_fantasia": "Sicoob Credijequitinhonha",
-      "cnpj": "71.243.034/0001-55",
-      "codigo_bcb": 71243034,
-      "sede": "Capelinha - MG",
-      "sistema": "Sicoob",
-      "segmento_prudencial": "S5",
-      "classificacao_bacen": "Cooperativa Singular de Livre Admissão",
-      "data_base_oficial": "2026-06-30"
-    },
     "porte_financeiro_recente": {
       "ativo_total_brl": 881779950.78,
-      "carteira_credito_ativa_scr_brl": 258119113.2,
-      "operacoes_credito_bruto_brl": 255377271.92,
-      "carteira_credito_classificada_brl": 276402087.15,
-      "provisao_operacoes_credito_brl": 13303998.51,
-      "provisao_carteira_ampliada_brl": 15699109.08,
-      "ativo_problematico_brl": 14212964.96,
-      "inadimplencia_over90_brl": 7889381.07,
-      "patrimonio_liquido_brl": 167534326.89,
-      "patrimonio_referencia_pr_brl": 159368637.04,
-      "rwa_risco_credito_brl": 361827183.74,
-      "rwa_total_brl": 392260989.69,
-      "indice_basileia_pct": 40.63,
-      "sobras_liquidas_anuais_brl": 33894802.55,
-      "sobras_liquidas_2025_brl": 35208565.66,
-      "sobras_liquidas_1s2026_brl": 14265585.06,
-      "quantidade_clientes_ativos": 8909,
-      "quantidade_operacoes_ativas": 21173,
-      "ticket_medio_operacao_brl": 12190.96
+      "data_base": "2026-06-30"
     },
     "distribuicao_setorial_carteira_pct": {
       "comercial_capital_giro": 62.14,
@@ -55,35 +32,11 @@
       "consumo_pessoa_fisica": 13.21,
       "financiamento_habitacional": 0.0
     },
-    "composicao_pf_pj_pct": {
-      "pessoa_juridica": 64.58,
-      "pessoa_fisica": 35.42
-    },
-    "carteiras_instrumentos_4966_pct": {
-      "c1": 11.59,
-      "c2": 57.73,
-      "c3": 21.54,
-      "c4": 1.48,
-      "c5": 7.66
-    },
     "garantias_predominantes_pct": {
       "alienacao_fiduciaria_e_penhor_agricola": 48.0,
       "fidejussoria_aval": 42.0,
       "limpa_sem_garantia_real": 10.0
-    },
-    "transicao_resolucao_cmn_4966": {
-      "data_marco": "2025-01-01",
-      "ajuste_balanco_abertura_brl": 3532860.0,
-      "taxa_provisao_pre_4966_pct": 4.96,
-      "taxa_provisao_pos_4966_pct": 6.1,
-      "taxa_provisao_atual_pct": 5.21,
-      "impacto_patrimonio_liquido_pct": -2.87
-    },
-    "fontes_calibracao": [
-      "Banco Central do Brasil - Sistema IF.data (Dados Oficiais Individuais Código 71243034 - Datas-base 03/2020 a 06/2026)",
-      "Relatório de Estabilidade Financeira (REF) - Banco Central do Brasil",
-      "Portal de Publicações Oficiais Sicoob Credijequitinhonha (Demonstrações Contábeis Auditadas)"
-    ]
+    }
   },
   "kpis_topo": {
     "data_base": "2026-06-30",
@@ -109,9 +62,9 @@
       "saldo_carteira": 93499999.99,
       "gap_cobertura": 0.87,
       "cruzamento_alerta": false,
-      "percentual_cor_12m": 3.3,
-      "despesa_pdd_12m": 257125.0,
-      "media_carteira_12m": 93499999.99,
+      "percentual_cor_12m": null,
+      "despesa_pdd_12m": null,
+      "media_carteira_12m": null,
       "vigencia_4966": false,
       "marco_transicao_4966": false,
       "regime_normativo": "Período Pré-4.966 (Res. 2.682 / Pro Forma)"
@@ -123,9 +76,9 @@
       "saldo_carteira": 94679333.28,
       "gap_cobertura": 0.95,
       "cruzamento_alerta": false,
-      "percentual_cor_12m": 3.22,
-      "despesa_pdd_12m": 504996.57,
-      "media_carteira_12m": 94089666.64,
+      "percentual_cor_12m": null,
+      "despesa_pdd_12m": null,
+      "media_carteira_12m": null,
       "vigencia_4966": false,
       "marco_transicao_4966": false,
       "regime_normativo": "Período Pré-4.966 (Res. 2.682 / Pro Forma)"
@@ -137,9 +90,9 @@
       "saldo_carteira": 95940000.04,
       "gap_cobertura": 1.07,
       "cruzamento_alerta": false,
-      "percentual_cor_12m": 3.52,
-      "despesa_pdd_12m": 832510.49,
-      "media_carteira_12m": 94706444.44,
+      "percentual_cor_12m": null,
+      "despesa_pdd_12m": null,
+      "media_carteira_12m": null,
       "vigencia_4966": false,
       "marco_transicao_4966": false,
       "regime_normativo": "Período Pré-4.966 (Res. 2.682 / Pro Forma)"
@@ -151,9 +104,9 @@
       "saldo_carteira": 98339999.94,
       "gap_cobertura": 1.07,
       "cruzamento_alerta": false,
-      "percentual_cor_12m": 3.48,
-      "despesa_pdd_12m": 1108000.06,
-      "media_carteira_12m": 95614833.31,
+      "percentual_cor_12m": null,
+      "despesa_pdd_12m": null,
+      "media_carteira_12m": null,
       "vigencia_4966": false,
       "marco_transicao_4966": false,
       "regime_normativo": "Período Pré-4.966 (Res. 2.682 / Pro Forma)"
@@ -165,9 +118,9 @@
       "saldo_carteira": 100819999.97,
       "gap_cobertura": 1.13,
       "cruzamento_alerta": false,
-      "percentual_cor_12m": 3.56,
-      "despesa_pdd_12m": 1432990.68,
-      "media_carteira_12m": 96655866.64,
+      "percentual_cor_12m": null,
+      "despesa_pdd_12m": null,
+      "media_carteira_12m": null,
       "vigencia_4966": false,
       "marco_transicao_4966": false,
       "regime_normativo": "Período Pré-4.966 (Res. 2.682 / Pro Forma)"
@@ -179,9 +132,9 @@
       "saldo_carteira": 103219999.98,
       "gap_cobertura": 1.29,
       "cruzamento_alerta": false,
-      "percentual_cor_12m": 3.78,
-      "despesa_pdd_12m": 1849168.98,
-      "media_carteira_12m": 97749888.87,
+      "percentual_cor_12m": null,
+      "despesa_pdd_12m": null,
+      "media_carteira_12m": null,
       "vigencia_4966": false,
       "marco_transicao_4966": false,
       "regime_normativo": "Período Pré-4.966 (Res. 2.682 / Pro Forma)"
@@ -193,9 +146,9 @@
       "saldo_carteira": 109261630.37,
       "gap_cobertura": 1.09,
       "cruzamento_alerta": false,
-      "percentual_cor_12m": 4.04,
-      "despesa_pdd_12m": 2340669.27,
-      "media_carteira_12m": 99394423.37,
+      "percentual_cor_12m": null,
+      "despesa_pdd_12m": null,
+      "media_carteira_12m": null,
       "vigencia_4966": false,
       "marco_transicao_4966": false,
       "regime_normativo": "Período Pré-4.966 (Res. 2.682 / Pro Forma)"
@@ -207,9 +160,9 @@
       "saldo_carteira": 115303260.85,
       "gap_cobertura": 1.17,
       "cruzamento_alerta": false,
-      "percentual_cor_12m": 4.15,
-      "despesa_pdd_12m": 2803381.9,
-      "media_carteira_12m": 101383028.05,
+      "percentual_cor_12m": null,
+      "despesa_pdd_12m": null,
+      "media_carteira_12m": null,
       "vigencia_4966": false,
       "marco_transicao_4966": false,
       "regime_normativo": "Período Pré-4.966 (Res. 2.682 / Pro Forma)"
@@ -221,9 +174,9 @@
       "saldo_carteira": 121150000.07,
       "gap_cobertura": 0.51,
       "cruzamento_alerta": false,
-      "percentual_cor_12m": 5.09,
-      "despesa_pdd_12m": 3953461.98,
-      "media_carteira_12m": 103579358.28,
+      "percentual_cor_12m": null,
+      "despesa_pdd_12m": null,
+      "media_carteira_12m": null,
       "vigencia_4966": false,
       "marco_transicao_4966": false,
       "regime_normativo": "Período Pré-4.966 (Res. 2.682 / Pro Forma)"
@@ -235,9 +188,9 @@
       "saldo_carteira": 122693260.92,
       "gap_cobertura": 0.46,
       "cruzamento_alerta": false,
-      "percentual_cor_12m": 4.71,
-      "despesa_pdd_12m": 4142571.88,
-      "media_carteira_12m": 105490748.54,
+      "percentual_cor_12m": null,
+      "despesa_pdd_12m": null,
+      "media_carteira_12m": null,
       "vigencia_4966": false,
       "marco_transicao_4966": false,
       "regime_normativo": "Período Pré-4.966 (Res. 2.682 / Pro Forma)"
@@ -249,9 +202,9 @@
       "saldo_carteira": 124186739.12,
       "gap_cobertura": 0.58,
       "cruzamento_alerta": false,
-      "percentual_cor_12m": 4.58,
-      "despesa_pdd_12m": 4495635.86,
-      "media_carteira_12m": 107190384.05,
+      "percentual_cor_12m": null,
+      "despesa_pdd_12m": null,
+      "media_carteira_12m": null,
       "vigencia_4966": false,
       "marco_transicao_4966": false,
       "regime_normativo": "Período Pré-4.966 (Res. 2.682 / Pro Forma)"
@@ -1197,1329 +1150,1110 @@
   ],
   "benchmarking_ifdata": [
     {
-      "data_trimestre": "2020-03-31",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 302500000000.0,
-      "provisao_total_bacen": 13612500000.0,
-      "ativo_problematico_bacen": 12705000000.0,
-      "ap_over90_bacen": 6860700000.0,
-      "percentual_ap_ifdata": 0.042,
-      "percentual_provisao_ifdata": 0.045
-    },
-    {
-      "data_trimestre": "2020-03-31",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 357500000000.0,
-      "provisao_total_bacen": 16802500000.0,
-      "ativo_problematico_bacen": 15730000000.0,
-      "ap_over90_bacen": 8336900000.0,
-      "percentual_ap_ifdata": 0.044,
-      "percentual_provisao_ifdata": 0.047
-    },
-    {
-      "data_trimestre": "2020-03-31",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 3740000000000.0,
-      "provisao_total_bacen": 190740000000.0,
-      "ativo_problematico_bacen": 194480000000.0,
-      "ap_over90_bacen": 112798400000.0,
-      "percentual_ap_ifdata": 0.052,
-      "percentual_provisao_ifdata": 0.051
-    },
-    {
-      "data_trimestre": "2020-03-31",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 95940000.0,
-      "provisao_total_bacen": 2850000.0,
-      "ativo_problematico_bacen": 2494440.0,
-      "ap_over90_bacen": 1371942.0,
-      "percentual_ap_ifdata": 0.026,
-      "percentual_provisao_ifdata": 0.0297
-    },
-    {
-      "data_trimestre": "2020-06-30",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 314134615384.62,
-      "provisao_total_bacen": 14230298076.92,
-      "ativo_problematico_bacen": 13444961538.46,
-      "ap_over90_bacen": 7260279230.77,
-      "percentual_ap_ifdata": 0.0428,
-      "percentual_provisao_ifdata": 0.0453
-    },
-    {
-      "data_trimestre": "2020-06-30",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 371250000000.0,
-      "provisao_total_bacen": 17560125000.0,
-      "ativo_problematico_bacen": 16632000000.0,
-      "ap_over90_bacen": 8814960000.0,
-      "percentual_ap_ifdata": 0.0448,
-      "percentual_provisao_ifdata": 0.0473
-    },
-    {
-      "data_trimestre": "2020-06-30",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 3883846153846.15,
-      "provisao_total_bacen": 200018076923.08,
-      "ativo_problematico_bacen": 205455461538.46,
-      "ap_over90_bacen": 119164167692.31,
-      "percentual_ap_ifdata": 0.0529,
-      "percentual_provisao_ifdata": 0.0515
-    },
-    {
-      "data_trimestre": "2020-06-30",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 103220000.0,
-      "provisao_total_bacen": 3400000.0,
-      "ativo_problematico_bacen": 2786940.0,
-      "ap_over90_bacen": 1532817.0,
-      "percentual_ap_ifdata": 0.027,
-      "percentual_provisao_ifdata": 0.0329
-    },
-    {
-      "data_trimestre": "2020-09-30",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 325769230769.23,
-      "provisao_total_bacen": 14855076923.08,
-      "ativo_problematico_bacen": 14203538461.54,
-      "ap_over90_bacen": 7669910769.23,
-      "percentual_ap_ifdata": 0.0436,
-      "percentual_provisao_ifdata": 0.0456
-    },
-    {
-      "data_trimestre": "2020-09-30",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 385000000000.0,
-      "provisao_total_bacen": 18326000000.0,
-      "ativo_problematico_bacen": 17556000000.0,
-      "ap_over90_bacen": 9304680000.0,
-      "percentual_ap_ifdata": 0.0456,
-      "percentual_provisao_ifdata": 0.0476
-    },
-    {
-      "data_trimestre": "2020-09-30",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 4027692307692.31,
-      "provisao_total_bacen": 209440000000.0,
-      "ativo_problematico_bacen": 216689846153.85,
-      "ap_over90_bacen": 125680110769.23,
-      "percentual_ap_ifdata": 0.0538,
-      "percentual_provisao_ifdata": 0.052
-    },
-    {
-      "data_trimestre": "2020-09-30",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 121150000.0,
-      "provisao_total_bacen": 3800000.0,
-      "ativo_problematico_bacen": 3271050.0,
-      "ap_over90_bacen": 1799077.5,
-      "percentual_ap_ifdata": 0.027,
-      "percentual_provisao_ifdata": 0.0314
-    },
-    {
-      "data_trimestre": "2020-12-31",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 337403846153.85,
-      "provisao_total_bacen": 15486836538.46,
-      "ativo_problematico_bacen": 14980730769.23,
-      "ap_over90_bacen": 8089594615.38,
-      "percentual_ap_ifdata": 0.0444,
-      "percentual_provisao_ifdata": 0.0459
-    },
-    {
-      "data_trimestre": "2020-12-31",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 398750000000.0,
-      "provisao_total_bacen": 19100125000.0,
-      "ativo_problematico_bacen": 18502000000.0,
-      "ap_over90_bacen": 9806060000.0,
-      "percentual_ap_ifdata": 0.0464,
-      "percentual_provisao_ifdata": 0.0479
-    },
-    {
-      "data_trimestre": "2020-12-31",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 4171538461538.46,
-      "provisao_total_bacen": 219005769230.77,
-      "ativo_problematico_bacen": 228183153846.15,
-      "ap_over90_bacen": 132346229230.77,
-      "percentual_ap_ifdata": 0.0547,
-      "percentual_provisao_ifdata": 0.0525
-    },
-    {
-      "data_trimestre": "2020-12-31",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 125730000.0,
-      "provisao_total_bacen": 3610000.0,
-      "ativo_problematico_bacen": 3394710.0,
-      "ap_over90_bacen": 1867090.5,
-      "percentual_ap_ifdata": 0.027,
-      "percentual_provisao_ifdata": 0.0287
-    },
-    {
-      "data_trimestre": "2021-03-31",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 349038461538.46,
-      "provisao_total_bacen": 16125576923.08,
-      "ativo_problematico_bacen": 15776538461.54,
-      "ap_over90_bacen": 8519330769.23,
-      "percentual_ap_ifdata": 0.0452,
-      "percentual_provisao_ifdata": 0.0462
-    },
-    {
-      "data_trimestre": "2021-03-31",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 412500000000.0,
-      "provisao_total_bacen": 19882500000.0,
-      "ativo_problematico_bacen": 19470000000.0,
-      "ap_over90_bacen": 10319100000.0,
-      "percentual_ap_ifdata": 0.0472,
-      "percentual_provisao_ifdata": 0.0482
-    },
-    {
-      "data_trimestre": "2021-03-31",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 4315384615384.62,
-      "provisao_total_bacen": 228715384615.38,
-      "ativo_problematico_bacen": 239935384615.38,
-      "ap_over90_bacen": 139162523076.92,
-      "percentual_ap_ifdata": 0.0556,
-      "percentual_provisao_ifdata": 0.053
-    },
-    {
-      "data_trimestre": "2021-03-31",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 128760000.0,
-      "provisao_total_bacen": 3740000.0,
-      "ativo_problematico_bacen": 3476520.0,
-      "ap_over90_bacen": 1912086.0,
-      "percentual_ap_ifdata": 0.027,
-      "percentual_provisao_ifdata": 0.029
-    },
-    {
-      "data_trimestre": "2021-06-30",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 360673076923.08,
-      "provisao_total_bacen": 16771298076.92,
-      "ativo_problematico_bacen": 16590961538.46,
-      "ap_over90_bacen": 8959119230.77,
-      "percentual_ap_ifdata": 0.046,
-      "percentual_provisao_ifdata": 0.0465
-    },
-    {
-      "data_trimestre": "2021-06-30",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 426250000000.0,
-      "provisao_total_bacen": 20673125000.0,
-      "ativo_problematico_bacen": 20460000000.0,
-      "ap_over90_bacen": 10843800000.0,
-      "percentual_ap_ifdata": 0.048,
-      "percentual_provisao_ifdata": 0.0485
-    },
-    {
-      "data_trimestre": "2021-06-30",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 4459230769230.77,
-      "provisao_total_bacen": 238568846153.85,
-      "ativo_problematico_bacen": 251946538461.54,
-      "ap_over90_bacen": 146128992307.69,
-      "percentual_ap_ifdata": 0.0565,
-      "percentual_provisao_ifdata": 0.0535
-    },
-    {
-      "data_trimestre": "2021-06-30",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 138080000.0,
-      "provisao_total_bacen": 3750000.0,
-      "ativo_problematico_bacen": 3728160.0,
-      "ap_over90_bacen": 2050488.0,
-      "percentual_ap_ifdata": 0.027,
-      "percentual_provisao_ifdata": 0.0272
-    },
-    {
-      "data_trimestre": "2021-09-30",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 372307692307.69,
-      "provisao_total_bacen": 17424000000.0,
-      "ativo_problematico_bacen": 17424000000.0,
-      "ap_over90_bacen": 9408960000.0,
-      "percentual_ap_ifdata": 0.0468,
-      "percentual_provisao_ifdata": 0.0468
-    },
-    {
-      "data_trimestre": "2021-09-30",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 440000000000.0,
-      "provisao_total_bacen": 21472000000.0,
-      "ativo_problematico_bacen": 21472000000.0,
-      "ap_over90_bacen": 11380160000.0,
-      "percentual_ap_ifdata": 0.0488,
-      "percentual_provisao_ifdata": 0.0488
-    },
-    {
-      "data_trimestre": "2021-09-30",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 4603076923076.92,
-      "provisao_total_bacen": 248566153846.15,
-      "ativo_problematico_bacen": 264216615384.62,
-      "ap_over90_bacen": 153245636923.08,
-      "percentual_ap_ifdata": 0.0574,
-      "percentual_provisao_ifdata": 0.054
-    },
-    {
-      "data_trimestre": "2021-09-30",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 146090000.0,
-      "provisao_total_bacen": 3870000.0,
-      "ativo_problematico_bacen": 4090520.0,
-      "ap_over90_bacen": 2249786.0,
-      "percentual_ap_ifdata": 0.028,
-      "percentual_provisao_ifdata": 0.0265
-    },
-    {
-      "data_trimestre": "2021-12-31",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 383942307692.31,
-      "provisao_total_bacen": 18083682692.31,
-      "ativo_problematico_bacen": 18275653846.15,
-      "ap_over90_bacen": 9868853076.92,
-      "percentual_ap_ifdata": 0.0476,
-      "percentual_provisao_ifdata": 0.0471
-    },
-    {
-      "data_trimestre": "2021-12-31",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 453750000000.0,
-      "provisao_total_bacen": 22279125000.0,
-      "ativo_problematico_bacen": 22506000000.0,
-      "ap_over90_bacen": 11928180000.0,
-      "percentual_ap_ifdata": 0.0496,
-      "percentual_provisao_ifdata": 0.0491
-    },
-    {
-      "data_trimestre": "2021-12-31",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 4746923076923.08,
-      "provisao_total_bacen": 258707307692.31,
-      "ativo_problematico_bacen": 276745615384.62,
-      "ap_over90_bacen": 160512456923.08,
-      "percentual_ap_ifdata": 0.0583,
-      "percentual_provisao_ifdata": 0.0545
-    },
-    {
-      "data_trimestre": "2021-12-31",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 178180000.0,
-      "provisao_total_bacen": 3990000.0,
-      "ativo_problematico_bacen": 4989040.0,
-      "ap_over90_bacen": 2743972.0,
-      "percentual_ap_ifdata": 0.028,
-      "percentual_provisao_ifdata": 0.0224
-    },
-    {
-      "data_trimestre": "2022-03-31",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 395576923076.92,
-      "provisao_total_bacen": 18750346153.85,
-      "ativo_problematico_bacen": 19145923076.92,
-      "ap_over90_bacen": 10338798461.54,
-      "percentual_ap_ifdata": 0.0484,
-      "percentual_provisao_ifdata": 0.0474
-    },
-    {
-      "data_trimestre": "2022-03-31",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 467500000000.0,
-      "provisao_total_bacen": 23094500000.0,
-      "ativo_problematico_bacen": 23562000000.0,
-      "ap_over90_bacen": 12487860000.0,
-      "percentual_ap_ifdata": 0.0504,
-      "percentual_provisao_ifdata": 0.0494
-    },
-    {
-      "data_trimestre": "2022-03-31",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 4890769230769.23,
-      "provisao_total_bacen": 268992307692.31,
-      "ativo_problematico_bacen": 289533538461.54,
-      "ap_over90_bacen": 167929452307.69,
-      "percentual_ap_ifdata": 0.0592,
-      "percentual_provisao_ifdata": 0.055
-    },
-    {
-      "data_trimestre": "2022-03-31",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 190390000.0,
-      "provisao_total_bacen": 4420000.0,
-      "ativo_problematico_bacen": 5521310.0,
-      "ap_over90_bacen": 3036720.5,
-      "percentual_ap_ifdata": 0.029,
-      "percentual_provisao_ifdata": 0.0232
-    },
-    {
-      "data_trimestre": "2022-06-30",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 407211538461.54,
-      "provisao_total_bacen": 19423990384.62,
-      "ativo_problematico_bacen": 20034807692.31,
-      "ap_over90_bacen": 10818796153.85,
-      "percentual_ap_ifdata": 0.0492,
-      "percentual_provisao_ifdata": 0.0477
-    },
-    {
-      "data_trimestre": "2022-06-30",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 481250000000.0,
-      "provisao_total_bacen": 23918125000.0,
-      "ativo_problematico_bacen": 24640000000.0,
-      "ap_over90_bacen": 13059200000.0,
-      "percentual_ap_ifdata": 0.0512,
-      "percentual_provisao_ifdata": 0.0497
-    },
-    {
-      "data_trimestre": "2022-06-30",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 5034615384615.38,
-      "provisao_total_bacen": 279421153846.15,
-      "ativo_problematico_bacen": 302580384615.38,
-      "ap_over90_bacen": 175496623076.92,
+      "data_trimestre": "2025-03-31",
+      "segmento_analise": "Universo IF.data",
+      "carteira_total_bacen": 7313367720141.01,
+      "carteira_contabil_bacen": 6330197344470.87,
+      "carteira_risco_bacen": 7313364608862.49,
+      "provisao_total_bacen": 409354883290.71,
+      "ativo_problematico_bacen": 439209672607.17,
+      "ap_over90_bacen": 231013443762.66,
       "percentual_ap_ifdata": 0.0601,
-      "percentual_provisao_ifdata": 0.0555
+      "percentual_provisao_ifdata": 0.0647,
+      "fonte_url": "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata"
     },
     {
-      "data_trimestre": "2022-06-30",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 198690000.0,
-      "provisao_total_bacen": 5020000.0,
-      "ativo_problematico_bacen": 6159390.0,
-      "ap_over90_bacen": 3387664.5,
-      "percentual_ap_ifdata": 0.031,
-      "percentual_provisao_ifdata": 0.0253
-    },
-    {
-      "data_trimestre": "2022-09-30",
+      "data_trimestre": "2025-03-31",
       "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 418846153846.15,
-      "provisao_total_bacen": 20104615384.62,
-      "ativo_problematico_bacen": 20942307692.31,
-      "ap_over90_bacen": 11308846153.85,
-      "percentual_ap_ifdata": 0.05,
-      "percentual_provisao_ifdata": 0.048
+      "carteira_total_bacen": 468802763764.91,
+      "carteira_contabil_bacen": 449782562477.58,
+      "carteira_risco_bacen": 468802763764.91,
+      "provisao_total_bacen": 33453595162.45,
+      "ativo_problematico_bacen": 34544599697.54,
+      "ap_over90_bacen": 18732320972.42,
+      "percentual_ap_ifdata": 0.0737,
+      "percentual_provisao_ifdata": 0.0744,
+      "fonte_url": "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata"
     },
     {
-      "data_trimestre": "2022-09-30",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 495000000000.0,
-      "provisao_total_bacen": 24750000000.0,
-      "ativo_problematico_bacen": 25740000000.0,
-      "ap_over90_bacen": 13642200000.0,
-      "percentual_ap_ifdata": 0.052,
-      "percentual_provisao_ifdata": 0.05
-    },
-    {
-      "data_trimestre": "2022-09-30",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 5178461538461.54,
-      "provisao_total_bacen": 289993846153.85,
-      "ativo_problematico_bacen": 315886153846.15,
-      "ap_over90_bacen": 183213969230.77,
-      "percentual_ap_ifdata": 0.061,
-      "percentual_provisao_ifdata": 0.056
-    },
-    {
-      "data_trimestre": "2022-09-30",
+      "data_trimestre": "2025-03-31",
       "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 218740000.0,
-      "provisao_total_bacen": 5890000.0,
-      "ativo_problematico_bacen": 7218420.0,
-      "ap_over90_bacen": 3970131.0,
-      "percentual_ap_ifdata": 0.033,
-      "percentual_provisao_ifdata": 0.0269
-    },
-    {
-      "data_trimestre": "2022-12-31",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 430480769230.77,
-      "provisao_total_bacen": 20792221153.85,
-      "ativo_problematico_bacen": 21868423076.92,
-      "ap_over90_bacen": 11808948461.54,
-      "percentual_ap_ifdata": 0.0508,
-      "percentual_provisao_ifdata": 0.0483
-    },
-    {
-      "data_trimestre": "2022-12-31",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 508750000000.0,
-      "provisao_total_bacen": 25590125000.0,
-      "ativo_problematico_bacen": 26862000000.0,
-      "ap_over90_bacen": 14236860000.0,
-      "percentual_ap_ifdata": 0.0528,
-      "percentual_provisao_ifdata": 0.0503
-    },
-    {
-      "data_trimestre": "2022-12-31",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 5322307692307.69,
-      "provisao_total_bacen": 300710384615.38,
-      "ativo_problematico_bacen": 329450846153.85,
-      "ap_over90_bacen": 191081490769.23,
-      "percentual_ap_ifdata": 0.0619,
-      "percentual_provisao_ifdata": 0.0565
-    },
-    {
-      "data_trimestre": "2022-12-31",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 223870000.0,
-      "provisao_total_bacen": 6790000.0,
-      "ativo_problematico_bacen": 8059320.0,
-      "ap_over90_bacen": 4432626.0,
-      "percentual_ap_ifdata": 0.036,
-      "percentual_provisao_ifdata": 0.0303
-    },
-    {
-      "data_trimestre": "2023-03-31",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 442115384615.38,
-      "provisao_total_bacen": 21486807692.31,
-      "ativo_problematico_bacen": 22813153846.15,
-      "ap_over90_bacen": 12319103076.92,
-      "percentual_ap_ifdata": 0.0516,
-      "percentual_provisao_ifdata": 0.0486
-    },
-    {
-      "data_trimestre": "2023-03-31",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 522500000000.0,
-      "provisao_total_bacen": 26438500000.0,
-      "ativo_problematico_bacen": 28006000000.0,
-      "ap_over90_bacen": 14843180000.0,
-      "percentual_ap_ifdata": 0.0536,
-      "percentual_provisao_ifdata": 0.0506
-    },
-    {
-      "data_trimestre": "2023-03-31",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 5466153846153.85,
-      "provisao_total_bacen": 311570769230.77,
-      "ativo_problematico_bacen": 343274461538.46,
-      "ap_over90_bacen": 199099187692.31,
-      "percentual_ap_ifdata": 0.0628,
-      "percentual_provisao_ifdata": 0.057
-    },
-    {
-      "data_trimestre": "2023-03-31",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 241820000.0,
-      "provisao_total_bacen": 7830000.0,
-      "ativo_problematico_bacen": 9430980.0,
-      "ap_over90_bacen": 5187039.0,
-      "percentual_ap_ifdata": 0.039,
-      "percentual_provisao_ifdata": 0.0324
-    },
-    {
-      "data_trimestre": "2023-06-30",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 453750000000.0,
-      "provisao_total_bacen": 22188375000.0,
-      "ativo_problematico_bacen": 23776500000.0,
-      "ap_over90_bacen": 12839310000.0,
-      "percentual_ap_ifdata": 0.0524,
-      "percentual_provisao_ifdata": 0.0489
-    },
-    {
-      "data_trimestre": "2023-06-30",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 536250000000.0,
-      "provisao_total_bacen": 27295125000.0,
-      "ativo_problematico_bacen": 29172000000.0,
-      "ap_over90_bacen": 15461160000.0,
-      "percentual_ap_ifdata": 0.0544,
-      "percentual_provisao_ifdata": 0.0509
-    },
-    {
-      "data_trimestre": "2023-06-30",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 5610000000000.0,
-      "provisao_total_bacen": 322575000000.0,
-      "ativo_problematico_bacen": 357357000000.0,
-      "ap_over90_bacen": 207267060000.0,
+      "carteira_total_bacen": 235717496.02,
+      "carteira_contabil_bacen": 232850062.17,
+      "carteira_risco_bacen": 235717496.02,
+      "provisao_total_bacen": 14203624.12,
+      "ativo_problematico_bacen": 15014186.86,
+      "ap_over90_bacen": 7248127.18,
       "percentual_ap_ifdata": 0.0637,
-      "percentual_provisao_ifdata": 0.0575
+      "percentual_provisao_ifdata": 0.061,
+      "fonte_url": "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata"
     },
     {
-      "data_trimestre": "2023-06-30",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 253970000.0,
-      "provisao_total_bacen": 9390000.0,
-      "ativo_problematico_bacen": 10920710.0,
-      "ap_over90_bacen": 6006390.5,
-      "percentual_ap_ifdata": 0.043,
-      "percentual_provisao_ifdata": 0.037
-    },
-    {
-      "data_trimestre": "2023-09-30",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 465384615384.62,
-      "provisao_total_bacen": 22896923076.92,
-      "ativo_problematico_bacen": 24758461538.46,
-      "ap_over90_bacen": 13369569230.77,
-      "percentual_ap_ifdata": 0.0532,
-      "percentual_provisao_ifdata": 0.0492
-    },
-    {
-      "data_trimestre": "2023-09-30",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 550000000000.0,
-      "provisao_total_bacen": 28160000000.0,
-      "ativo_problematico_bacen": 30360000000.0,
-      "ap_over90_bacen": 16090800000.0,
-      "percentual_ap_ifdata": 0.0552,
-      "percentual_provisao_ifdata": 0.0512
-    },
-    {
-      "data_trimestre": "2023-09-30",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 5753846153846.15,
-      "provisao_total_bacen": 333723076923.08,
-      "ativo_problematico_bacen": 371698461538.46,
-      "ap_over90_bacen": 215585107692.31,
-      "percentual_ap_ifdata": 0.0646,
-      "percentual_provisao_ifdata": 0.058
-    },
-    {
-      "data_trimestre": "2023-09-30",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 251760000.0,
-      "provisao_total_bacen": 10000000.0,
-      "ativo_problematico_bacen": 11580960.0,
-      "ap_over90_bacen": 6369528.0,
-      "percentual_ap_ifdata": 0.046,
-      "percentual_provisao_ifdata": 0.0397
-    },
-    {
-      "data_trimestre": "2023-12-31",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 477019230769.23,
-      "provisao_total_bacen": 23612451923.08,
-      "ativo_problematico_bacen": 25759038461.54,
-      "ap_over90_bacen": 13909880769.23,
-      "percentual_ap_ifdata": 0.054,
-      "percentual_provisao_ifdata": 0.0495
-    },
-    {
-      "data_trimestre": "2023-12-31",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 563750000000.0,
-      "provisao_total_bacen": 29033125000.0,
-      "ativo_problematico_bacen": 31570000000.0,
-      "ap_over90_bacen": 16732100000.0,
-      "percentual_ap_ifdata": 0.056,
-      "percentual_provisao_ifdata": 0.0515
-    },
-    {
-      "data_trimestre": "2023-12-31",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 5897692307692.31,
-      "provisao_total_bacen": 345015000000.0,
-      "ativo_problematico_bacen": 386298846153.85,
-      "ap_over90_bacen": 224053330769.23,
-      "percentual_ap_ifdata": 0.0655,
-      "percentual_provisao_ifdata": 0.0585
-    },
-    {
-      "data_trimestre": "2023-12-31",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 245940000.0,
-      "provisao_total_bacen": 11160000.0,
-      "ativo_problematico_bacen": 12788880.0,
-      "ap_over90_bacen": 7033884.0,
-      "percentual_ap_ifdata": 0.052,
-      "percentual_provisao_ifdata": 0.0454
-    },
-    {
-      "data_trimestre": "2024-03-31",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 488653846153.85,
-      "provisao_total_bacen": 24334961538.46,
-      "ativo_problematico_bacen": 26778230769.23,
-      "ap_over90_bacen": 14460244615.38,
-      "percentual_ap_ifdata": 0.0548,
-      "percentual_provisao_ifdata": 0.0498
-    },
-    {
-      "data_trimestre": "2024-03-31",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 577500000000.0,
-      "provisao_total_bacen": 29914500000.0,
-      "ativo_problematico_bacen": 32802000000.0,
-      "ap_over90_bacen": 17385060000.0,
-      "percentual_ap_ifdata": 0.0568,
-      "percentual_provisao_ifdata": 0.0518
-    },
-    {
-      "data_trimestre": "2024-03-31",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 6041538461538.46,
-      "provisao_total_bacen": 356450769230.77,
-      "ativo_problematico_bacen": 401158153846.15,
-      "ap_over90_bacen": 232671729230.77,
-      "percentual_ap_ifdata": 0.0664,
-      "percentual_provisao_ifdata": 0.059
-    },
-    {
-      "data_trimestre": "2024-03-31",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 238830000.0,
-      "provisao_total_bacen": 10600000.0,
-      "ativo_problematico_bacen": 12657990.0,
-      "ap_over90_bacen": 6961894.5,
-      "percentual_ap_ifdata": 0.053,
-      "percentual_provisao_ifdata": 0.0444
-    },
-    {
-      "data_trimestre": "2024-06-30",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 500288461538.46,
-      "provisao_total_bacen": 24914365384.62,
-      "ativo_problematico_bacen": 27415807692.31,
-      "ap_over90_bacen": 14804536153.85,
-      "percentual_ap_ifdata": 0.0548,
-      "percentual_provisao_ifdata": 0.0498
-    },
-    {
-      "data_trimestre": "2024-06-30",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 591250000000.0,
-      "provisao_total_bacen": 30626750000.0,
-      "ativo_problematico_bacen": 33583000000.0,
-      "ap_over90_bacen": 17798990000.0,
-      "percentual_ap_ifdata": 0.0568,
-      "percentual_provisao_ifdata": 0.0518
-    },
-    {
-      "data_trimestre": "2024-06-30",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 6185384615384.62,
-      "provisao_total_bacen": 364937692307.69,
-      "ativo_problematico_bacen": 410709538461.54,
-      "ap_over90_bacen": 238211532307.69,
-      "percentual_ap_ifdata": 0.0664,
-      "percentual_provisao_ifdata": 0.059
-    },
-    {
-      "data_trimestre": "2024-06-30",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 235280000.0,
-      "provisao_total_bacen": 9550000.0,
-      "ativo_problematico_bacen": 12469840.0,
-      "ap_over90_bacen": 6858412.0,
-      "percentual_ap_ifdata": 0.053,
-      "percentual_provisao_ifdata": 0.0406
-    },
-    {
-      "data_trimestre": "2024-09-30",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 511923076923.08,
-      "provisao_total_bacen": 25493769230.77,
-      "ativo_problematico_bacen": 28053384615.38,
-      "ap_over90_bacen": 15148827692.31,
-      "percentual_ap_ifdata": 0.0548,
-      "percentual_provisao_ifdata": 0.0498
-    },
-    {
-      "data_trimestre": "2024-09-30",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 605000000000.0,
-      "provisao_total_bacen": 31339000000.0,
-      "ativo_problematico_bacen": 34364000000.0,
-      "ap_over90_bacen": 18212920000.0,
-      "percentual_ap_ifdata": 0.0568,
-      "percentual_provisao_ifdata": 0.0518
-    },
-    {
-      "data_trimestre": "2024-09-30",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 6329230769230.77,
-      "provisao_total_bacen": 373424615384.62,
-      "ativo_problematico_bacen": 420260923076.92,
-      "ap_over90_bacen": 243751335384.62,
-      "percentual_ap_ifdata": 0.0664,
-      "percentual_provisao_ifdata": 0.059
-    },
-    {
-      "data_trimestre": "2024-09-30",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 227580000.0,
-      "provisao_total_bacen": 9870000.0,
-      "ativo_problematico_bacen": 12744480.0,
-      "ap_over90_bacen": 7009464.0,
-      "percentual_ap_ifdata": 0.056,
-      "percentual_provisao_ifdata": 0.0434
-    },
-    {
-      "data_trimestre": "2024-12-31",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 523557692307.69,
-      "provisao_total_bacen": 26073173076.92,
-      "ativo_problematico_bacen": 28690961538.46,
-      "ap_over90_bacen": 15493119230.77,
-      "percentual_ap_ifdata": 0.0548,
-      "percentual_provisao_ifdata": 0.0498
-    },
-    {
-      "data_trimestre": "2024-12-31",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 618750000000.0,
-      "provisao_total_bacen": 32051250000.0,
-      "ativo_problematico_bacen": 35145000000.0,
-      "ap_over90_bacen": 18626850000.0,
-      "percentual_ap_ifdata": 0.0568,
-      "percentual_provisao_ifdata": 0.0518
-    },
-    {
-      "data_trimestre": "2024-12-31",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 6473076923076.92,
-      "provisao_total_bacen": 381911538461.54,
-      "ativo_problematico_bacen": 429812307692.31,
-      "ap_over90_bacen": 249291138461.54,
-      "percentual_ap_ifdata": 0.0664,
-      "percentual_provisao_ifdata": 0.059
-    },
-    {
-      "data_trimestre": "2024-12-31",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 217645990.84,
-      "provisao_total_bacen": 10667139.72,
-      "ativo_problematico_bacen": 12670008.45,
-      "ap_over90_bacen": 6968504.65,
-      "percentual_ap_ifdata": 0.0582,
-      "percentual_provisao_ifdata": 0.049
-    },
-    {
-      "data_trimestre": "2025-03-31",
-      "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 535192307692.31,
-      "provisao_total_bacen": 26652576923.08,
-      "ativo_problematico_bacen": 29328538461.54,
-      "ap_over90_bacen": 15837410769.23,
-      "percentual_ap_ifdata": 0.0548,
-      "percentual_provisao_ifdata": 0.0498
-    },
-    {
-      "data_trimestre": "2025-03-31",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 632500000000.0,
-      "provisao_total_bacen": 32763500000.0,
-      "ativo_problematico_bacen": 35926000000.0,
-      "ap_over90_bacen": 19040780000.0,
-      "percentual_ap_ifdata": 0.0568,
-      "percentual_provisao_ifdata": 0.0518
-    },
-    {
-      "data_trimestre": "2025-03-31",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 6616923076923.08,
-      "provisao_total_bacen": 390398461538.46,
-      "ativo_problematico_bacen": 439363692307.69,
-      "ap_over90_bacen": 254830941538.46,
-      "percentual_ap_ifdata": 0.0664,
-      "percentual_provisao_ifdata": 0.059
-    },
-    {
-      "data_trimestre": "2025-03-31",
-      "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 235720000.0,
-      "provisao_total_bacen": 14200000.0,
-      "ativo_problematico_bacen": 15010000.0,
-      "ap_over90_bacen": 7250000.0,
-      "percentual_ap_ifdata": 0.0637,
-      "percentual_provisao_ifdata": 0.0602
+      "data_trimestre": "2025-06-30",
+      "segmento_analise": "Universo IF.data",
+      "carteira_total_bacen": 7422440303619.12,
+      "carteira_contabil_bacen": 6439803655569.73,
+      "carteira_risco_bacen": 7422440303618.12,
+      "provisao_total_bacen": 432471453540.97,
+      "ativo_problematico_bacen": 480625577470.35,
+      "ap_over90_bacen": 258211340510.75,
+      "percentual_ap_ifdata": 0.0648,
+      "percentual_provisao_ifdata": 0.0672,
+      "fonte_url": "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata"
     },
     {
       "data_trimestre": "2025-06-30",
       "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 546826923076.92,
-      "provisao_total_bacen": 27231980769.23,
-      "ativo_problematico_bacen": 29966115384.62,
-      "ap_over90_bacen": 16181702307.69,
-      "percentual_ap_ifdata": 0.0548,
-      "percentual_provisao_ifdata": 0.0498
-    },
-    {
-      "data_trimestre": "2025-06-30",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 646250000000.0,
-      "provisao_total_bacen": 33475750000.0,
-      "ativo_problematico_bacen": 36707000000.0,
-      "ap_over90_bacen": 19454710000.0,
-      "percentual_ap_ifdata": 0.0568,
-      "percentual_provisao_ifdata": 0.0518
-    },
-    {
-      "data_trimestre": "2025-06-30",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 6760769230769.23,
-      "provisao_total_bacen": 398885384615.38,
-      "ativo_problematico_bacen": 448915076923.08,
-      "ap_over90_bacen": 260370744615.38,
-      "percentual_ap_ifdata": 0.0664,
-      "percentual_provisao_ifdata": 0.059
+      "carteira_total_bacen": 475476825267.89,
+      "carteira_contabil_bacen": 455546092353.26,
+      "carteira_risco_bacen": 475476825267.89,
+      "provisao_total_bacen": 36001057108.73,
+      "ativo_problematico_bacen": 40909050023.59,
+      "ap_over90_bacen": 22360751548.71,
+      "percentual_ap_ifdata": 0.086,
+      "percentual_provisao_ifdata": 0.079,
+      "fonte_url": "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata"
     },
     {
       "data_trimestre": "2025-06-30",
       "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 249050000.0,
-      "provisao_total_bacen": 14120000.0,
-      "ativo_problematico_bacen": 15600000.0,
-      "ap_over90_bacen": 8590000.0,
+      "carteira_total_bacen": 249047339.38,
+      "carteira_contabil_bacen": 245738852.21,
+      "carteira_risco_bacen": 249047339.38,
+      "provisao_total_bacen": 14119281.05,
+      "ativo_problematico_bacen": 15596684.17,
+      "ap_over90_bacen": 8587317.73,
       "percentual_ap_ifdata": 0.0626,
-      "percentual_provisao_ifdata": 0.0567
+      "percentual_provisao_ifdata": 0.0575,
+      "fonte_url": "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata"
+    },
+    {
+      "data_trimestre": "2025-09-30",
+      "segmento_analise": "Universo IF.data",
+      "carteira_total_bacen": 7576376986923.04,
+      "carteira_contabil_bacen": 6543584289360.12,
+      "carteira_risco_bacen": 7576178105568.23,
+      "provisao_total_bacen": 453008099861.92,
+      "ativo_problematico_bacen": 503328028616.88,
+      "ap_over90_bacen": 285680821658.17,
+      "percentual_ap_ifdata": 0.0664,
+      "percentual_provisao_ifdata": 0.0692,
+      "fonte_url": "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata"
     },
     {
       "data_trimestre": "2025-09-30",
       "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 558461538461.54,
-      "provisao_total_bacen": 27811384615.38,
-      "ativo_problematico_bacen": 30603692307.69,
-      "ap_over90_bacen": 16525993846.15,
-      "percentual_ap_ifdata": 0.0548,
-      "percentual_provisao_ifdata": 0.0498
-    },
-    {
-      "data_trimestre": "2025-09-30",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 660000000000.0,
-      "provisao_total_bacen": 34188000000.0,
-      "ativo_problematico_bacen": 37488000000.0,
-      "ap_over90_bacen": 19868640000.0,
-      "percentual_ap_ifdata": 0.0568,
-      "percentual_provisao_ifdata": 0.0518
-    },
-    {
-      "data_trimestre": "2025-09-30",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 6904615384615.38,
-      "provisao_total_bacen": 407372307692.31,
-      "ativo_problematico_bacen": 458466461538.46,
-      "ap_over90_bacen": 265910547692.31,
-      "percentual_ap_ifdata": 0.0664,
-      "percentual_provisao_ifdata": 0.059
+      "carteira_total_bacen": 491092518257.15,
+      "carteira_contabil_bacen": 469604392381.64,
+      "carteira_risco_bacen": 491086214137.58,
+      "provisao_total_bacen": 36957370485.96,
+      "ativo_problematico_bacen": 44032641134.48,
+      "ap_over90_bacen": 23656331826.93,
+      "percentual_ap_ifdata": 0.0897,
+      "percentual_provisao_ifdata": 0.0787,
+      "fonte_url": "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata"
     },
     {
       "data_trimestre": "2025-09-30",
       "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 244510000.0,
-      "provisao_total_bacen": 12910000.0,
-      "ativo_problematico_bacen": 14210000.0,
-      "ap_over90_bacen": 7010000.0,
+      "carteira_total_bacen": 244513505.17,
+      "carteira_contabil_bacen": 241559184.24,
+      "carteira_risco_bacen": 244513505.17,
+      "provisao_total_bacen": 12913949.85,
+      "ativo_problematico_bacen": 14209149.84,
+      "ap_over90_bacen": 7008946.67,
       "percentual_ap_ifdata": 0.0581,
-      "percentual_provisao_ifdata": 0.0528
+      "percentual_provisao_ifdata": 0.0535,
+      "fonte_url": "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata"
+    },
+    {
+      "data_trimestre": "2025-12-31",
+      "segmento_analise": "Universo IF.data",
+      "carteira_total_bacen": 7898342611485.17,
+      "carteira_contabil_bacen": 6731453783156.77,
+      "carteira_risco_bacen": 7844799590242.52,
+      "provisao_total_bacen": 465938689422.58,
+      "ativo_problematico_bacen": 517094445024.77,
+      "ap_over90_bacen": 298695547265.11,
+      "percentual_ap_ifdata": 0.0659,
+      "percentual_provisao_ifdata": 0.0692,
+      "fonte_url": "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata"
     },
     {
       "data_trimestre": "2025-12-31",
       "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 570096153846.15,
-      "provisao_total_bacen": 28390788461.54,
-      "ativo_problematico_bacen": 31241269230.77,
-      "ap_over90_bacen": 16870285384.62,
-      "percentual_ap_ifdata": 0.0548,
-      "percentual_provisao_ifdata": 0.0498
-    },
-    {
-      "data_trimestre": "2025-12-31",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 673750000000.0,
-      "provisao_total_bacen": 34900250000.0,
-      "ativo_problematico_bacen": 38269000000.0,
-      "ap_over90_bacen": 20282570000.0,
-      "percentual_ap_ifdata": 0.0568,
-      "percentual_provisao_ifdata": 0.0518
-    },
-    {
-      "data_trimestre": "2025-12-31",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 7048461538461.54,
-      "provisao_total_bacen": 415859230769.23,
-      "ativo_problematico_bacen": 468017846153.85,
-      "ap_over90_bacen": 271450350769.23,
-      "percentual_ap_ifdata": 0.0664,
-      "percentual_provisao_ifdata": 0.059
+      "carteira_total_bacen": 510382720925.77,
+      "carteira_contabil_bacen": 486895336846.96,
+      "carteira_risco_bacen": 500467008326.47,
+      "provisao_total_bacen": 37354932436.86,
+      "ativo_problematico_bacen": 43708813525.08,
+      "ap_over90_bacen": 23604458219.8,
+      "percentual_ap_ifdata": 0.0873,
+      "percentual_provisao_ifdata": 0.0767,
+      "fonte_url": "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata"
     },
     {
       "data_trimestre": "2025-12-31",
       "segmento_analise": "Sicoob Credijequitinhonha",
       "carteira_total_bacen": 252203919.85,
+      "carteira_contabil_bacen": 249261162.12,
+      "carteira_risco_bacen": 252203919.85,
       "provisao_total_bacen": 12433346.19,
       "ativo_problematico_bacen": 13234603.19,
       "ap_over90_bacen": 6709188.85,
       "percentual_ap_ifdata": 0.0525,
-      "percentual_provisao_ifdata": 0.0493
+      "percentual_provisao_ifdata": 0.0499,
+      "fonte_url": "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata"
+    },
+    {
+      "data_trimestre": "2026-03-31",
+      "segmento_analise": "Universo IF.data",
+      "carteira_total_bacen": 7983893879300.15,
+      "carteira_contabil_bacen": 6831625952146.9,
+      "carteira_risco_bacen": 7983893879022.52,
+      "provisao_total_bacen": 486667884802.25,
+      "ativo_problematico_bacen": 570942976291.8,
+      "ap_over90_bacen": 341489690662.39,
+      "percentual_ap_ifdata": 0.0715,
+      "percentual_provisao_ifdata": 0.0712,
+      "fonte_url": "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata"
     },
     {
       "data_trimestre": "2026-03-31",
       "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 581730769230.77,
-      "provisao_total_bacen": 28970192307.69,
-      "ativo_problematico_bacen": 31878846153.85,
-      "ap_over90_bacen": 17214576923.08,
-      "percentual_ap_ifdata": 0.0548,
-      "percentual_provisao_ifdata": 0.0498
-    },
-    {
-      "data_trimestre": "2026-03-31",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 687500000000.0,
-      "provisao_total_bacen": 35612500000.0,
-      "ativo_problematico_bacen": 39050000000.0,
-      "ap_over90_bacen": 20696500000.0,
-      "percentual_ap_ifdata": 0.0568,
-      "percentual_provisao_ifdata": 0.0518
-    },
-    {
-      "data_trimestre": "2026-03-31",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 7192307692307.69,
-      "provisao_total_bacen": 424346153846.15,
-      "ativo_problematico_bacen": 477569230769.23,
-      "ap_over90_bacen": 276990153846.15,
-      "percentual_ap_ifdata": 0.0664,
-      "percentual_provisao_ifdata": 0.059
+      "carteira_total_bacen": 520247298695.33,
+      "carteira_contabil_bacen": 496386999962.23,
+      "carteira_risco_bacen": 520247298695.33,
+      "provisao_total_bacen": 39434559917.85,
+      "ativo_problematico_bacen": 47092010420.29,
+      "ap_over90_bacen": 26510342471.99,
+      "percentual_ap_ifdata": 0.0905,
+      "percentual_provisao_ifdata": 0.0794,
+      "fonte_url": "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata"
     },
     {
       "data_trimestre": "2026-03-31",
       "segmento_analise": "Sicoob Credijequitinhonha",
-      "carteira_total_bacen": 253990000.0,
-      "provisao_total_bacen": 13410000.0,
-      "ativo_problematico_bacen": 14930000.0,
-      "ap_over90_bacen": 8520000.0,
+      "carteira_total_bacen": 253988686.08,
+      "carteira_contabil_bacen": 251154184.68,
+      "carteira_risco_bacen": 253988686.08,
+      "provisao_total_bacen": 13410591.37,
+      "ativo_problematico_bacen": 14929616.73,
+      "ap_over90_bacen": 8520434.62,
       "percentual_ap_ifdata": 0.0588,
-      "percentual_provisao_ifdata": 0.0528
+      "percentual_provisao_ifdata": 0.0534,
+      "fonte_url": "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata"
+    },
+    {
+      "data_trimestre": "2026-06-30",
+      "segmento_analise": "Universo IF.data",
+      "carteira_total_bacen": 8093742413573.17,
+      "carteira_contabil_bacen": 6938374326599.88,
+      "carteira_risco_bacen": 8093742413572.17,
+      "provisao_total_bacen": 498516441413.6,
+      "ativo_problematico_bacen": 600097168658.56,
+      "ap_over90_bacen": 353193427871.8,
+      "percentual_ap_ifdata": 0.0741,
+      "percentual_provisao_ifdata": 0.0718,
+      "fonte_url": "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata"
     },
     {
       "data_trimestre": "2026-06-30",
       "segmento_analise": "Cooperativas Singulares",
-      "carteira_total_bacen": 593365384615.38,
-      "provisao_total_bacen": 29549596153.85,
-      "ativo_problematico_bacen": 32516423076.92,
-      "ap_over90_bacen": 17558868461.54,
-      "percentual_ap_ifdata": 0.0548,
-      "percentual_provisao_ifdata": 0.0498
-    },
-    {
-      "data_trimestre": "2026-06-30",
-      "segmento_analise": "SNCC Consolidado",
-      "carteira_total_bacen": 701250000000.0,
-      "provisao_total_bacen": 36324750000.0,
-      "ativo_problematico_bacen": 39831000000.0,
-      "ap_over90_bacen": 21110430000.0,
-      "percentual_ap_ifdata": 0.0568,
-      "percentual_provisao_ifdata": 0.0518
-    },
-    {
-      "data_trimestre": "2026-06-30",
-      "segmento_analise": "SFN Total",
-      "carteira_total_bacen": 7336153846153.85,
-      "provisao_total_bacen": 432833076923.08,
-      "ativo_problematico_bacen": 487120615384.62,
-      "ap_over90_bacen": 282529956923.08,
-      "percentual_ap_ifdata": 0.0664,
-      "percentual_provisao_ifdata": 0.059
+      "carteira_total_bacen": 519911559498.61,
+      "carteira_contabil_bacen": 494836914937.06,
+      "carteira_risco_bacen": 519911559498.61,
+      "provisao_total_bacen": 40703380046.88,
+      "ativo_problematico_bacen": 49483028651.15,
+      "ap_over90_bacen": 27158697756.49,
+      "percentual_ap_ifdata": 0.0952,
+      "percentual_provisao_ifdata": 0.0823,
+      "fonte_url": "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata"
     },
     {
       "data_trimestre": "2026-06-30",
       "segmento_analise": "Sicoob Credijequitinhonha",
       "carteira_total_bacen": 258119113.2,
+      "carteira_contabil_bacen": 255377271.92,
+      "carteira_risco_bacen": 258119113.2,
       "provisao_total_bacen": 13303998.51,
       "ativo_problematico_bacen": 14212964.96,
       "ap_over90_bacen": 7889381.07,
       "percentual_ap_ifdata": 0.0551,
-      "percentual_provisao_ifdata": 0.0515
+      "percentual_provisao_ifdata": 0.0521,
+      "fonte_url": "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata"
     }
   ],
   "benchmarking_ref": [
     {
-      "data_semestre": "2020-06-30",
-      "segmento": "SNCC",
-      "taxa_perda_esperada_estimada": 0.042,
-      "indice_cobertura_perda_esperada": 1.035,
-      "custo_credito_12m_percentual": 0.038
-    },
-    {
-      "data_semestre": "2020-06-30",
-      "segmento": "SFN",
-      "taxa_perda_esperada_estimada": 0.051,
-      "indice_cobertura_perda_esperada": 0.98,
-      "custo_credito_12m_percentual": 0.046
-    },
-    {
-      "data_semestre": "2020-12-31",
-      "segmento": "SNCC",
-      "taxa_perda_esperada_estimada": 0.042,
-      "indice_cobertura_perda_esperada": 1.035,
-      "custo_credito_12m_percentual": 0.038
-    },
-    {
-      "data_semestre": "2020-12-31",
-      "segmento": "SFN",
-      "taxa_perda_esperada_estimada": 0.051,
-      "indice_cobertura_perda_esperada": 0.98,
-      "custo_credito_12m_percentual": 0.046
-    },
-    {
-      "data_semestre": "2021-06-30",
-      "segmento": "SNCC",
-      "taxa_perda_esperada_estimada": 0.042,
-      "indice_cobertura_perda_esperada": 1.035,
-      "custo_credito_12m_percentual": 0.038
-    },
-    {
-      "data_semestre": "2021-06-30",
-      "segmento": "SFN",
-      "taxa_perda_esperada_estimada": 0.051,
-      "indice_cobertura_perda_esperada": 0.98,
-      "custo_credito_12m_percentual": 0.046
-    },
-    {
       "data_semestre": "2021-12-31",
       "segmento": "SNCC",
-      "taxa_perda_esperada_estimada": 0.042,
-      "indice_cobertura_perda_esperada": 1.035,
-      "custo_credito_12m_percentual": 0.038
+      "taxa_perda_esperada_estimada": null,
+      "indice_cobertura_perda_esperada": null,
+      "custo_credito_12m_percentual": 0.014,
+      "taxa_provisao_constituida": null
     },
     {
       "data_semestre": "2021-12-31",
       "segmento": "SFN",
-      "taxa_perda_esperada_estimada": 0.051,
-      "indice_cobertura_perda_esperada": 0.98,
-      "custo_credito_12m_percentual": 0.046
+      "taxa_perda_esperada_estimada": null,
+      "indice_cobertura_perda_esperada": null,
+      "custo_credito_12m_percentual": 0.019,
+      "taxa_provisao_constituida": null
     },
     {
       "data_semestre": "2022-06-30",
       "segmento": "SNCC",
-      "taxa_perda_esperada_estimada": 0.042,
-      "indice_cobertura_perda_esperada": 1.035,
-      "custo_credito_12m_percentual": 0.038
+      "taxa_perda_esperada_estimada": null,
+      "indice_cobertura_perda_esperada": null,
+      "custo_credito_12m_percentual": 0.019,
+      "taxa_provisao_constituida": null
     },
     {
       "data_semestre": "2022-06-30",
       "segmento": "SFN",
-      "taxa_perda_esperada_estimada": 0.051,
-      "indice_cobertura_perda_esperada": 0.98,
-      "custo_credito_12m_percentual": 0.046
+      "taxa_perda_esperada_estimada": null,
+      "indice_cobertura_perda_esperada": null,
+      "custo_credito_12m_percentual": 0.025,
+      "taxa_provisao_constituida": null
     },
     {
       "data_semestre": "2022-12-31",
       "segmento": "SNCC",
-      "taxa_perda_esperada_estimada": 0.042,
-      "indice_cobertura_perda_esperada": 1.035,
-      "custo_credito_12m_percentual": 0.038
+      "taxa_perda_esperada_estimada": null,
+      "indice_cobertura_perda_esperada": null,
+      "custo_credito_12m_percentual": 0.026,
+      "taxa_provisao_constituida": null
     },
     {
       "data_semestre": "2022-12-31",
       "segmento": "SFN",
-      "taxa_perda_esperada_estimada": 0.051,
-      "indice_cobertura_perda_esperada": 0.98,
-      "custo_credito_12m_percentual": 0.046
+      "taxa_perda_esperada_estimada": null,
+      "indice_cobertura_perda_esperada": null,
+      "custo_credito_12m_percentual": 0.033,
+      "taxa_provisao_constituida": null
     },
     {
       "data_semestre": "2023-06-30",
       "segmento": "SNCC",
-      "taxa_perda_esperada_estimada": 0.042,
-      "indice_cobertura_perda_esperada": 1.035,
-      "custo_credito_12m_percentual": 0.038
+      "taxa_perda_esperada_estimada": null,
+      "indice_cobertura_perda_esperada": null,
+      "custo_credito_12m_percentual": 0.031,
+      "taxa_provisao_constituida": null
     },
     {
       "data_semestre": "2023-06-30",
       "segmento": "SFN",
-      "taxa_perda_esperada_estimada": 0.051,
-      "indice_cobertura_perda_esperada": 0.98,
-      "custo_credito_12m_percentual": 0.046
+      "taxa_perda_esperada_estimada": null,
+      "indice_cobertura_perda_esperada": null,
+      "custo_credito_12m_percentual": 0.037,
+      "taxa_provisao_constituida": null
     },
     {
       "data_semestre": "2023-12-31",
       "segmento": "SNCC",
-      "taxa_perda_esperada_estimada": 0.042,
-      "indice_cobertura_perda_esperada": 1.035,
-      "custo_credito_12m_percentual": 0.038
+      "taxa_perda_esperada_estimada": null,
+      "indice_cobertura_perda_esperada": null,
+      "custo_credito_12m_percentual": 0.036,
+      "taxa_provisao_constituida": null
     },
     {
       "data_semestre": "2023-12-31",
       "segmento": "SFN",
-      "taxa_perda_esperada_estimada": 0.051,
-      "indice_cobertura_perda_esperada": 0.98,
-      "custo_credito_12m_percentual": 0.046
+      "taxa_perda_esperada_estimada": null,
+      "indice_cobertura_perda_esperada": null,
+      "custo_credito_12m_percentual": 0.037,
+      "taxa_provisao_constituida": null
     },
     {
       "data_semestre": "2024-06-30",
       "segmento": "SNCC",
-      "taxa_perda_esperada_estimada": 0.042,
-      "indice_cobertura_perda_esperada": 1.035,
-      "custo_credito_12m_percentual": 0.038
+      "taxa_perda_esperada_estimada": null,
+      "indice_cobertura_perda_esperada": null,
+      "custo_credito_12m_percentual": 0.042,
+      "taxa_provisao_constituida": null
     },
     {
       "data_semestre": "2024-06-30",
       "segmento": "SFN",
-      "taxa_perda_esperada_estimada": 0.051,
-      "indice_cobertura_perda_esperada": 0.98,
-      "custo_credito_12m_percentual": 0.046
+      "taxa_perda_esperada_estimada": null,
+      "indice_cobertura_perda_esperada": null,
+      "custo_credito_12m_percentual": 0.037,
+      "taxa_provisao_constituida": null
     },
     {
       "data_semestre": "2024-12-31",
       "segmento": "SNCC",
-      "taxa_perda_esperada_estimada": 0.042,
-      "indice_cobertura_perda_esperada": 1.035,
-      "custo_credito_12m_percentual": 0.038
+      "taxa_perda_esperada_estimada": null,
+      "indice_cobertura_perda_esperada": null,
+      "custo_credito_12m_percentual": 0.042,
+      "taxa_provisao_constituida": null
     },
     {
       "data_semestre": "2024-12-31",
       "segmento": "SFN",
-      "taxa_perda_esperada_estimada": 0.051,
-      "indice_cobertura_perda_esperada": 0.98,
-      "custo_credito_12m_percentual": 0.046
+      "taxa_perda_esperada_estimada": null,
+      "indice_cobertura_perda_esperada": null,
+      "custo_credito_12m_percentual": 0.034,
+      "taxa_provisao_constituida": null
     },
     {
       "data_semestre": "2025-06-30",
       "segmento": "SNCC",
-      "taxa_perda_esperada_estimada": 0.042,
-      "indice_cobertura_perda_esperada": 1.035,
-      "custo_credito_12m_percentual": 0.038
+      "taxa_perda_esperada_estimada": null,
+      "indice_cobertura_perda_esperada": null,
+      "custo_credito_12m_percentual": 0.037,
+      "taxa_provisao_constituida": null
     },
     {
       "data_semestre": "2025-06-30",
       "segmento": "SFN",
-      "taxa_perda_esperada_estimada": 0.051,
-      "indice_cobertura_perda_esperada": 0.98,
-      "custo_credito_12m_percentual": 0.046
+      "taxa_perda_esperada_estimada": null,
+      "indice_cobertura_perda_esperada": null,
+      "custo_credito_12m_percentual": 0.034,
+      "taxa_provisao_constituida": null
     },
     {
       "data_semestre": "2025-12-31",
       "segmento": "SNCC",
-      "taxa_perda_esperada_estimada": 0.042,
-      "indice_cobertura_perda_esperada": 1.035,
-      "custo_credito_12m_percentual": 0.038
+      "taxa_perda_esperada_estimada": 0.064,
+      "indice_cobertura_perda_esperada": 1.04,
+      "custo_credito_12m_percentual": 0.035,
+      "taxa_provisao_constituida": 0.067
     },
     {
       "data_semestre": "2025-12-31",
       "segmento": "SFN",
-      "taxa_perda_esperada_estimada": 0.051,
-      "indice_cobertura_perda_esperada": 0.98,
-      "custo_credito_12m_percentual": 0.046
+      "taxa_perda_esperada_estimada": 0.07,
+      "indice_cobertura_perda_esperada": 0.97,
+      "custo_credito_12m_percentual": 0.039,
+      "taxa_provisao_constituida": 0.068
     },
     {
       "data_semestre": "2026-06-30",
       "segmento": "SNCC",
-      "taxa_perda_esperada_estimada": 0.042,
-      "indice_cobertura_perda_esperada": 1.035,
-      "custo_credito_12m_percentual": 0.038
+      "taxa_perda_esperada_estimada": 0.069,
+      "indice_cobertura_perda_esperada": 1.03,
+      "custo_credito_12m_percentual": 0.042,
+      "taxa_provisao_constituida": 0.071
     },
     {
       "data_semestre": "2026-06-30",
       "segmento": "SFN",
-      "taxa_perda_esperada_estimada": 0.051,
+      "taxa_perda_esperada_estimada": 0.073,
       "indice_cobertura_perda_esperada": 0.98,
-      "custo_credito_12m_percentual": 0.046
+      "custo_credito_12m_percentual": 0.043,
+      "taxa_provisao_constituida": 0.072
     }
   ],
   "estudo_impacto_4966_sncc": {
-    "titulo": "A 4.966 é a culpada?",
-    "subtitulo": "O AP do SNCC já subia cerca de 1 p.p. ao ano antes da regra.",
+    "titulo": "O que mudou na medida do risco em 2025?",
+    "subtitulo": "Ativos problemáticos no crédito cooperativo antes e depois de janeiro de 2025.",
     "serie_mensal_ap": [
+      {
+        "mes_ano": "jan/20",
+        "data_competencia": "2020-01-31",
+        "taxa_ap_sncc": 5.29,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.09,
+          "Privados S1": 8.11,
+          "Demais privados": 7.36,
+          "SNCC": 5.29,
+          "Digitais": 7.99
+        }
+      },
+      {
+        "mes_ano": "fev/20",
+        "data_competencia": "2020-02-29",
+        "taxa_ap_sncc": 5.38,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.16,
+          "Privados S1": 8.15,
+          "Demais privados": 7.34,
+          "SNCC": 5.38,
+          "Digitais": 7.99
+        }
+      },
+      {
+        "mes_ano": "mar/20",
+        "data_competencia": "2020-03-31",
+        "taxa_ap_sncc": 5.4,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.51,
+          "Privados S1": 8.33,
+          "Demais privados": 7.47,
+          "SNCC": 5.4,
+          "Digitais": 8.37
+        }
+      },
+      {
+        "mes_ano": "abr/20",
+        "data_competencia": "2020-04-30",
+        "taxa_ap_sncc": 5.56,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.85,
+          "Privados S1": 8.73,
+          "Demais privados": 7.96,
+          "SNCC": 5.56,
+          "Digitais": 9.09
+        }
+      },
+      {
+        "mes_ano": "mai/20",
+        "data_competencia": "2020-05-31",
+        "taxa_ap_sncc": 5.55,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 7.0,
+          "Privados S1": 8.92,
+          "Demais privados": 8.43,
+          "SNCC": 5.55,
+          "Digitais": 9.41
+        }
+      },
+      {
+        "mes_ano": "jun/20",
+        "data_competencia": "2020-06-30",
+        "taxa_ap_sncc": 5.48,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.86,
+          "Privados S1": 8.88,
+          "Demais privados": 8.53,
+          "SNCC": 5.48,
+          "Digitais": 8.79
+        }
+      },
+      {
+        "mes_ano": "jul/20",
+        "data_competencia": "2020-07-31",
+        "taxa_ap_sncc": 5.35,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.81,
+          "Privados S1": 8.79,
+          "Demais privados": 9.16,
+          "SNCC": 5.35,
+          "Digitais": 8.86
+        }
+      },
+      {
+        "mes_ano": "ago/20",
+        "data_competencia": "2020-08-31",
+        "taxa_ap_sncc": 5.08,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.64,
+          "Privados S1": 8.57,
+          "Demais privados": 8.89,
+          "SNCC": 5.08,
+          "Digitais": 8.22
+        }
+      },
+      {
+        "mes_ano": "set/20",
+        "data_competencia": "2020-09-30",
+        "taxa_ap_sncc": 4.86,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.49,
+          "Privados S1": 8.29,
+          "Demais privados": 8.58,
+          "SNCC": 4.86,
+          "Digitais": 7.53
+        }
+      },
+      {
+        "mes_ano": "out/20",
+        "data_competencia": "2020-10-31",
+        "taxa_ap_sncc": 4.65,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.38,
+          "Privados S1": 8.03,
+          "Demais privados": 8.1,
+          "SNCC": 4.65,
+          "Digitais": 6.58
+        }
+      },
+      {
+        "mes_ano": "nov/20",
+        "data_competencia": "2020-11-30",
+        "taxa_ap_sncc": 4.48,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.37,
+          "Privados S1": 7.74,
+          "Demais privados": 7.86,
+          "SNCC": 4.48,
+          "Digitais": 5.65
+        }
+      },
+      {
+        "mes_ano": "dez/20",
+        "data_competencia": "2020-12-31",
+        "taxa_ap_sncc": 4.31,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.25,
+          "Privados S1": 7.65,
+          "Demais privados": 7.62,
+          "SNCC": 4.31,
+          "Digitais": 4.83
+        }
+      },
+      {
+        "mes_ano": "jan/21",
+        "data_competencia": "2021-01-31",
+        "taxa_ap_sncc": 4.22,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.37,
+          "Privados S1": 7.58,
+          "Demais privados": 7.38,
+          "SNCC": 4.22,
+          "Digitais": 4.58
+        }
+      },
+      {
+        "mes_ano": "fev/21",
+        "data_competencia": "2021-02-28",
+        "taxa_ap_sncc": 4.13,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.42,
+          "Privados S1": 7.47,
+          "Demais privados": 7.12,
+          "SNCC": 4.13,
+          "Digitais": 4.45
+        }
+      },
+      {
+        "mes_ano": "mar/21",
+        "data_competencia": "2021-03-31",
+        "taxa_ap_sncc": 4.02,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.48,
+          "Privados S1": 7.4,
+          "Demais privados": 6.99,
+          "SNCC": 4.02,
+          "Digitais": 4.34
+        }
+      },
+      {
+        "mes_ano": "abr/21",
+        "data_competencia": "2021-04-30",
+        "taxa_ap_sncc": 3.99,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.31,
+          "Privados S1": 7.32,
+          "Demais privados": 6.86,
+          "SNCC": 3.99,
+          "Digitais": 4.28
+        }
+      },
+      {
+        "mes_ano": "mai/21",
+        "data_competencia": "2021-05-31",
+        "taxa_ap_sncc": 3.9,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.15,
+          "Privados S1": 7.26,
+          "Demais privados": 6.99,
+          "SNCC": 3.9,
+          "Digitais": 4.35
+        }
+      },
+      {
+        "mes_ano": "jun/21",
+        "data_competencia": "2021-06-30",
+        "taxa_ap_sncc": 3.8,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.07,
+          "Privados S1": 7.06,
+          "Demais privados": 7.04,
+          "SNCC": 3.8,
+          "Digitais": 4.4
+        }
+      },
+      {
+        "mes_ano": "jul/21",
+        "data_competencia": "2021-07-31",
+        "taxa_ap_sncc": 3.7,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.08,
+          "Privados S1": 7.09,
+          "Demais privados": 6.99,
+          "SNCC": 3.7,
+          "Digitais": 4.68
+        }
+      },
+      {
+        "mes_ano": "ago/21",
+        "data_competencia": "2021-08-31",
+        "taxa_ap_sncc": 3.57,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.19,
+          "Privados S1": 7.12,
+          "Demais privados": 6.83,
+          "SNCC": 3.57,
+          "Digitais": 4.99
+        }
+      },
+      {
+        "mes_ano": "set/21",
+        "data_competencia": "2021-09-30",
+        "taxa_ap_sncc": 3.49,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.16,
+          "Privados S1": 7.08,
+          "Demais privados": 6.8,
+          "SNCC": 3.49,
+          "Digitais": 5.04
+        }
+      },
+      {
+        "mes_ano": "out/21",
+        "data_competencia": "2021-10-31",
+        "taxa_ap_sncc": 3.39,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.07,
+          "Privados S1": 7.1,
+          "Demais privados": 6.8,
+          "SNCC": 3.39,
+          "Digitais": 5.25
+        }
+      },
+      {
+        "mes_ano": "nov/21",
+        "data_competencia": "2021-11-30",
+        "taxa_ap_sncc": 3.38,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.05,
+          "Privados S1": 7.14,
+          "Demais privados": 6.82,
+          "SNCC": 3.38,
+          "Digitais": 5.36
+        }
+      },
+      {
+        "mes_ano": "dez/21",
+        "data_competencia": "2021-12-31",
+        "taxa_ap_sncc": 3.39,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 5.99,
+          "Privados S1": 7.29,
+          "Demais privados": 7.17,
+          "SNCC": 3.39,
+          "Digitais": 5.59
+        }
+      },
+      {
+        "mes_ano": "jan/22",
+        "data_competencia": "2022-01-31",
+        "taxa_ap_sncc": 3.45,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.08,
+          "Privados S1": 7.58,
+          "Demais privados": 7.36,
+          "SNCC": 3.45,
+          "Digitais": 6.29
+        }
+      },
+      {
+        "mes_ano": "fev/22",
+        "data_competencia": "2022-02-28",
+        "taxa_ap_sncc": 3.52,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.14,
+          "Privados S1": 7.78,
+          "Demais privados": 7.49,
+          "SNCC": 3.52,
+          "Digitais": 6.66
+        }
+      },
+      {
+        "mes_ano": "mar/22",
+        "data_competencia": "2022-03-31",
+        "taxa_ap_sncc": 3.56,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.1,
+          "Privados S1": 7.97,
+          "Demais privados": 7.55,
+          "SNCC": 3.56,
+          "Digitais": 7.11
+        }
+      },
+      {
+        "mes_ano": "abr/22",
+        "data_competencia": "2022-04-30",
+        "taxa_ap_sncc": 3.7,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.16,
+          "Privados S1": 8.27,
+          "Demais privados": 7.56,
+          "SNCC": 3.7,
+          "Digitais": 7.65
+        }
+      },
+      {
+        "mes_ano": "mai/22",
+        "data_competencia": "2022-05-31",
+        "taxa_ap_sncc": 3.8,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.24,
+          "Privados S1": 8.46,
+          "Demais privados": 7.76,
+          "SNCC": 3.8,
+          "Digitais": 8.12
+        }
+      },
+      {
+        "mes_ano": "jun/22",
+        "data_competencia": "2022-06-30",
+        "taxa_ap_sncc": 3.85,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.06,
+          "Privados S1": 8.69,
+          "Demais privados": 7.5,
+          "SNCC": 3.85,
+          "Digitais": 8.63
+        }
+      },
+      {
+        "mes_ano": "jul/22",
+        "data_competencia": "2022-07-31",
+        "taxa_ap_sncc": 3.96,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.11,
+          "Privados S1": 9.0,
+          "Demais privados": 7.61,
+          "SNCC": 3.96,
+          "Digitais": 9.24
+        }
+      },
+      {
+        "mes_ano": "ago/22",
+        "data_competencia": "2022-08-31",
+        "taxa_ap_sncc": 3.91,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.11,
+          "Privados S1": 9.05,
+          "Demais privados": 7.67,
+          "SNCC": 3.91,
+          "Digitais": 9.76
+        }
+      },
+      {
+        "mes_ano": "set/22",
+        "data_competencia": "2022-09-30",
+        "taxa_ap_sncc": 3.92,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.13,
+          "Privados S1": 9.14,
+          "Demais privados": 7.7,
+          "SNCC": 3.92,
+          "Digitais": 10.27
+        }
+      },
+      {
+        "mes_ano": "out/22",
+        "data_competencia": "2022-10-31",
+        "taxa_ap_sncc": 3.99,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.17,
+          "Privados S1": 9.34,
+          "Demais privados": 7.61,
+          "SNCC": 3.99,
+          "Digitais": 10.51
+        }
+      },
+      {
+        "mes_ano": "nov/22",
+        "data_competencia": "2022-11-30",
+        "taxa_ap_sncc": 4.0,
+        "regime_normativo": "Res. 2.682",
+        "marco_quebra": false,
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.2,
+          "Privados S1": 9.28,
+          "Demais privados": 7.66,
+          "SNCC": 4.0,
+          "Digitais": 10.54
+        }
+      },
       {
         "mes_ano": "dez/22",
         "data_competencia": "2022-12-31",
         "taxa_ap_sncc": 4.07,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": "4,07%"
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.23,
+          "Privados S1": 9.47,
+          "Demais privados": 7.48,
+          "SNCC": 4.07,
+          "Digitais": 10.65
+        }
       },
       {
         "mes_ano": "jan/23",
         "data_competencia": "2023-01-31",
-        "taxa_ap_sncc": 4.14,
+        "taxa_ap_sncc": 4.22,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.34,
+          "Privados S1": 9.78,
+          "Demais privados": 7.62,
+          "SNCC": 4.22,
+          "Digitais": 10.8
+        }
       },
       {
         "mes_ano": "fev/23",
         "data_competencia": "2023-02-28",
-        "taxa_ap_sncc": 4.22,
+        "taxa_ap_sncc": 4.31,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.39,
+          "Privados S1": 10.01,
+          "Demais privados": 7.69,
+          "SNCC": 4.31,
+          "Digitais": 10.9
+        }
       },
       {
         "mes_ano": "mar/23",
         "data_competencia": "2023-03-31",
-        "taxa_ap_sncc": 4.31,
+        "taxa_ap_sncc": 4.37,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.38,
+          "Privados S1": 9.92,
+          "Demais privados": 7.7,
+          "SNCC": 4.37,
+          "Digitais": 10.67
+        }
       },
       {
         "mes_ano": "abr/23",
         "data_competencia": "2023-04-30",
-        "taxa_ap_sncc": 4.4,
+        "taxa_ap_sncc": 4.54,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.45,
+          "Privados S1": 9.97,
+          "Demais privados": 7.89,
+          "SNCC": 4.54,
+          "Digitais": 10.59
+        }
       },
       {
         "mes_ano": "mai/23",
         "data_competencia": "2023-05-31",
-        "taxa_ap_sncc": 4.52,
+        "taxa_ap_sncc": 4.69,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.49,
+          "Privados S1": 10.14,
+          "Demais privados": 8.09,
+          "SNCC": 4.69,
+          "Digitais": 10.53
+        }
       },
       {
         "mes_ano": "jun/23",
         "data_competencia": "2023-06-30",
-        "taxa_ap_sncc": 4.65,
+        "taxa_ap_sncc": 4.83,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.38,
+          "Privados S1": 10.06,
+          "Demais privados": 7.96,
+          "SNCC": 4.83,
+          "Digitais": 10.17
+        }
       },
       {
         "mes_ano": "jul/23",
         "data_competencia": "2023-07-31",
-        "taxa_ap_sncc": 4.78,
+        "taxa_ap_sncc": 4.95,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.41,
+          "Privados S1": 10.14,
+          "Demais privados": 8.03,
+          "SNCC": 4.95,
+          "Digitais": 10.09
+        }
       },
       {
         "mes_ano": "ago/23",
         "data_competencia": "2023-08-31",
-        "taxa_ap_sncc": 4.96,
+        "taxa_ap_sncc": 4.92,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.31,
+          "Privados S1": 10.07,
+          "Demais privados": 8.1,
+          "SNCC": 4.92,
+          "Digitais": 9.74
+        }
       },
       {
         "mes_ano": "set/23",
         "data_competencia": "2023-09-30",
-        "taxa_ap_sncc": 4.94,
+        "taxa_ap_sncc": 4.96,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.36,
+          "Privados S1": 9.89,
+          "Demais privados": 8.07,
+          "SNCC": 4.96,
+          "Digitais": 9.55
+        }
       },
       {
         "mes_ano": "out/23",
         "data_competencia": "2023-10-31",
-        "taxa_ap_sncc": 4.98,
+        "taxa_ap_sncc": 5.05,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.36,
+          "Privados S1": 9.79,
+          "Demais privados": 8.01,
+          "SNCC": 5.05,
+          "Digitais": 9.34
+        }
       },
       {
         "mes_ano": "nov/23",
         "data_competencia": "2023-11-30",
-        "taxa_ap_sncc": 5.06,
+        "taxa_ap_sncc": 5.05,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.34,
+          "Privados S1": 9.56,
+          "Demais privados": 7.73,
+          "SNCC": 5.05,
+          "Digitais": 9.02
+        }
       },
       {
         "mes_ano": "dez/23",
@@ -2527,95 +2261,179 @@
         "taxa_ap_sncc": 5.16,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": "5,16%"
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.26,
+          "Privados S1": 9.33,
+          "Demais privados": 7.71,
+          "SNCC": 5.16,
+          "Digitais": 9.03
+        }
       },
       {
         "mes_ano": "jan/24",
         "data_competencia": "2024-01-31",
-        "taxa_ap_sncc": 5.25,
+        "taxa_ap_sncc": 5.32,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.29,
+          "Privados S1": 9.16,
+          "Demais privados": 7.56,
+          "SNCC": 5.32,
+          "Digitais": 9.09
+        }
       },
       {
         "mes_ano": "fev/24",
         "data_competencia": "2024-02-29",
-        "taxa_ap_sncc": 5.38,
+        "taxa_ap_sncc": 5.46,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.26,
+          "Privados S1": 9.02,
+          "Demais privados": 7.53,
+          "SNCC": 5.46,
+          "Digitais": 9.09
+        }
       },
       {
         "mes_ano": "mar/24",
         "data_competencia": "2024-03-31",
-        "taxa_ap_sncc": 5.51,
+        "taxa_ap_sncc": 5.63,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.36,
+          "Privados S1": 8.92,
+          "Demais privados": 7.49,
+          "SNCC": 5.63,
+          "Digitais": 9.15
+        }
       },
       {
         "mes_ano": "abr/24",
         "data_competencia": "2024-04-30",
-        "taxa_ap_sncc": 5.66,
+        "taxa_ap_sncc": 5.68,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.33,
+          "Privados S1": 8.83,
+          "Demais privados": 7.79,
+          "SNCC": 5.68,
+          "Digitais": 9.3
+        }
       },
       {
         "mes_ano": "mai/24",
         "data_competencia": "2024-05-31",
-        "taxa_ap_sncc": 5.8,
+        "taxa_ap_sncc": 5.86,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.4,
+          "Privados S1": 8.76,
+          "Demais privados": 8.06,
+          "SNCC": 5.86,
+          "Digitais": 9.57
+        }
       },
       {
         "mes_ano": "jun/24",
         "data_competencia": "2024-06-30",
-        "taxa_ap_sncc": 5.88,
+        "taxa_ap_sncc": 5.94,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.11,
+          "Privados S1": 8.59,
+          "Demais privados": 7.88,
+          "SNCC": 5.94,
+          "Digitais": 9.59
+        }
       },
       {
         "mes_ano": "jul/24",
         "data_competencia": "2024-07-31",
-        "taxa_ap_sncc": 5.94,
+        "taxa_ap_sncc": 6.1,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.17,
+          "Privados S1": 8.5,
+          "Demais privados": 7.88,
+          "SNCC": 6.1,
+          "Digitais": 9.75
+        }
       },
       {
         "mes_ano": "ago/24",
         "data_competencia": "2024-08-31",
-        "taxa_ap_sncc": 6.08,
+        "taxa_ap_sncc": 6.1,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.12,
+          "Privados S1": 8.37,
+          "Demais privados": 8.2,
+          "SNCC": 6.1,
+          "Digitais": 9.58
+        }
       },
       {
         "mes_ano": "set/24",
         "data_competencia": "2024-09-30",
-        "taxa_ap_sncc": 6.12,
+        "taxa_ap_sncc": 6.13,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 5.99,
+          "Privados S1": 8.26,
+          "Demais privados": 8.13,
+          "SNCC": 6.13,
+          "Digitais": 9.58
+        }
       },
       {
         "mes_ano": "out/24",
         "data_competencia": "2024-10-31",
-        "taxa_ap_sncc": 6.15,
+        "taxa_ap_sncc": 6.17,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 5.95,
+          "Privados S1": 8.1,
+          "Demais privados": 8.05,
+          "SNCC": 6.17,
+          "Digitais": 9.51
+        }
       },
       {
         "mes_ano": "nov/24",
         "data_competencia": "2024-11-30",
-        "taxa_ap_sncc": 6.19,
+        "taxa_ap_sncc": 6.16,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 5.85,
+          "Privados S1": 7.95,
+          "Demais privados": 7.89,
+          "SNCC": 6.16,
+          "Digitais": 9.35
+        }
       },
       {
         "mes_ano": "dez/24",
@@ -2623,7 +2441,14 @@
         "taxa_ap_sncc": 6.22,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": "6,22%"
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 5.77,
+          "Privados S1": 7.87,
+          "Demais privados": 7.82,
+          "SNCC": 6.22,
+          "Digitais": 9.29
+        }
       },
       {
         "mes_ano": "jan/25",
@@ -2631,39 +2456,74 @@
         "taxa_ap_sncc": 5.92,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": true,
-        "destaque_rotulo": "5,92%"
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.83,
+          "Privados S1": 8.56,
+          "Demais privados": 7.92,
+          "SNCC": 5.92,
+          "Digitais": 9.27
+        }
       },
       {
         "mes_ano": "fev/25",
         "data_competencia": "2025-02-28",
-        "taxa_ap_sncc": 6.1,
+        "taxa_ap_sncc": 6.08,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.82,
+          "Privados S1": 8.29,
+          "Demais privados": 8.21,
+          "SNCC": 6.08,
+          "Digitais": 9.85
+        }
       },
       {
         "mes_ano": "mar/25",
         "data_competencia": "2025-03-31",
-        "taxa_ap_sncc": 6.38,
+        "taxa_ap_sncc": 6.34,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.8,
+          "Privados S1": 7.94,
+          "Demais privados": 8.72,
+          "SNCC": 6.34,
+          "Digitais": 10.04
+        }
       },
       {
         "mes_ano": "abr/25",
         "data_competencia": "2025-04-30",
-        "taxa_ap_sncc": 6.72,
+        "taxa_ap_sncc": 6.66,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 7.06,
+          "Privados S1": 7.95,
+          "Demais privados": 8.99,
+          "SNCC": 6.66,
+          "Digitais": 10.5
+        }
       },
       {
         "mes_ano": "mai/25",
         "data_competencia": "2025-05-31",
-        "taxa_ap_sncc": 7.05,
+        "taxa_ap_sncc": 6.92,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 6.9,
+          "Privados S1": 7.97,
+          "Demais privados": 9.57,
+          "SNCC": 6.92,
+          "Digitais": 10.82
+        }
       },
       {
         "mes_ano": "jun/25",
@@ -2671,95 +2531,179 @@
         "taxa_ap_sncc": 7.3,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": false,
-        "destaque_rotulo": "7,30%"
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 7.27,
+          "Privados S1": 7.87,
+          "Demais privados": 10.21,
+          "SNCC": 7.3,
+          "Digitais": 11.16
+        }
       },
       {
         "mes_ano": "jul/25",
         "data_competencia": "2025-07-31",
-        "taxa_ap_sncc": 7.55,
+        "taxa_ap_sncc": 7.67,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 7.72,
+          "Privados S1": 7.95,
+          "Demais privados": 10.24,
+          "SNCC": 7.67,
+          "Digitais": 11.23
+        }
       },
       {
         "mes_ano": "ago/25",
         "data_competencia": "2025-08-31",
-        "taxa_ap_sncc": 7.74,
+        "taxa_ap_sncc": 7.91,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 7.99,
+          "Privados S1": 7.99,
+          "Demais privados": 10.73,
+          "SNCC": 7.91,
+          "Digitais": 11.18
+        }
       },
       {
         "mes_ano": "set/25",
         "data_competencia": "2025-09-30",
-        "taxa_ap_sncc": 7.92,
+        "taxa_ap_sncc": 7.79,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 7.7,
+          "Privados S1": 7.94,
+          "Demais privados": 10.84,
+          "SNCC": 7.79,
+          "Digitais": 11.17
+        }
       },
       {
         "mes_ano": "out/25",
         "data_competencia": "2025-10-31",
-        "taxa_ap_sncc": 7.8,
+        "taxa_ap_sncc": 7.77,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 7.88,
+          "Privados S1": 7.94,
+          "Demais privados": 10.84,
+          "SNCC": 7.77,
+          "Digitais": 11.08
+        }
       },
       {
         "mes_ano": "nov/25",
         "data_competencia": "2025-11-30",
-        "taxa_ap_sncc": 7.78,
+        "taxa_ap_sncc": 7.7,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 8.06,
+          "Privados S1": 7.92,
+          "Demais privados": 10.99,
+          "SNCC": 7.7,
+          "Digitais": 11.01
+        }
       },
       {
         "mes_ano": "dez/25",
         "data_competencia": "2025-12-31",
-        "taxa_ap_sncc": 7.7,
+        "taxa_ap_sncc": 7.64,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 8.08,
+          "Privados S1": 7.93,
+          "Demais privados": 10.85,
+          "SNCC": 7.64,
+          "Digitais": 10.88
+        }
       },
       {
         "mes_ano": "jan/26",
         "data_competencia": "2026-01-31",
-        "taxa_ap_sncc": 7.64,
+        "taxa_ap_sncc": 7.76,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 8.59,
+          "Privados S1": 8.06,
+          "Demais privados": 11.16,
+          "SNCC": 7.76,
+          "Digitais": 10.97
+        }
       },
       {
         "mes_ano": "fev/26",
         "data_competencia": "2026-02-28",
-        "taxa_ap_sncc": 7.75,
+        "taxa_ap_sncc": 7.86,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 8.96,
+          "Privados S1": 8.17,
+          "Demais privados": 11.35,
+          "SNCC": 7.86,
+          "Digitais": 11.28
+        }
       },
       {
         "mes_ano": "mar/26",
         "data_competencia": "2026-03-31",
-        "taxa_ap_sncc": 7.85,
+        "taxa_ap_sncc": 7.91,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 8.72,
+          "Privados S1": 7.96,
+          "Demais privados": 11.19,
+          "SNCC": 7.91,
+          "Digitais": 11.3
+        }
       },
       {
         "mes_ano": "abr/26",
         "data_competencia": "2026-04-30",
-        "taxa_ap_sncc": 7.9,
+        "taxa_ap_sncc": 7.99,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 8.99,
+          "Privados S1": 7.99,
+          "Demais privados": 11.2,
+          "SNCC": 7.99,
+          "Digitais": 11.6
+        }
       },
       {
         "mes_ano": "mai/26",
         "data_competencia": "2026-05-31",
-        "taxa_ap_sncc": 8.01,
+        "taxa_ap_sncc": 8.17,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": false,
-        "destaque_rotulo": null
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 9.18,
+          "Privados S1": 8.17,
+          "Demais privados": 11.44,
+          "SNCC": 8.17,
+          "Digitais": 11.88
+        }
       },
       {
         "mes_ano": "jun/26",
@@ -2767,7 +2711,14 @@
         "taxa_ap_sncc": 8.34,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": false,
-        "destaque_rotulo": "8,34%"
+        "destaque_rotulo": null,
+        "segmentos_ap_pct": {
+          "Públicos": 9.13,
+          "Privados S1": 8.27,
+          "Demais privados": 11.55,
+          "SNCC": 8.34,
+          "Digitais": 10.72
+        }
       }
     ],
     "custos_provisao_periodos": [
@@ -2775,24 +2726,26 @@
         "periodo_referencia": "12 meses até dez/24",
         "custo_provisao_pct": 4.2,
         "regime_normativo": "Res. 2.682",
-        "descricao": "Custo sob modelo de perda incorrida antes da vigência da nova regra"
+        "descricao": "Antes da vigência"
       },
       {
         "periodo_referencia": "12 meses até dez/25",
         "custo_provisao_pct": 3.5,
-        "regime_normativo": "Transição 4.966",
-        "descricao": "Primeiro ano completo sob modelo de perda esperada (ECL)"
+        "regime_normativo": "Res. 4.966",
+        "descricao": "Primeiro ano de vigência"
       },
       {
         "periodo_referencia": "12 meses até jun/26",
         "custo_provisao_pct": 4.2,
-        "regime_normativo": "Regime 4.966",
-        "descricao": "Regime estabilizado com antecipação de provisões por SICR"
+        "regime_normativo": "Res. 4.966",
+        "descricao": "Última observação no anexo"
       }
     ],
-    "frase_sintese": "A regra mudou. O risco de crédito continua sendo o risco da carteira.",
-    "nota_metodologica": "Dados agregados. A variação de jan/25 mistura a quebra e o movimento do mês. O 1º semestre de 2025 subiu mais rápido, o que pode incluir efeito de transição.",
-    "fonte": "Banco Central do Brasil, REF out/2026, Anexo Estatístico (gráficos 1.2.2.17 e 1.2.3.5)."
+    "frase_sintese": "O AP já subia antes de 2025. A mudança de definição e das regras de baixa a prejuízo também afeta a leitura dos dados após a vigência.",
+    "nota_metodologica": "A série de AP usa a proxy do BCB. A partir de janeiro de 2025, a marcação de AP no SCR substitui a parcela baseada nos níveis E a H. A série por si só não mede o efeito isolado da norma.",
+    "fonte": "Banco Central do Brasil, REF, gráficos 1.2.2.17, 1.2.2.19 e 1.2.3.5.",
+    "fonte_url": "https://www.bcb.gov.br/content/publicacoes/ref/202610/RELESTAB202610-refAnexoEstatistico.xlsx",
+    "sha256_anexo": "96986345168a5a936984d2d91cae7fffad4cdef8e61e5ed37e3e5bda7f6894bb"
   },
   "distribuicao_estagios_atual": [
     {
@@ -3742,10 +3695,11 @@
     "sobras_liquidas_12m": 34121099.8,
     "sobras_mes_atual": 2377597.51,
     "patrimonio_referencia": 159368637.04,
-    "rwa_risco_credito": 392260989.69,
+    "rwa_total": 392260989.69,
+    "referencia_capital_pct": 12.0,
     "saldo_carteira_total": 258119113.18,
     "indice_basileia_pct": 40.63,
-    "margem_solvencia_pp": 30.13
+    "margem_solvencia_pp": 28.63
   },
   "matriz_safras_vintages": [
     {
@@ -6744,11 +6698,13 @@
     "sobras_atuais": 2377597.51,
     "sobras_anuais_12m": 34121099.8,
     "patrimonio_referencia": 159368637.04,
-    "rwa_risco_credito": 392260989.69,
+    "rwa_total": 392260989.69,
+    "referencia_capital_pct": 12.0,
     "indice_capital_atual_pct": 40.63,
     "carteira_total": 258119113.18,
     "provisao_atual": 13092067.78,
     "ativo_problematico_atual": 14986708.39,
-    "lgd_medio_ap_pct": 46.18
+    "lgd_medio_ap_pct": 46.18,
+    "taxa_provisao_sem_ap": 0.025380726420774526
   }
 }
