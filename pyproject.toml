@@ -7,6 +7,7 @@ requires-python = ">=3.12"
 dependencies = [
     "duckdb>=1.0.0",
     "httpx>=0.27.0",
+    "openpyxl>=3.1.5",
     "pandas>=2.2.0",
     "polars>=1.0.0",
     "pyarrow>=15.0.0",
@@ -47,6 +48,7 @@ select = [
     "D",    # pydocstyle (docstrings)
     "UP",   # pyupgrade (modernização de sintaxe Python 3.12)
     "B",    # flake8-bugbear
+    "B014",  # duplicate-handler
     "BLE001",  # blind-except
     "SIM",  # flake8-simplify
     "RUF",  # regras específicas do Ruff
