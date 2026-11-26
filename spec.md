@@ -10,14 +10,10 @@
 ## 1. Sumário Executivo e Proposta de Valor
 
 ### 1.1 Contexto e Justificativa
-Com a vigência plena da Resolução CMN nº 4.966, a contabilidade bancária brasileira abandonou o modelo de *perda incorrida* (antiga Res. 2.682) em favor do modelo preditivo de *perda esperada* (*Expected Credit Loss* - ECL). Como demonstrado pelos relatórios agregados do Banco Central (REF e Panorama do SNCC), a provisão agora reconhece o risco ex-ante (via variáveis macroeconômicas *forward-looking* e aumento significativo de risco de crédito - SICR), fazendo com que o **custo de provisão chegue antes da inadimplência efetiva superior a 90 dias**.
+A Resolução CMN 4.966 introduziu a mensuração de perdas esperadas. O projeto acompanha a mudança nas séries públicas e ilustra o cálculo de risco e capital em um estudo independente com carteira emulada.
 
 ### 1.2 Objetivo Estratégico
-Fornecer à Diretoria Executiva um painel analítico automatizado que:
-1. **Compare o desempenho da cooperativa singular contra o Sistema Nacional de Crédito Cooperativo (SNCC) e o Sistema Financeiro Nacional (SFN)** a partir dos dados do IF.data e REF.
-2. **Decomponha a carteira interna em Estágios (1, 2 e 3)** e monitore as migrações de risco antes da materialização do *default*.
-3. **Avalie o Custo de Crédito (*Cost of Risk*)** e o consumo do Patrimônio de Referência (Capital Regulatório) por produto e safra.
-4. **Permita a tomada de decisão ágil** sobre precificação (*pricing* ajustado ao risco), mix de concessão e limites operacionais.
+O panorama usa exclusivamente observações públicas do Banco Central para descrever a transição de 2025. A Credijequitinhonha é um estudo separado, com rubricas públicas para comparação e carteira emulada para cenários de estágios, safras e capital.
 
 ### 1.3 Decisão de Arquitetura de Software e Visualização
 Para viabilizar a construção, teste e manutenção autônoma por agentes de IA e assegurar portabilidade total sem lock-in corporativo:
@@ -159,50 +155,12 @@ class FatoDREGerencialSchema(BaseModel):
     saldo_carteira_total: Decimal = Field(..., max_digits=18, decimal_places=2, ge=Decimal("0.00"))
     sobras_liquidas_exercicio: Decimal = Field(..., max_digits=18, decimal_places=2)
     patrimonio_referencia_pr: Decimal = Field(..., max_digits=18, decimal_places=2, ge=Decimal("0.00"))
-    rwa_risco_credito: Decimal = Field(..., max_digits=18, decimal_places=2, ge=Decimal("0.00"))
+    rwa_total: Decimal = Field(..., max_digits=18, decimal_places=2, ge=Decimal("0.00"))
 ```
 
 ### 3.3 Schemas das Tabelas Fato Externas (Bacen / Benchmarking)
 
-```python
-class SegmentoIFDataEnum(StrEnum):
-    COOPERATIVAS_SINGULARES = "Cooperativas Singulares"
-    SNCC_CONSOLIDADO = "SNCC Consolidado"
-    SFN_TOTAL = "SFN Total"
-    SICOOB_CREDIJEQUITINHONHA = "Sicoob Credijequitinhonha"
-
-
-class SegmentoREFEnum(StrEnum):
-    SNCC = "SNCC"
-    SFN = "SFN"
-
-
-class FatoIFDataSNCCSchema(BaseModel):
-    """Schema para dados agregados do portal IF.data do Banco Central (Trimestral)."""
-    model_config = ConfigDict(strict=True)
-
-    data_trimestre: date = Field(..., description="Fim do trimestre de referência")
-    segmento_analise: SegmentoIFDataEnum
-    carteira_total_bacen: Decimal = Field(..., max_digits=18, decimal_places=2, ge=Decimal("0.00"))
-    provisao_total_bacen: Decimal = Field(..., max_digits=18, decimal_places=2, ge=Decimal("0.00"))
-    ativo_problematico_bacen: Decimal = Field(..., max_digits=18, decimal_places=2, ge=Decimal("0.00"))
-    ap_over90_bacen: Decimal = Field(..., max_digits=18, decimal_places=2, ge=Decimal("0.00"))
-    percentual_ap_ifdata: Decimal = Field(..., max_digits=6, decimal_places=4, ge=Decimal("0.0000"), le=Decimal("1.0000"))
-    percentual_provisao_ifdata: Decimal = Field(..., max_digits=6, decimal_places=4, ge=Decimal("0.0000"), le=Decimal("1.0000"))
-
-
-class FatoREFMacroBCBSchema(BaseModel):
-    """Schema para indicadores macroprudenciais do Relatório de Estabilidade Financeira (Semestral)."""
-    model_config = ConfigDict(strict=True)
-
-    data_semestre: date = Field(..., description="Fim do semestre de referência")
-    segmento: SegmentoREFEnum
-    taxa_perda_esperada_estimada: Decimal = Field(..., max_digits=6, decimal_places=4, ge=Decimal("0.0000"), le=Decimal("1.0000"))
-    indice_cobertura_perda_esperada: Decimal = Field(..., max_digits=6, decimal_places=4, ge=Decimal("0.0000"))
-    custo_credito_12m_percentual: Decimal = Field(..., max_digits=6, decimal_places=4, ge=Decimal("0.0000"), le=Decimal("1.0000"))
-```
-
-Para o estudo regulatório de quebra estrutural da Resolução CMN 4.966 no SNCC (jan/2025), `src/schemas/facts.py` também define `PontoSerieQuebraSNCCSchema`, `CustoProvisaoBenchmarkSchema` e `EstudoQuebra4966SNCCSchema`.
+Os contratos de dados vigentes estão em [src/schemas/facts.py](src/schemas/facts.py). O IF.data publica carteira ativa, AP e inadimplência pelo SCR e operações brutas e provisão pelo Cosif. Os recortes são universo IF.data tipo 1, cooperativas singulares B3S e Credijequitinhonha. A ingestão preserva a ausência de rubricas e os denominadores por recorte. O REF fornece AP mensal, cobertura semestral e custo com provisões a partir do anexo oficial.
 
 ---
 
@@ -397,34 +355,34 @@ O painel é entregue como uma aplicação web nativa leve contida no diretório 
 * `app.js`: Script Vanilla moderno para carregamento assíncrono do arquivo compilado `data/dashboard_data.json`, manipulação dinâmica dos cards e renderização de gráficos via Chart.js.
 
 ### 6.0 Visão 1: Panorama Sistêmico Nacional (SFN, Grandes Bancos & SNCC)
-* **Fonte:** 100% séries históricas oficiais do Banco Central do Brasil (IF.data e REF, 2020 a 06/2026).
-* **Componentes:** Cards macroprudenciais (Carteira SFN, Carteira SNCC e Cooperativas Singulares), séries comparativas de AP% e Provisão% e o estudo da quebra estrutural da Resolução CMN 4.966 em jan/2025 no SNCC (com cards de Custo de Provisão 12M do REF).
+* **Fontes:** API do IF.data a partir de março de 2025 e anexo oficial do REF, baixados em cada execução completa.
+* **Componentes:** AP mensal por segmento, provisão e custo com provisões, cobertura da perda estimada e tabela trimestral do IF.data.
 
 ### 6.1 Visão 2 — Aba 1: Posicionamento Estratégico e Benchmarking (O Post Executivo)
 * **KPI Header Cards:**
-  1. `% Ativo Problemático` (com tag de status vs. média SNCC).
+  1. `% Ativo Problemático` da carteira emulada.
   2. `% Provisão Constituída` (com indicador visual de gap de cobertura).
   3. `% Custo de Provisão 12M (CoR)`.
   4. `% Over90 no Ativo Problemático`.
 * **Gráfico Central:** Gráfico temporal de linhas comparando:
-  * Taxa de AP da Cooperativa Singular.
-  * Taxa de Provisão Constituída da Cooperativa Singular.
-  * Taxa de AP do SNCC (IF.data Bacen).
+  * Taxa de AP da carteira emulada.
+  * Taxa de provisão da carteira emulada.
+  * AP mensal do SNCC (REF) e observações trimestrais do IF.data.
   * **Anotação Dinâmica:** Ponto exato da data em que a linha de Provisão cruzou abaixo da linha de AP.
-* **Régua de Cobertura vs. REF:** Gráfico de barra ou bullet chart comparando o índice de cobertura da singular com SNCC ($1,03\text{x}$) e SFN ($0,98\text{x}$).
+* **Régua de Cobertura vs. REF:** Gráfico de barra ou bullet chart apresentando a identidade do exercício e os indicadores publicados para SNCC e SFN na mesma data-base.
 
 ### 6.2 Visão 2 — Aba 2: Anatomia do Risco e Antecipação (Resolução 4.966)
 * **Evolução de Estágios:** Gráfico de barras empilhadas / área temporal exibindo a transição de saldos entre Estágio 1, Estágio 2 (alerta precoce) e Estágio 3.
 * **Quebra da Origem do AP:** Gráfico de rosca categorizando:
   * Atraso Prolongado ($> 90$ dias).
   * Renegociações por Estresse Financeiro (*Forbearance*).
-  * Deterioração de Rating e Alertas Preventivos (SICR).
+  * Outros ativos problemáticos no modelo.
 * **Dispersão por Linha de Crédito:** Scatter Plot de Crescimento da Carteira 12M versus Custo de Provisão 12M por modalidade.
 
 ### 6.3 Visão 2 — Aba 3: Curvas de Safra (Vintages) e Simulador de Capital
 * **Matriz de Safras (Vintage por MOB):** Gráfico de linhas com curvas de maturação por safra de concessão ($1, 3, 6, 12, 24$ meses).
 * **Simulador Interativo What-If de Capital (Vanilla JS):**
-  * Slider de sensibilidade com ajuste dinâmico de $+0.5\%$ a $+3.0\%$ de estresse no Ativo Problemático.
+  * Slider de sensibilidade com ajuste dinâmico de 0 a 3 p.p. de estresse no Ativo Problemático.
   * Recálculo instantâneo em JavaScript do impacto financeiro nas Sobras do Exercício e no Índice de Basileia / Consumo de Patrimônio de Referência.
 
 ---
@@ -432,7 +390,7 @@ O painel é entregue como uma aplicação web nativa leve contida no diretório 
 ## 7. Módulo de Geração de Dados Sintéticos e Validação Contábil
 
 Para assegurar testes determinísticos e reprodução auditável sem violar sigilo bancário:
-1. **Script de Geração:** `src/ingestion/synthetic_generator.py` gerará uma base histórica completa (24 meses) com semente aleatória reproduzível (`seed=42`).
+1. **Script de Geração:** `src/ingestion/synthetic_generator.py` gerará uma base mensal emulada de janeiro de 2020 a junho de 2026 com semente aleatória reproduzível (`seed=42`).
 2. **Conciliação Estrita:** O gerador deve garantir matematicamente que para toda competência $t$:
    $$\sum \text{Saldo\_Devedor\_Contabil} = \text{f\_DRE\_Gerencial.saldo\_carteira\_total}$$
    $$\text{f\_DRE\_Gerencial.despesa\_liquida\_pdd\_mes} = \text{despesa\_pdd\_mes} - \text{recuperacao\_credito\_mes}$$

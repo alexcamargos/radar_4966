@@ -1,6 +1,6 @@
 # Radar 4966 — Plataforma de Inteligência em Risco de Crédito e Capital
 
-Plataforma analítica e painel executivo C-Level para gestão de risco de crédito, perda esperada (*Expected Credit Loss* - ECL), provisão e capital regulatório em cooperativas de crédito sob a **Resolução CMN nº 4.966 / IFRS 9** e a **Resolução BCB nº 352**.
+Projeto de jornalismo de dados sobre a transição para perdas esperadas no crédito brasileiro. O panorama usa dados públicos do Banco Central. O estudo independente da Credijequitinhonha emula uma carteira para mostrar como os indicadores se comportam sob hipóteses explícitas.
 
 O projeto integra séries públicas oficiais do Banco Central do Brasil (**IF.data** e **Relatório de Estabilidade Financeira - REF**) com um motor quantitativo determinístico de enquadramento em Estágios 1, 2 e 3, persistência colunar em camadas (**Medallion / CCDS v2**), consultas analíticas em **DuckDB** e interface web estática em **HTML5, CSS3 e JavaScript Vanilla** publicada via GitHub Pages.
 
@@ -8,43 +8,34 @@ O projeto integra séries públicas oficiais do Banco Central do Brasil (**IF.da
 
 ## 1. Problema de Negócio e Proposta de Valor
 
-Com a entrada em vigor da **Resolução CMN nº 4.966** em janeiro de 2025, as instituições financeiras e cooperativas brasileiras deixaram o modelo reativo de perda incorrida (Resolução CMN nº 2.682, baseado em faixas de atraso AA–H) para adotar o modelo prospectivo de perda esperada (ECL). Sob essa regra, a despesa de provisão reage antes da inadimplência clássica acima de 90 dias, respondendo a gatilhos de **Aumento Significativo de Risco de Crédito (SICR)** e a renegociações por estresse (*forbearance*).
+A Resolução CMN 4.966 entrou em vigor em janeiro de 2025. A regra passou a exigir a mensuração de perdas esperadas e alterou a leitura do risco de crédito. Na regra anterior, a Resolução CMN 2.682 classificava as operações de AA a H segundo critérios de risco e fixava níveis mínimos conforme o atraso.
 
-O **Radar 4966** foi construído para responder a quatro perguntas da Diretoria Executiva (CEO, CRO, CFO, CCO) e do Conselho de Administração:
+O panorama acompanha a evolução observada dos ativos problemáticos e das provisões. A mudança de definição e das baixas a prejuízo afeta a comparação ao longo do tempo. O estudo da singular permite explorar a distribuição por estágio, as migrações, as safras e a sensibilidade de capital em uma carteira emulada.
 
-1. **Benchmarking sistêmico:** Como o Sistema Nacional de Crédito Cooperativo (SNCC) e as cooperativas singulares se comparam ao Sistema Financeiro Nacional (SFN) em Ativo Problemático (AP), provisão, cobertura ECL e Custo de Crédito (CoR 12M)? A alta do AP no cooperativismo decorre da nova norma ou do ciclo de crédito?
-2. **Enquadramento e antecipação (Estágios 1, 2 e 3):** Qual fração da carteira já migrou para Estágio 2 (SICR) ou Estágio 3 (AP), quais os parâmetros médios de `PD` e `LGD` por estágio e qual o fluxo mensal de deterioração versus cura (*roll-rate*)?
-3. **Originação e rentabilidade ajustada ao risco:** Quais modalidades e garantias concentram maior crescimento de carteira versus taxa de provisão, e como evoluem as safras por idade (*Vintage Analysis* / MOB 1, 3, 6, 12 e 24)?
-4. **Solvência e capital regulatório:** Como o Custo de Crédito 12M se conecta às sobras líquidas e ao Patrimônio de Referência, qual o efeito do escalonamento prudencial da Resolução BCB nº 352 (2025–2028) e qual a resistência da Basileia sob cenários de estresse de AP e LGD?
+[Resolução CMN 4.966](https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?numero=4966&tipo=Resolu%C3%A7%C3%A3o+CMN) · [Resolução CMN 2.682](https://www.bcb.gov.br/pre/normativos/res/1999/pdf/res_2682_v1_o.pdf)
 
 ---
 
-## 2. Transparência e Origem dos Dados
+## 2. Origem dos dados
 
-O projeto separa explicitamente dados públicos oficiais e dados contratuais sintéticos, preservando integralmente o sigilo bancário (LC nº 105/2001) e a LGPD:
+- **IF.data.** Cada execução completa consulta a API Olinda para os trimestres a partir de março de 2025. O painel usa o universo de conglomerados prudenciais e instituições independentes, as singulares identificadas no cadastro e a Credijequitinhonha (código 71243034). A taxa de AP usa a carteira do SCR, e a taxa de provisão usa as operações brutas do mesmo recorte Cosif. [Metodologia do IF.data](https://www3.bcb.gov.br/ifdata/)
+- **REF.** A execução baixa o anexo estatístico oficial da edição de outubro de 2026. Os gráficos 1.2.2.17, 1.2.2.19 e 1.2.3.5 fornecem AP mensal, provisão, perda esperada, cobertura e custo com provisões. A edição é identificada no arquivo e seu SHA-256 acompanha a análise. [Anexo estatístico do REF](https://www.bcb.gov.br/content/publicacoes/ref/202610/RELESTAB202610-refAnexoEstatistico.xlsx)
+- **Credijequitinhonha emulada.** Os contratos, estágios, fluxos de resultado e cenários de capital de janeiro de 2020 a junho de 2026 são gerados com uma semente determinística. Indicadores públicos orientam a calibração. Composição, garantias e fluxos mensais são hipóteses do exercício. O painel identifica as rubricas observadas e os resultados emulados. [Metodologia](docs/metodologia_4966.md) · [Perfil de calibração](references/credijequitinhonha_calibration_profile.json)
 
-* **Dados Públicos Oficiais do Banco Central:**
-  * **Sicoob Credijequitinhonha** (CNPJ `71.243.034/0001-55`, código BCB `71243034`, Capelinha-MG, segmento prudencial S5): série trimestral oficial do IF.data (`03/2020` a `06/2026`, 26 trimestres) em [src/ingestion/ifdata_client.py](src/ingestion/ifdata_client.py) e perfil de calibração em [references/credijequitinhonha_calibration_profile.json](references/credijequitinhonha_calibration_profile.json).
-  * **Estudo de Quebra Estrutural SNCC (*"A 4.966 é a culpada?"*):** série mensal oficial de AP do SNCC (`dez/22` a `jun/26`, 43 pontos) e benchmarks de Custo de Provisão 12M (`4,20%` em dez/24, `3,50%` em dez/25 e `4,20%` em jun/26) do REF out/2026 em [src/ingestion/ref_client.py](src/ingestion/ref_client.py).
-* **Fallbacks Macroprudenciais Offline:** Quando o ambiente não possui acesso direto à API do Bacen (execução local isolada ou CI), `IFDataClient` e `REFClient` acionam séries determinísticas calibradas para SFN Total, SNCC Consolidado e Cooperativas Singulares.
-* **Base Contratual Sintética Determinística (`seed=42`):** Os contratos individuais (`f_Carteira_Mensal`) e a DRE mensal (`f_DRE_Gerencial`) ao longo de 78 competências (`01/2020` a `06/2026`) são gerados por [src/ingestion/synthetic_generator.py](src/ingestion/synthetic_generator.py) ancorados diretamente às 27 datas-base oficiais do IF.data (porte, PR, RWA, sobras, mix setorial e composição PF/PJ), com cooperados anonimizados e conciliação contábil ao centavo.
+A coleta grava a resposta original e seus hashes em um diretório por execução. Uma falha da fonte interrompe a geração. As ausências de rubricas permanecem identificadas no recorte ou no indicador.
 
----
+## 3. Retrato em junho de 2026
 
-## 3. Retrato Consolidado dos Indicadores (Data-Base `2026-06-30`)
+| Indicador                               | Fonte                    |             Valor |
+| --------------------------------------- | ------------------------ | ----------------: |
+| AP do SNCC                              | REF, gráfico 1.2.2.17    |             8,34% |
+| Custo com provisões do SNCC em 12 meses | REF, gráfico 1.2.3.5     |             4,20% |
+| Carteira ativa da Credijequitinhonha    | IF.data, relatório 16    | R$ 258,12 milhões |
+| AP observado da Credijequitinhonha      | IF.data, relatório 16    |             5,51% |
+| AP da carteira emulada                  | Simulação com semente 42 |             5,81% |
+| CoR líquido da carteira emulada         | Simulação com semente 42 |             3,22% |
 
-Valores apurados diretamente do dataset compilado [dashboard/data/dashboard_data.json](dashboard/data/dashboard_data.json) (`seed=42`, conciliação DRE–Carteira com zero divergências):
-
-| Bloco | Indicador | Valor Consolidado | Referência / Contexto |
-| :--- | :--- | :---: | :--- |
-| **Carteira & Solvência** | Carteira Classificada Ativa | R$ 258,12 milhões | 462 contratos ativos · 7 linhas · 78 competências |
-| **Carteira & Solvência** | Índice de Basileia | `40,63%` | PR R$ 159,37M / RWA R$ 392,26M (folga `+30,13 p.p.` sobre piso Bacen) |
-| **Qualidade de Crédito** | Ativo Problemático (Estágio 3) | `5,81%` (R$ 14,99M) | Over90 `59,18%` · Renegociação `29,69%` · Deterioração `11,12%` |
-| **Qualidade de Crédito** | Estágio 2 (SICR — Alerta Precoce) | `3,73%` (R$ 9,63M) | 20 contratos · PD média `16,50%` · LGD médio `46,39%` |
-| **Provisão & ECL** | Provisão Constituída (PDD) | `5,07%` (R$ 13,09M) | Cobertura ECL `1,000x` · Gap nominal vs. AP `-0,74 p.p.` |
-| **Resultado & Custo** | Cost of Risk (CoR 12M) | `3,22%` | Despesa líquida 12M R$ 8,09M · Sobras 12M R$ 34,12M |
-| **Migração Mensal** | Roll-Rate (`mai/26 -> jun/26`) | 420 estáveis | 18 deteriorações SICR · 1 novo default · 13 curas |
-| **Benchmarking REF** | Estudo SNCC (*"A 4.966 é a culpada?"*) | `4,07% -> 8,34%` | AP já subia ~1 p.p./ano sob Res. 2.682; CoR 12M estável em `4,20%` |
+[Dados compilados do painel](dashboard/data/dashboard_data.json)
 
 ---
 
@@ -54,7 +45,7 @@ O sistema opera com fluxo estritamente unidirecional em três camadas físicas (
 
 ```mermaid
 flowchart LR
-    Ingest["Ingestão (IF.data, REF e Gerador seed=42)"] --> Raw["data/raw/ + manifest_sha256.json"]
+    Ingest["Ingestão (IF.data, REF e Gerador seed=42)"] --> Raw["data/raw/coletas/ + manifest_sha256.json"]
     Raw -->|Auditoria SHA-256| Interim["data/interim/ (Pydantic V2 + Motor 4.966 + Parquet)"]
     Interim -->|read_parquet| Duck["data/processed/radar_4966.duckdb + 6 Marts Parquet"]
     Duck --> Export["dashboard/data/dashboard_data.json (17 blocos)"]
@@ -66,7 +57,7 @@ flowchart LR
 * **Precisão Contábil Estrita:** Manipulação monetária em `Decimal(18, 2)` e taxas probabilísticas em `Decimal(6, 4)` com `ROUND_HALF_UP`, eliminando desvios de ponto flutuante e garantindo conciliação exata entre contratos individuais e balancete DRE.
 * **Contratos de Dados Formais:** Validação rígida com **Pydantic V2** (`ConfigDict(strict=True)`) em todas as dimensões, tabelas fato e séries regulatórias do Banco Central ([src/schemas/](src/schemas/)).
 * **Auditoria Criptográfica de Linhagem:** Manifesto SHA-256 gerado na ingestão bruta e verificado antes da carga Silver, abortando o pipeline diante de qualquer alteração indevida em `data/raw/`.
-* **Motor Regulatório Determinístico:** Regras explícitas de Estágio 1, Estágio 2 (atraso 31–90d, $\Delta \text{Rating} \ge 2$ ou $\text{PD}_{\text{atual}} / \text{PD}_{\text{origem}} \ge 2{,}5$) e Estágio 3 (atraso > 90d, renegociação, rating 10 ou perda objetiva), incluindo 3 contratos limítrofes permanentes para regressão.
+* **Classificador de referência da emulação:** Regras didáticas de Estágio 1, Estágio 2 (atraso de 31 a 90 dias, queda de rating `>= 2` níveis ou `pd_atual / pd_origem >= 2,5`) e Estágio 3 (atraso > 90 dias, renegociação, rating 10 ou perda objetiva), incluindo 3 contratos limítrofes permanentes para regressão.
 * **Engine SQL Colunar Embarcada:** **DuckDB** alimentado por **PyArrow/Parquet** executando janelas móveis de CoR 12M, matriz de migração 3x3, dispersão por linha, ponte DRE-Capital 12M e auditoria de conciliação.
 * **Frontend Nativo Zero-Framework:** Aplicação estática em `dashboard/` com 11 gráficos Chart.js, temas Claro/Escuro via CSS Custom Properties, 5 Lentes de Governança C-Level, 3 Modais Executivos com acessibilidade de teclado (*focus trap*), impressão PDF formatada e Simulador What-If de estresse de AP e LGD.
 * **Qualidade e Entrega Contínua:** Tipagem estrita (`mypy` com plugin Pydantic), lint (`ruff` com `BLE001` contra capturas genéricas de exceção e docstrings Google), suíte `pytest` + `pytest-mock` com cobertura mínima de 80% e deploy automático no GitHub Pages via [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml).
@@ -77,27 +68,23 @@ flowchart LR
 
 O painel em [dashboard/](dashboard/) é organizado em dois escopos alternáveis no topo:
 
-1. **Visão 1 — Panorama Sistêmico Nacional (Bacen):** Seis KPIs macroprudenciais (SFN vs. SNCC vs. Singulares), evolução trimestral IF.data, gráfico combinado CoR 12M x Cobertura ECL (REF), Deep Dive *"A 4.966 é a culpada?"* com marcação da quebra em `jan/25` e tabela trimestral filtrável por segmento e ano.
-2. **Visão 2 — Estudo de Caso Singular (Sicoob Credijequitinhonha):**
-   * **Aba 1 (Posicionamento & Transição 4.966):** KPIs conciliados, painel de transição da Res. 4.966 e escalonamento prudencial da Res. BCB nº 352 (2025–2028), alerta automático de cruzamento `Prov% < AP%`, benchmarking quádruplo com seleção de séries e régua de cobertura ECL.
-   * **Aba 2 (Anatomia ECL, Migração & Linhas):** Evolução mensal por Estágios (Saldo R$ / Share %), decomposição tripartida do AP, tabela quantitativa de ECL por estágio (`EAD`, `PD`, `LGD`), matriz de migração 3x3 (*roll-rate*), raio-X regional/garantias e mapa de quadrantes Expansão 12M x Risco das 7 modalidades.
-   * **Aba 3 (Safras, Ponte DRE & Capital):** Curvas de safra por MOB (`1, 3, 6, 12, 24`) com alternância Gráfico/Heatmap, Ponte Econômico-Financeira 12M (PDD Bruta -> Recuperações -> CoR -> Sobras -> PR) e Simulador What-If interativo com choque de AP (`+0,5%` a `+3,0%`), controle de LGD (`35%` a `70%`) e régua proporcional de Basileia (`0%` a `50%`).
-   * **Recursos Transversais:** Barra de 5 Lentes C-Level (Consolidada, CEO, CRO, CFO, CCO), Modais de Briefing, Matriz de Decisão e Glossário, alternância Tema Claro/Escuro e exportação PDF (relatório completo ou modal isolado).
+1. **Panorama sistêmico.** Gráficos mensais de AP por segmento, quadro de custo com provisões e cobertura do REF, e tabela trimestral de carteira, AP, inadimplência e provisão do IF.data.
+2. **Estudo independente da Credijequitinhonha.** Rubricas públicas no trimestre de calibração e resultados da carteira emulada. As abas incluem estágios, migrações, safras e um simulador com variação de AP de 0 a 3 p.p. e LGD de 35% a 70%. O briefing e a matriz de decisões também identificam o exercício.
 
 ---
 
 ## 6. Mapa da Documentação Técnica
 
-| Documento | Escopo |
-| :--- | :--- |
-| [docs/arquitetura.md](docs/arquitetura.md) | Arquitetura Medallion, fluxo unidirecional, diagrama ER Star Schema, módulos Python, qualidade e CI/CD. |
-| [docs/metodologia_4966.md](docs/metodologia_4966.md) | Regras determinísticas CMN 4.966 / BCB 352, equações matemáticas (ECL, CoR, Roll-Rate, MOB, What-If) e calibração IF.data. |
-| [docs/guia_dashboard.md](docs/guia_dashboard.md) | Guia funcional completo do painel C-Level, interações, acessibilidade, tema/PDF e contrato das 17 chaves do `dashboard_data.json`. |
-| [docs/decisoes_arquiteturais.md](docs/decisoes_arquiteturais.md) | Registro de Decisões Arquiteturais (ADR-001 a ADR-006) com contexto, alternativas e consequências. |
-| [references/data_dictionary.md](references/data_dictionary.md) | Dicionário de dados completo das dimensões, tabelas fato, marts Parquet e estruturas derivadas. |
-| [references/resolucao_4966_summary.md](references/resolucao_4966_summary.md) | Síntese normativa rápida da Resolução CMN nº 4.966 / IFRS 9 e Resolução BCB nº 352. |
-| [spec.md](spec.md) | Especificação técnica e negocial original (PRD) do projeto. |
-| [AGENTS.md](AGENTS.md) | Diretrizes de governança de domínio, personas especializadas e eval gates. |
+| Documento                                                                    | Escopo                                                                                                                             |
+| :--------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
+| [docs/arquitetura.md](docs/arquitetura.md)                                   | Arquitetura Medallion, fluxo unidirecional, diagrama ER Star Schema, módulos Python, qualidade e CI/CD.                            |
+| [docs/metodologia_4966.md](docs/metodologia_4966.md)                         | Regras determinísticas CMN 4.966 / BCB 352, equações matemáticas (ECL, CoR, Roll-Rate, MOB, What-If) e calibração IF.data.         |
+| [docs/guia_dashboard.md](docs/guia_dashboard.md)                             | Guia funcional completo do painel C-Level, interações, acessibilidade, tema/PDF e contrato das 17 chaves do `dashboard_data.json`. |
+| [docs/decisoes_arquiteturais.md](docs/decisoes_arquiteturais.md)             | Registro de Decisões Arquiteturais (ADR-001 a ADR-006) com contexto, alternativas e consequências.                                 |
+| [references/data_dictionary.md](references/data_dictionary.md)               | Dicionário de dados completo das dimensões, tabelas fato, marts Parquet e estruturas derivadas.                                    |
+| [references/resolucao_4966_summary.md](references/resolucao_4966_summary.md) | Síntese normativa rápida da Resolução CMN nº 4.966 / IFRS 9 e Resolução BCB nº 352.                                                |
+| [spec.md](spec.md)                                                           | Especificação técnica e negocial original (PRD) do projeto.                                                                        |
+| [AGENTS.md](AGENTS.md)                                                       | Diretrizes de governança de domínio, personas especializadas e eval gates.                                                         |
 
 ---
 
@@ -161,7 +148,7 @@ Executa o ciclo completo (`Raw -> Interim -> Processed`), audita hashes SHA-256,
 uv run python -m src.pipeline --stage all
 ```
 
-Etapas individuais também podem ser acionadas com `--stage raw`, `--stage interim` ou `--stage processed` (e `--seed 42`). Para compilar diretamente o JSON do painel sem reescrever as camadas intermediárias:
+O estágio all consulta as fontes públicas e usa a mesma coleta na exportação. As etapas também podem ser acionadas com `--stage raw`, `--stage interim` ou `--stage processed` (e `--seed 42`). Para compilar diretamente o JSON do painel sem reescrever as camadas intermediárias:
 
 ```bash
 uv run python -m src.analytics.data_exporter
@@ -176,8 +163,6 @@ uv run python -m http.server 8000 --directory dashboard
 Abra `http://localhost:8000` no navegador.
 
 ### Verificação de Qualidade e Eval Gates
-
-Estado verificado da base de código: **67 testes aprovados** em `pytest`, **95,78% de cobertura** em `src/` (piso configurado de 80%), `ruff` sem apontamentos e `mypy` sem erros nos 23 arquivos-fonte verificados.
 
 ```bash
 # Suíte completa de testes com relatório de cobertura (mínimo 80%)
