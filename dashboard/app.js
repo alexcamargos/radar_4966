@@ -61,6 +61,9 @@ const formatarMult = (valor, casas = 3) => {
   return `${fmtNum(valor, casas)}x`;
 };
 
+const percentual = (proporcao) => proporcao == null ? null : Number(proporcao) * 100;
+const percentualDaBase = (saldo, base) => saldo == null || !(base > 0) ? null : (saldo / base) * 100;
+
 const formatarTrimestre = (isoDate) => {
   const dt = new Date(`${isoDate}T00:00:00`);
   const m = dt.getMonth() + 1;
@@ -175,6 +178,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       throw new Error(`Erro HTTP ao carregar dados: ${resposta.status}`);
     }
     dadosGlobais = await resposta.json();
+    if (dadosGlobais.metadata?.versao_dados !== 2) {
+      throw new Error('Dataset incompatível. Gere uma nova coleta do BCB.');
+    }
     inicializarDashboard(dadosGlobais);
   } catch (erro) {
     console.error('Falha ao carregar dashboard_data.json:', erro);
@@ -301,34 +307,36 @@ function atualizarCabecalhoPorModo(dados) {
   const elSecLabel = document.getElementById('meta-secondary-label');
   const elSecVal = document.getElementById('meta-secondary-value');
 
-  const dtFech = new Date(`${dados.metadata.competencia_mais_recente}T00:00:00`);
+  const competencia = estadoUI.modo === 'macro'
+    ? dados.metadata.competencia_ref
+    : dados.metadata.competencia_mais_recente;
+  const dtFech = new Date(`${competencia}T00:00:00`);
   const mesAno = dtFech.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '').toUpperCase();
   if (elMetaComp) elMetaComp.textContent = mesAno;
 
   if (estadoUI.modo === 'macro') {
-    const snccReg = (dados.benchmarking_ifdata || []).filter((i) => i.segmento_analise === 'SNCC Consolidado');
-    const ultSNCC = snccReg[snccReg.length - 1] || {};
+    const ultSNCC = dados.estudo_impacto_4966_sncc.serie_mensal_ap.at(-1);
 
     if (headerTitle) headerTitle.textContent = 'Radar 4966 — Panorama Sistêmico Nacional';
     if (headerSubtitle) {
       headerSubtitle.textContent =
-        'Inteligência Macroprudencial de Crédito | SFN, Grandes Bancos e Sistema Cooperativo (SNCC) | Séries Oficiais Bacen 2020 a 06/2026';
+        'Crédito, ativos problemáticos e provisões nos dados oficiais do Banco Central';
     }
     if (badgeMode) {
       badgeMode.textContent = 'Visão 1: Panorama Sistêmico Bacen';
       badgeMode.className = 'brand-badge';
     }
-    if (elPrimLabel) elPrimLabel.textContent = 'Carteira SNCC';
-    if (elPrimVal) elPrimVal.textContent = formatarBilhoes(ultSNCC.carteira_total_bacen);
+    if (elPrimLabel) elPrimLabel.textContent = 'AP SNCC · REF';
+    if (elPrimVal) elPrimVal.textContent = formatarPct(ultSNCC.taxa_ap_sncc);
     if (elSecLabel) elSecLabel.textContent = 'Fonte';
     if (elSecVal) {
-      elSecVal.textContent = '100% Séries Oficiais Bacen';
+      elSecVal.textContent = 'IF.data e REF';
       elSecVal.className = 'meta-success';
     }
   } else {
     const kpis = dados.kpis_topo;
     const cap = dados.simulador_capital_base;
-    const folga = Number(cap.indice_capital_atual_pct) - 10.5;
+    const folga = Number(cap.indice_capital_atual_pct) - Number(cap.referencia_capital_pct);
 
     if (headerTitle) headerTitle.textContent = 'Radar 4966 — Estudo de Caso: Sicoob Credijequitinhonha';
     if (headerSubtitle) {
@@ -336,12 +344,12 @@ function atualizarCabecalhoPorModo(dados) {
         'Gestão de Risco de Crédito, ECL e Capital Regulatório | Resolução CMN nº 4.966 e Resolução BCB nº 352 | Capelinha - MG';
     }
     if (badgeMode) {
-      badgeMode.textContent = 'Visão 2: Estudo de Caso Singular (PoC)';
+      badgeMode.textContent = 'Visão 2 · Carteira emulada';
       badgeMode.className = 'brand-badge highlight';
     }
-    if (elPrimLabel) elPrimLabel.textContent = 'Carteira Conciliada';
+    if (elPrimLabel) elPrimLabel.textContent = 'Carteira emulada';
     if (elPrimVal) elPrimVal.textContent = formatarMilhoes(kpis.carteira_ativa);
-    if (elSecLabel) elSecLabel.textContent = 'Basileia';
+    if (elSecLabel) elSecLabel.textContent = 'Basileia no cenário';
     if (elSecVal) {
       elSecVal.textContent = `${formatarPct(cap.indice_capital_atual_pct)} (${formatarPP(folga)})`;
       elSecVal.className = 'meta-success';
@@ -466,31 +474,18 @@ function configurarLenteExecutiva(dados) {
 }
 
 function atualizarLenteExecutiva(dados) {
-  const el = document.getElementById('role-lens-brief');
-  if (!el) return;
-
   const kpis = dados.kpis_topo;
-  const ponte = dados.ponte_dre_capital_12m || {};
-  const mig = (dados.matriz_migracao_estagios && dados.matriz_migracao_estagios.resumo) || {};
-  const est2 = (dados.resumo_ecl_por_estagio || []).find((e) => e.estagio === 2) || {};
-  const snccReg = (dados.benchmarking_ifdata || []).filter((i) => i.segmento_analise === 'SNCC Consolidado');
-  const apSNCC = snccReg.length ? Number(snccReg[snccReg.length - 1].percentual_ap_ifdata) * 100 : 5.68;
-  const deltaSNCC = Number(kpis.taxa_ativo_problematico_pct) - apSNCC;
-
-  const linhas = [...(dados.dispersao_linhas || [])].sort(
-    (a, b) => Number(b.taxa_risco_linha) - Number(a.taxa_risco_linha)
-  );
-  const linhaMaiorRisco = linhas[0] || { nome_linha: 'Carteira', taxa_risco_linha: 0 };
-
+  const ponte = dados.ponte_dre_capital_12m;
+  const est2 = dados.resumo_ecl_por_estagio.find((e) => e.estagio === 2);
+  const mig = dados.matriz_migracao_estagios.resumo;
   const textos = {
-    geral: `<strong>Agenda Integrada do Comitê:</strong> Carteira conciliada em <strong>${formatarMoeda(kpis.carteira_ativa)}</strong>, AP em <strong>${formatarPct(kpis.taxa_ativo_problematico_pct)}</strong> (${formatarPP(deltaSNCC)} vs. SNCC), cobertura integral de ECL (<strong>${formatarMult(kpis.indice_cobertura_ecl)}</strong>), CoR 12M de <strong>${formatarPct(kpis.percentual_cor_12m)}</strong> e Basileia confortável em <strong>${formatarPct(ponte.indice_basileia_pct)}</strong>.`,
-    ceo: `<strong>Foco CEO e Conselho:</strong> Preservar as sobras acumuladas de <strong>${formatarMoeda(ponte.sobras_liquidas_12m)}</strong> e sustentar a Basileia acima da meta interna de <strong>15,00%</strong> (atual <strong>${formatarPct(ponte.indice_basileia_pct)}</strong>, folga de ${formatarPP(ponte.margem_solvencia_pp)}). Reforçar ao Conselho que o avanço setorial do AP é macroeconômico, não causado pela Res. 4.966.`,
-    cro: `<strong>Foco CRO (Riscos):</strong> Monitorar os <strong>${est2.qtd_contratos || 0} contratos em Estágio 2 (SICR)</strong> (${formatarMoeda(est2.saldo_devedor)}, PD média ${formatarPct(est2.pd_media_ponderada_pct)}). No mês, <strong>${mig.deterioracao_sicr_contratos || 0} contratos</strong> migraram S1→S2 (${formatarMoeda(mig.deterioracao_sicr_saldo)}) enquanto <strong>${mig.cura_contratos || 0}</strong> curaram para S1 (${formatarMoeda(mig.cura_saldo)}).`,
-    cfo: `<strong>Foco CFO (DRE e Capital):</strong> Despesa bruta PDD 12M de <strong>${formatarMoeda(ponte.despesa_bruta_pdd_12m)}</strong> mitigada por <strong>${formatarMoeda(ponte.recuperacao_credito_12m)}</strong> em recuperações, fechando em CoR líquido de <strong>${formatarPct(kpis.percentual_cor_12m)}</strong>. Acompanhar o escalonamento do ajuste inicial de <strong>${formatarMilhoes(dados.perfil_institucional?.transicao_resolucao_cmn_4966?.ajuste_balanco_abertura_brl || 3210000, 2)}</strong> no PR sob a Res. BCB 352.`,
-    cco: `<strong>Foco CCO (Comercial):</strong> Atuar na recuperação dos <strong>${formatarMoeda(kpis.saldo_over90)}</strong> em Over90 (<strong>${formatarPct(kpis.percentual_over90_no_ap_pct)}</strong> do AP) e reprecificar modalidades de maior provisão como <strong>${linhaMaiorRisco.nome_linha}</strong> (${formatarPct(linhaMaiorRisco.taxa_risco_linha)}), priorizando novas concessões com alienação fiduciária e penhor.`,
+    geral: `A carteira emulada soma ${formatarMoeda(kpis.carteira_ativa)}, com AP de ${formatarPct(kpis.taxa_ativo_problematico_pct)} e custo de risco líquido de ${formatarPct(kpis.percentual_cor_12m)}.`,
+    ceo: `Na simulação, as sobras em 12 meses somam ${formatarMoeda(ponte.sobras_liquidas_12m)}. O simulador mantém o RWA total constante para mostrar a sensibilidade do índice de capital.`,
+    cro: `O modelo tem ${est2?.qtd_contratos ?? 0} operações no estágio 2. Entre os contratos presentes nos dois meses, ${mig.deterioracao_sicr_contratos} passaram do estágio 1 ao 2.`,
+    cfo: `A DRE emulada tem ${formatarMoeda(ponte.despesa_bruta_pdd_12m)} de despesa bruta e ${formatarMoeda(ponte.recuperacao_credito_12m)} de recuperações em 12 meses.`,
+    cco: `Na carteira emulada, ${formatarMoeda(kpis.saldo_over90)} estão em operações com atraso superior a 90 dias.`,
   };
-
-  el.innerHTML = textos[estadoUI.lente] || textos.geral;
+  setText('role-lens-brief', textos[estadoUI.lente] ?? textos.geral);
 }
 
 // ============================================================================
@@ -498,198 +493,104 @@ function atualizarLenteExecutiva(dados) {
 // ============================================================================
 
 function renderizarVisaoMacro(dados) {
-  const ifdata = dados.benchmarking_ifdata || [];
-  const refData = dados.benchmarking_ref || [];
+  const ifdata = dados.benchmarking_ifdata;
+  const dataIF = dados.metadata.competencia_ifdata;
+  const carteira = ifdata.find((i) => i.segmento_analise === 'Universo IF.data' && i.data_trimestre === dataIF);
+  const singulares = ifdata.find((i) => i.segmento_analise === 'Cooperativas Singulares' && i.data_trimestre === dataIF);
+  const estudo = dados.estudo_impacto_4966_sncc;
+  const apREF = estudo.serie_mensal_ap.at(-1);
+  const refs = dados.benchmarking_ref;
+  const refSNCC = refs.filter((r) => r.segmento === 'SNCC').at(-1);
+  const refSFN = refs.find((r) => r.segmento === 'SFN' && r.data_semestre === refSNCC.data_semestre);
+  const anteriores = ifdata.filter((i) =>
+    i.data_trimestre.slice(0, 4) === String(Number(dataIF.slice(0, 4)) - 1)
+    && i.data_trimestre.slice(4) === dataIF.slice(4)
+  );
+  const variacaoAnual = (item) => {
+    const base = anteriores.find((a) => a.segmento_analise === item?.segmento_analise);
+    return base?.carteira_total_bacen
+      ? (item.carteira_total_bacen / base.carteira_total_bacen - 1) * 100 : null;
+  };
+  const refData = formatarMesAnoCurto(refSNCC.data_semestre);
+  const apS1 = apREF.segmentos_ap_pct['Privados S1'];
+  const apSNCC = apREF.taxa_ap_sncc;
 
-  const sfnList = ifdata.filter((i) => i.segmento_analise === 'SFN Total');
-  const snccList = ifdata.filter((i) => i.segmento_analise === 'SNCC Consolidado');
-  const singList = ifdata.filter((i) => i.segmento_analise === 'Cooperativas Singulares');
-
-  const ultSFN = sfnList[sfnList.length - 1] || {};
-  const ultSNCC = snccList[snccList.length - 1] || {};
-  const ultSing = singList[singList.length - 1] || {};
-
-  // Base 5 anos antes (20 trimestres atrás) para cálculo dinâmico de expansão 5A
-  const baseSFN5A = sfnList[Math.max(0, sfnList.length - 21)] || sfnList[0] || {};
-  const baseSNCC5A = snccList[Math.max(0, snccList.length - 21)] || snccList[0] || {};
-  const crescSFN5A = baseSFN5A.carteira_total_bacen
-    ? ((ultSFN.carteira_total_bacen - baseSFN5A.carteira_total_bacen) / baseSFN5A.carteira_total_bacen) * 100
-    : 0;
-  const crescSNCC5A = baseSNCC5A.carteira_total_bacen
-    ? ((ultSNCC.carteira_total_bacen - baseSNCC5A.carteira_total_bacen) / baseSNCC5A.carteira_total_bacen) * 100
-    : 0;
-
-  const dataRefLabel = ultSFN.data_trimestre ? formatarTrimestre(ultSFN.data_trimestre) : '--';
-  const elIntroDate = document.getElementById('macro-intro-date');
-  if (elIntroDate) elIntroDate.textContent = dataRefLabel;
-
-  // Card 1: Carteira SFN
-  setText('macro-kpi-carteira-sfn', formatarBilhoes(ultSFN.carteira_total_bacen));
-  setText('macro-kpi-sfn-data', dataRefLabel);
-  setText('macro-kpi-sfn-cresc', `+${formatarPct(crescSFN5A, 1)}`);
-
-  // Card 2: Carteira SNCC
-  const shareSNCC = ultSFN.carteira_total_bacen
-    ? (ultSNCC.carteira_total_bacen / ultSFN.carteira_total_bacen) * 100
-    : 0;
-  setText('macro-kpi-carteira-sncc', formatarBilhoes(ultSNCC.carteira_total_bacen));
-  setText('macro-kpi-sncc-share', `Participação no SFN: ${formatarPct(shareSNCC, 1)}`);
-  setText('macro-kpi-sing-cart', formatarBilhoes(ultSing.carteira_total_bacen));
-  setText('macro-kpi-sncc-cresc', `+${formatarPct(crescSNCC5A, 1)}`);
-
-  // Card 3: AP SFN vs SNCC
-  const sfnApPct = Number(ultSFN.percentual_ap_ifdata || 0) * 100;
-  const snccApPct = Number(ultSNCC.percentual_ap_ifdata || 0) * 100;
-  const singApPct = Number(ultSing.percentual_ap_ifdata || 0) * 100;
-  const spreadAP = snccApPct - sfnApPct;
-
-  const elAPComp = document.getElementById('macro-kpi-ap-comparativo');
-  if (elAPComp) {
-    elAPComp.innerHTML = `${formatarPct(sfnApPct)} <span class="kpi-value-vs">vs. ${formatarPct(snccApPct)}</span>`;
-  }
-  setText('macro-kpi-ap-sub', `SFN (${formatarPct(sfnApPct)}) | SNCC (${formatarPct(snccApPct)})`);
-  setText('macro-kpi-ap-sing', formatarPct(singApPct));
-  setText('macro-kpi-ap-spread', formatarPP(spreadAP));
-
-  // Card 4: Over90
-  const over90NoApSFN = ultSFN.ativo_problematico_bacen
-    ? (ultSFN.ap_over90_bacen / ultSFN.ativo_problematico_bacen) * 100
-    : 0;
-  const over90NoApSNCC = ultSNCC.ativo_problematico_bacen
-    ? (ultSNCC.ap_over90_bacen / ultSNCC.ativo_problematico_bacen) * 100
-    : 0;
-  setText('macro-kpi-over90-sfn', formatarBilhoes(ultSFN.ap_over90_bacen));
-  setText('macro-kpi-over90-sub', `${formatarPct(over90NoApSFN, 1)} do AP do SFN Total`);
-  setText('macro-kpi-over90-sncc', `${formatarBilhoes(ultSNCC.ap_over90_bacen)} (${formatarPct(over90NoApSNCC, 1)})`);
-  setText('macro-kpi-over90-sing', formatarBilhoes(ultSing.ap_over90_bacen));
-
-  // Card 5: Provisão
-  const sfnProvPct = Number(ultSFN.percentual_provisao_ifdata || 0) * 100;
-  const snccProvPct = Number(ultSNCC.percentual_provisao_ifdata || 0) * 100;
-  setText('macro-kpi-prov-sfn', formatarBilhoes(ultSFN.provisao_total_bacen));
-  setText('macro-kpi-prov-sub', `Taxa SFN: ${formatarPct(sfnProvPct)} | SNCC: ${formatarPct(snccProvPct)}`);
-  setText('macro-kpi-prov-sncc', formatarBilhoes(ultSNCC.provisao_total_bacen));
-  setText('macro-kpi-prov-sing', formatarBilhoes(ultSing.provisao_total_bacen));
-
-  // Card 6: REF CoR & Cobertura
-  const ultRefSFN = refData.filter((r) => r.segmento === 'SFN').slice(-1)[0] || {};
-  const ultRefSNCC = refData.filter((r) => r.segmento === 'SNCC').slice(-1)[0] || {};
-  const corSFN = Number(ultRefSFN.custo_credito_12m_percentual || 0) * 100;
-  const corSNCC = Number(ultRefSNCC.custo_credito_12m_percentual || 0) * 100;
-  const cobSFN = Number(ultRefSFN.indice_cobertura_perda_esperada || 0);
-  const cobSNCC = Number(ultRefSNCC.indice_cobertura_perda_esperada || 0);
-
-  const elCoRRef = document.getElementById('macro-kpi-cor-ref');
-  if (elCoRRef) {
-    elCoRRef.innerHTML = `${formatarPct(corSFN)} <span class="kpi-value-vs">vs. ${formatarPct(corSNCC)}</span>`;
-  }
-  setText('macro-kpi-cor-sub', `CoR 12M: SFN ${formatarPct(corSFN)} | SNCC ${formatarPct(corSNCC)}`);
-  setText('macro-kpi-cob-sncc', formatarMult(cobSNCC));
-  setText('macro-kpi-cob-sfn', formatarMult(cobSFN));
-
-  const elRefInsight = document.getElementById('macro-insight-ref');
-  if (elRefInsight) {
-    elRefInsight.textContent = `O índice de cobertura de perda esperada do SNCC atingiu ${formatarMult(cobSNCC)} (provisão acima da ECL modelada), enquanto o SFN operou em ${formatarMult(cobSFN)}, com Custo do Crédito 12M de ${formatarPct(corSNCC)} no cooperativismo frente a ${formatarPct(corSFN)} no SFN.`;
-  }
+  setText('macro-intro-date', `IF.data ${formatarTrimestre(dataIF)} · REF ${formatarMesAnoCurto(apREF.data_competencia)}`);
+  setText('macro-kpi-carteira-sfn', formatarBilhoes(carteira?.carteira_total_bacen));
+  setText('macro-kpi-sfn-data', formatarTrimestre(dataIF));
+  setText('macro-kpi-sfn-cresc', formatarPct(variacaoAnual(carteira), 1));
+  setText('macro-kpi-carteira-sncc', formatarBilhoes(singulares?.carteira_total_bacen));
+  setText('macro-kpi-sncc-share', `Participação no universo IF.data · ${formatarPct(
+    percentualDaBase(singulares?.carteira_total_bacen, carteira?.carteira_total_bacen), 1
+  )}`);
+  setText('macro-kpi-sncc-cresc', formatarPct(variacaoAnual(singulares), 1));
+  setText('macro-kpi-ap-comparativo', `${formatarPct(apSNCC)} / ${formatarPct(apS1)}`);
+  setText('macro-kpi-ap-sub', `SNCC / privados S1 · ${formatarMesAnoCurto(apREF.data_competencia)}`);
+  setText('macro-kpi-ap-sing', formatarPct(percentual(singulares?.percentual_ap_ifdata)));
+  setText('macro-kpi-ap-spread', formatarPP(apS1 == null ? null : apSNCC - apS1));
+  setText('macro-kpi-over90-sfn', formatarBilhoes(carteira?.ap_over90_bacen));
+  setText('macro-kpi-over90-sub', `${formatarPct(
+    percentualDaBase(carteira?.ap_over90_bacen, carteira?.carteira_risco_bacen)
+  )} da carteira com rubricas de risco publicadas`);
+  setText('macro-kpi-over90-sing', formatarBilhoes(singulares?.ap_over90_bacen));
+  setText('macro-kpi-prov-sfn', formatarPct(percentual(refSFN?.taxa_provisao_constituida)));
+  setText('macro-kpi-prov-sub', `Provisão constituída sobre a carteira no REF · ${refData}`);
+  setText('macro-kpi-prov-sncc', formatarPct(percentual(refSNCC.taxa_provisao_constituida)));
+  setText('macro-kpi-cor-ref', `${formatarPct(percentual(refSFN?.custo_credito_12m_percentual))} / ${formatarPct(percentual(refSNCC.custo_credito_12m_percentual))}`);
+  setText('macro-kpi-cor-sub', `SFN / SNCC · 12 meses até ${refData}`);
+  setText('macro-kpi-cob-sncc', formatarMult(refSNCC.indice_cobertura_perda_esperada, 2));
+  setText('macro-kpi-cob-sfn', formatarMult(refSFN?.indice_cobertura_perda_esperada, 2));
+  setText('macro-insight-ref', `Em ${refData}, a provisão constituída equivalia a ${formatarMult(
+    refSNCC.indice_cobertura_perda_esperada, 2
+  )} da perda esperada estimada pelo BCB para o SNCC.`);
 
   renderizarGraficoMacroHistorico(dados);
   renderizarGraficoMacroREF(dados);
-  renderizarEstudoQuebra4966(dados.estudo_impacto_4966_sncc);
+  renderizarEstudoQuebra4966(estudo);
   preencherTabelaMacroBacen(ifdata);
 }
 
 function renderizarGraficoMacroHistorico(dados) {
   const canvas = document.getElementById('chart-macro-historico');
   if (!canvas) return;
-  const ifdata = dados.benchmarking_ifdata || [];
-  const sfnList = ifdata.filter((i) => i.segmento_analise === 'SFN Total');
-  const snccList = ifdata.filter((i) => i.segmento_analise === 'SNCC Consolidado');
-  const singList = ifdata.filter((i) => i.segmento_analise === 'Cooperativas Singulares');
+  const pontos = dados.estudo_impacto_4966_sncc.serie_mensal_ap;
   const t = obterTemaGrafico();
-
-  const labels = sfnList.map((item) => formatarTrimestre(item.data_trimestre));
-
+  const cores = {
+    SNCC: CORES.verde,
+    'Privados S1': CORES.azul,
+    Públicos: CORES.laranja,
+    'Demais privados': CORES.roxo,
+    Digitais: CORES.ciano,
+  };
   if (charts.macroHistorico) charts.macroHistorico.destroy();
 
   charts.macroHistorico = new Chart(canvas, {
     type: 'line',
     data: {
-      labels,
-      datasets: [
-        {
-          label: 'SFN Total — AP (%)',
-          data: sfnList.map((i) => Number((Number(i.percentual_ap_ifdata) * 100).toFixed(2))),
-          borderColor: CORES.vermelho,
-          backgroundColor: CORES.vermelho,
-          borderWidth: 2.5,
-          tension: 0.2,
-          pointRadius: 2.5,
-        },
-        {
-          label: 'SNCC — AP (%)',
-          data: snccList.map((i) => Number((Number(i.percentual_ap_ifdata) * 100).toFixed(2))),
-          borderColor: CORES.verde,
-          backgroundColor: CORES.verde,
-          borderWidth: 2.5,
-          tension: 0.2,
-          pointRadius: 2.5,
-        },
-        {
-          label: 'Singulares — AP (%)',
-          data: singList.map((i) => Number((Number(i.percentual_ap_ifdata) * 100).toFixed(2))),
-          borderColor: CORES.ciano,
-          backgroundColor: CORES.ciano,
-          borderWidth: 1.8,
-          borderDash: [4, 4],
-          tension: 0.2,
-          pointRadius: 0,
-        },
-        {
-          label: 'SFN — Provisão (%)',
-          data: sfnList.map((i) => Number((Number(i.percentual_provisao_ifdata) * 100).toFixed(2))),
-          borderColor: CORES.vermelhoClaro,
-          backgroundColor: CORES.vermelhoClaro,
-          borderDash: [6, 4],
-          borderWidth: 1.8,
-          tension: 0.2,
-          pointRadius: 0,
-        },
-        {
-          label: 'SNCC — Provisão (%)',
-          data: snccList.map((i) => Number((Number(i.percentual_provisao_ifdata) * 100).toFixed(2))),
-          borderColor: CORES.verdeClaro,
-          backgroundColor: CORES.verdeClaro,
-          borderDash: [6, 4],
-          borderWidth: 1.8,
-          tension: 0.2,
-          pointRadius: 0,
-        },
-      ],
+      labels: pontos.map((p) => p.mes_ano),
+      datasets: Object.entries(cores).map(([segmento, cor]) => ({
+        label: segmento,
+        data: pontos.map((p) => p.segmentos_ap_pct[segmento]),
+        borderColor: cor,
+        backgroundColor: cor,
+        borderWidth: 2,
+        pointRadius: 0,
+      })),
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
       interaction: { mode: 'index', intersect: false },
       scales: {
-        y: {
-          grid: { color: t.grid },
-          ticks: { color: t.muted, callback: (v) => `${fmtNum(v, 1)}%` },
-        },
-        x: {
-          grid: { display: false },
-          ticks: { color: t.muted, maxRotation: 45, autoSkip: true, maxTicksLimit: 10 },
-        },
+        y: { grid: { color: t.grid }, ticks: { color: t.muted, callback: (v) => formatarPct(v, 1) } },
+        x: { grid: { display: false }, ticks: { color: t.muted, maxTicksLimit: 10 } },
       },
       plugins: {
         legend: {
           position: 'top',
           labels: { color: t.text, font: { size: 11 }, usePointStyle: true, boxWidth: 10 },
         },
-        tooltip: {
-          callbacks: {
-            label: (ctx) => ` ${ctx.dataset.label}: ${formatarPct(ctx.parsed.y)}`,
-          },
-        },
+        tooltip: { callbacks: { label: (c) => `${c.dataset.label} · ${formatarPct(c.parsed.y)}` } },
       },
     },
   });
@@ -717,15 +618,15 @@ function renderizarGraficoMacroREF(dados) {
       labels,
       datasets: [
         {
-          label: 'CoR 12M — SFN (%)',
-          data: sfnRef.map((r) => Number((Number(r.custo_credito_12m_percentual) * 100).toFixed(2))),
+          label: 'Custo com provisões — SFN (%)',
+          data: sfnRef.map((r) => percentual(r.custo_credito_12m_percentual)),
           backgroundColor: 'rgba(239, 68, 68, 0.72)',
           borderRadius: 3,
           yAxisID: 'y',
         },
         {
-          label: 'CoR 12M — SNCC (%)',
-          data: snccRef.map((r) => Number((Number(r.custo_credito_12m_percentual) * 100).toFixed(2))),
+          label: 'Custo com provisões — SNCC (%)',
+          data: snccRef.map((r) => percentual(r.custo_credito_12m_percentual)),
           backgroundColor: 'rgba(16, 185, 129, 0.72)',
           borderRadius: 3,
           yAxisID: 'y',
@@ -733,7 +634,7 @@ function renderizarGraficoMacroREF(dados) {
         {
           type: 'line',
           label: 'Cobertura ECL — SNCC (x)',
-          data: snccRef.map((r) => Number(Number(r.indice_cobertura_perda_esperada).toFixed(3))),
+          data: snccRef.map((r) => r.indice_cobertura_perda_esperada),
           borderColor: CORES.azul,
           backgroundColor: CORES.azul,
           borderWidth: 2.5,
@@ -743,7 +644,7 @@ function renderizarGraficoMacroREF(dados) {
         {
           type: 'line',
           label: 'Cobertura ECL — SFN (x)',
-          data: sfnRef.map((r) => Number(Number(r.indice_cobertura_perda_esperada).toFixed(3))),
+          data: sfnRef.map((r) => r.indice_cobertura_perda_esperada),
           borderColor: CORES.amarelo,
           backgroundColor: CORES.amarelo,
           borderWidth: 2,
@@ -762,10 +663,9 @@ function renderizarGraficoMacroREF(dados) {
           type: 'linear',
           position: 'left',
           min: 0,
-          max: 6,
           grid: { color: t.grid },
           ticks: { color: t.muted, callback: (v) => `${fmtNum(v, 1)}%` },
-          title: { display: true, text: 'Custo do Crédito (% a.a.)', color: t.muted },
+          title: { display: true, text: 'Despesa com provisões / carteira média (%)', color: t.muted },
         },
         y1: {
           type: 'linear',
@@ -804,13 +704,15 @@ function renderizarGraficoMacroREF(dados) {
 function configurarFiltrosTabelaMacro(dados) {
   const selSeg = document.getElementById('filter-macro-segmento');
   const selAno = document.getElementById('filter-macro-ano');
-
+  if (selAno) {
+    const anos = [...new Set(dados.benchmarking_ifdata.map((i) => i.data_trimestre.slice(0, 4)))];
+    for (const ano of anos.reverse()) selAno.add(new Option(ano, ano));
+  }
   const atualizar = () => {
-    estadoUI.filtroSegMacro = selSeg ? selSeg.value : 'todos';
-    estadoUI.filtroAnoMacro = selAno ? selAno.value : 'todos';
-    preencherTabelaMacroBacen(dados.benchmarking_ifdata || []);
+    estadoUI.filtroSegMacro = selSeg?.value ?? 'todos';
+    estadoUI.filtroAnoMacro = selAno?.value ?? 'todos';
+    preencherTabelaMacroBacen(dados.benchmarking_ifdata);
   };
-
   selSeg?.addEventListener('change', atualizar);
   selAno?.addEventListener('change', atualizar);
 }
@@ -818,66 +720,39 @@ function configurarFiltrosTabelaMacro(dados) {
 function preencherTabelaMacroBacen(ifdata) {
   const tbody = document.getElementById('tbody-macro-bacen');
   if (!tbody) return;
-
-  const segmentosValidos = ['SFN Total', 'SNCC Consolidado', 'Cooperativas Singulares'];
-  let filtrados = ifdata.filter((item) => segmentosValidos.includes(item.segmento_analise));
-
-  if (estadoUI.filtroSegMacro !== 'todos') {
-    filtrados = filtrados.filter((item) => item.segmento_analise === estadoUI.filtroSegMacro);
+  const recortes = ['Universo IF.data', 'Cooperativas Singulares'];
+  const linhas = ifdata
+    .filter((i) => recortes.includes(i.segmento_analise))
+    .filter((i) => estadoUI.filtroSegMacro === 'todos' || i.segmento_analise === estadoUI.filtroSegMacro)
+    .filter((i) => estadoUI.filtroAnoMacro === 'todos' || i.data_trimestre.startsWith(estadoUI.filtroAnoMacro))
+    .sort((a, b) => b.data_trimestre.localeCompare(a.data_trimestre))
+    .slice(0, 16);
+  tbody.replaceChildren();
+  for (const row of linhas) {
+    const tr = tbody.insertRow();
+    const campos = [
+      formatarTrimestre(row.data_trimestre),
+      row.segmento_analise,
+      formatarBilhoes(row.carteira_total_bacen),
+      formatarBilhoes(row.ativo_problematico_bacen),
+      formatarPct(percentual(row.percentual_ap_ifdata)),
+      formatarBilhoes(row.ap_over90_bacen),
+      formatarPct(percentualDaBase(row.ap_over90_bacen, row.ativo_problematico_bacen)),
+      formatarBilhoes(row.provisao_total_bacen),
+      formatarPct(percentual(row.percentual_provisao_ifdata)),
+    ];
+    campos.forEach((campo, i) => {
+      const celula = tr.insertCell();
+      celula.textContent = campo;
+      if (i >= 2) celula.classList.add('num-col');
+    });
   }
-
-  if (estadoUI.filtroAnoMacro !== 'todos') {
-    if (estadoUI.filtroAnoMacro === '2020-2022') {
-      filtrados = filtrados.filter((item) => {
-        const ano = Number(item.data_trimestre.slice(0, 4));
-        return ano >= 2020 && ano <= 2022;
-      });
-    } else {
-      filtrados = filtrados.filter((item) => item.data_trimestre.startsWith(estadoUI.filtroAnoMacro));
-    }
+  if (!linhas.length) {
+    const celula = tbody.insertRow().insertCell();
+    celula.colSpan = 9;
+    celula.textContent = 'Sem observações para esse recorte.';
   }
-
-  const ordenados = [...filtrados].sort((a, b) => {
-    if (a.data_trimestre !== b.data_trimestre) return b.data_trimestre.localeCompare(a.data_trimestre);
-    return a.segmento_analise.localeCompare(b.segmento_analise);
-  });
-
-  const limite = estadoUI.filtroAnoMacro === 'todos' ? 24 : 36;
-  const linhas = ordenados.slice(0, limite);
-
-  tbody.innerHTML = linhas
-    .map((row) => {
-      const triLabel = formatarTrimestre(row.data_trimestre);
-      let badgeClass = 'sfn';
-      if (row.segmento_analise === 'SNCC Consolidado') badgeClass = 'sncc';
-      if (row.segmento_analise === 'Cooperativas Singulares') badgeClass = 'sing';
-
-      const apPct = Number(row.percentual_ap_ifdata) * 100;
-      const provPct = Number(row.percentual_provisao_ifdata) * 100;
-      const over90NoAp = row.ativo_problematico_bacen
-        ? (Number(row.ap_over90_bacen) / Number(row.ativo_problematico_bacen)) * 100
-        : 0;
-
-      return `
-        <tr>
-          <td><strong>${triLabel}</strong></td>
-          <td><span class="macro-segment-badge ${badgeClass}">${row.segmento_analise}</span></td>
-          <td class="num-col">${formatarBilhoes(row.carteira_total_bacen)}</td>
-          <td class="num-col">${formatarBilhoes(row.ativo_problematico_bacen)}</td>
-          <td class="num-col"><strong>${formatarPct(apPct)}</strong></td>
-          <td class="num-col">${formatarBilhoes(row.ap_over90_bacen)}</td>
-          <td class="num-col">${formatarPct(over90NoAp, 1)}</td>
-          <td class="num-col">${formatarBilhoes(row.provisao_total_bacen)}</td>
-          <td class="num-col"><strong>${formatarPct(provPct)}</strong></td>
-        </tr>
-      `;
-    })
-    .join('');
 }
-
-// ============================================================================
-// Deep Dive: "A 4.966 é a culpada?" (Legenda Corrigida)
-// ============================================================================
 
 function renderizarEstudoQuebra4966(estudo) {
   if (!estudo) return;
@@ -889,13 +764,23 @@ function renderizarEstudoQuebra4966(estudo) {
   setText('deepdive-subtitle', estudo.subtitulo);
   const elFoot = document.getElementById('deepdive-footnote');
   if (elFoot && estudo.fonte) {
-    elFoot.innerHTML = `<strong>Fonte:</strong> ${estudo.fonte} ${estudo.nota_metodologica || ''}`;
+    elFoot.textContent = `${estudo.fonte} ${estudo.nota_metodologica}`;
+    const link = document.createElement('a');
+    link.href = estudo.fonte_url;
+    link.textContent = 'Baixar o anexo oficial';
+    elFoot.append(' ', link);
   }
 
-  const custos = estudo.custos_provisao_periodos || [];
-  if (custos[0]) setText('kpi-cor-dez24', formatarPct(custos[0].custo_provisao_pct, 2));
-  if (custos[1]) setText('kpi-cor-dez25', formatarPct(custos[1].custo_provisao_pct, 2));
-  if (custos[2]) setText('kpi-cor-jun26', formatarPct(custos[2].custo_provisao_pct, 2));
+  const custos = estudo.custos_provisao_periodos;
+  document.querySelectorAll('.deepdive-kpi-box').forEach((card, i) => {
+    const custo = custos[i];
+    card.hidden = !custo;
+    if (!custo) return;
+    card.querySelector('.deepdive-kpi-value').textContent = formatarPct(custo.custo_provisao_pct);
+    card.querySelector('.deepdive-kpi-period').textContent = custo.periodo_referencia;
+    card.querySelector('.deepdive-kpi-regime').textContent = custo.descricao;
+  });
+  setText('deepdive-sintese', estudo.frase_sintese);
 
   const serie = estudo.serie_mensal_ap || [];
   const labels = serie.map((p) => p.mes_ano);
@@ -1010,8 +895,7 @@ function renderizarEstudoQuebra4966(estudo) {
       interaction: { mode: 'index', intersect: false },
       scales: {
         y: {
-          min: 3.5,
-          max: 9.2,
+          grace: '5%',
           grid: { color: t.grid },
           ticks: { color: t.muted, callback: (v) => `${fmtNum(v, 1)}%`, stepSize: 1 },
         },
@@ -1050,145 +934,73 @@ function renderizarEstudoQuebra4966(estudo) {
 function preencherMetadadosEKpisSingular(dados) {
   const kpis = dados.kpis_topo;
   const cap = dados.simulador_capital_base;
-  const porte = (dados.perfil_institucional && dados.perfil_institucional.porte_financeiro_recente) || {};
-  const ifdata = dados.benchmarking_ifdata || [];
-  const refData = dados.benchmarking_ref || [];
-
-  const ultSNCC = ifdata.filter((b) => b.segmento_analise === 'SNCC Consolidado').slice(-1)[0] || {};
-  const ultSing = ifdata.filter((b) => b.segmento_analise === 'Cooperativas Singulares').slice(-1)[0] || {};
-  const ultSFN = ifdata.filter((b) => b.segmento_analise === 'SFN Total').slice(-1)[0] || {};
-  const ultRefSNCC = refData.filter((r) => r.segmento === 'SNCC').slice(-1)[0] || {};
-  const ultRefSFN = refData.filter((r) => r.segmento === 'SFN').slice(-1)[0] || {};
-
-  const mediaSNCC = Number(ultSNCC.percentual_ap_ifdata || 0.0568) * 100;
-  const mediaSing = Number(ultSing.percentual_ap_ifdata || 0.0548) * 100;
-  const mediaSFN = Number(ultSFN.percentual_ap_ifdata || 0.0664) * 100;
-  const corSNCCRef = Number(ultRefSNCC.custo_credito_12m_percentual || 0.038) * 100;
-  const cobSNCC = Number(ultRefSNCC.indice_cobertura_perda_esperada || 1.035);
-  const cobSFN = Number(ultRefSFN.indice_cobertura_perda_esperada || 0.98);
-
-  // Card 1: Carteira Conciliada
-  setText('kpi-carteira-valor', formatarMoeda(kpis.carteira_ativa));
-  setText('kpi-carteira-sub', `Saldo Contábil DRE: ${formatarMoeda(kpis.carteira_ativa)}`);
-  setText('kpi-carteira-media', formatarMilhoes(kpis.media_carteira_12m));
-  setText('kpi-carteira-ativo', formatarMilhoes(porte.ativo_total_brl || 881780000));
-
-  // Card 2: AP com status dinâmico coerente
-  const apSingular = Number(kpis.taxa_ativo_problematico_pct);
-  const deltaSNCC = apSingular - mediaSNCC;
-  setText('kpi-ap-valor', formatarPct(apSingular));
-  setText('kpi-ap-sub', `Saldo em Risco: ${formatarMoeda(kpis.saldo_ativo_problematico)}`);
-  setText('kpi-ap-singulares', formatarPct(mediaSing));
-  setText('kpi-ap-sfn', formatarPct(mediaSFN));
-
-  const elApTag = document.getElementById('kpi-ap-tag');
-  const elApInd = document.getElementById('kpi-ap-indicator');
-  const elApStatus = document.getElementById('kpi-ap-status-text');
-  if (elApTag) {
-    elApTag.textContent = `SNCC: ${formatarPct(mediaSNCC)} (${formatarPP(deltaSNCC)})`;
-    elApTag.className = deltaSNCC > 1.0 ? 'kpi-badge danger' : deltaSNCC > 0.3 ? 'kpi-badge warning' : 'kpi-badge info';
-  }
-  if (elApInd && elApStatus) {
-    if (deltaSNCC > 1.0) {
-      elApInd.className = 'status-indicator danger';
-      elApStatus.textContent = 'Exposição acima da média do SNCC';
-    } else if (deltaSNCC > 0.3) {
-      elApInd.className = 'status-indicator warning';
-      elApStatus.textContent = 'Ligeiramente acima da média SNCC';
-    } else {
-      elApInd.className = 'status-indicator success';
-      elApStatus.textContent = `Em linha com o SNCC e abaixo do SFN (${formatarPct(mediaSFN)})`;
-    }
-  }
-
-  // Card 3: Provisão
-  const gap = Number(kpis.gap_cobertura_pct);
-  setText('kpi-prov-valor', formatarPct(kpis.taxa_provisao_pct));
-  setText('kpi-prov-sub', `Estoque PDD: ${formatarMoeda(kpis.saldo_provisao_constituida)}`);
-  setText('kpi-prov-cobertura', `${formatarMult(kpis.indice_cobertura_ecl)} (Integral)`);
-  setText('kpi-prov-gap', formatarPP(gap));
-  const elGapTag = document.getElementById('kpi-prov-tag');
-  if (elGapTag) {
-    elGapTag.textContent = `Gap: ${formatarPP(gap)}`;
-    elGapTag.className = gap < 0 ? 'kpi-badge warning' : 'kpi-badge success';
-  }
-
-  // Card 4: CoR 12M (comparando com CoR real do REF SNCC!)
-  setText('kpi-cor-valor', formatarPct(kpis.percentual_cor_12m));
-  setText('kpi-cor-sub', `Despesa Líquida 12M: ${formatarMoeda(kpis.despesa_pdd_12m)}`);
-  setText('kpi-cor-media', formatarMilhoes(kpis.media_carteira_12m));
-  setText('kpi-cor-sncc', formatarPct(corSNCCRef));
-  setText(
-    'kpi-cor-status-text',
-    Number(kpis.percentual_cor_12m) < corSNCCRef
-      ? `Abaixo da média SNCC no REF (${formatarPct(corSNCCRef)})`
-      : `Acima da referência SNCC (${formatarPct(corSNCCRef)})`
+  const porte = dados.perfil_institucional?.porte_financeiro_recente || {};
+  const observado = dados.benchmarking_ifdata.find((row) =>
+    row.segmento_analise === 'Sicoob Credijequitinhonha' && row.data_trimestre === kpis.data_base
   );
+  const mercado = dados.benchmarking_ifdata.filter((row) => row.data_trimestre === kpis.data_base);
+  const singulares = mercado.find((row) => row.segmento_analise === 'Cooperativas Singulares');
+  const universo = mercado.find((row) => row.segmento_analise === 'Universo IF.data');
+  const refs = dados.benchmarking_ref.filter((row) => row.data_semestre === kpis.data_base);
+  const refSNCC = refs.find((row) => row.segmento === 'SNCC');
+  const refSFN = refs.find((row) => row.segmento === 'SFN');
 
-  // Card 5: Over90
+  setText('singular-observado-data', formatarTrimestre(kpis.data_base));
+  setText('singular-observado-carteira', formatarMoeda(observado?.carteira_total_bacen));
+  setText('singular-observado-ap', formatarPct(percentual(observado?.percentual_ap_ifdata)));
+  setText('singular-observado-over90', formatarPct(percentualDaBase(
+    observado?.ap_over90_bacen, observado?.carteira_risco_bacen
+  )));
+  setText('singular-observado-provisao', formatarPct(percentual(observado?.percentual_provisao_ifdata)));
+  setText('kpi-carteira-valor', formatarMoeda(kpis.carteira_ativa));
+  setText('kpi-carteira-sub', `Saldo conciliado na DRE emulada · ${formatarMoeda(kpis.carteira_ativa)}`);
+  setText('kpi-carteira-media', formatarMilhoes(kpis.media_carteira_12m));
+  setText('kpi-carteira-ativo', formatarMilhoes(porte.ativo_total_brl));
+  setText('kpi-ap-valor', formatarPct(kpis.taxa_ativo_problematico_pct));
+  setText('kpi-ap-sub', `Exposição simulada · ${formatarMoeda(kpis.saldo_ativo_problematico)}`);
+  setText('kpi-ap-singulares', formatarPct(percentual(singulares?.percentual_ap_ifdata)));
+  setText('kpi-ap-sfn', formatarPct(percentual(universo?.percentual_ap_ifdata)));
+  setText('kpi-ap-tag', 'Carteira emulada');
+  setText('kpi-ap-status-text', 'Comparação descritiva com recortes públicos do IF.data.');
+  setText('kpi-prov-valor', formatarPct(kpis.taxa_provisao_pct));
+  setText('kpi-prov-sub', `Estoque modelado · ${formatarMoeda(kpis.saldo_provisao_constituida)}`);
+  setText('kpi-prov-cobertura', formatarMult(kpis.indice_cobertura_ecl, 2));
+  setText('kpi-prov-gap', formatarPP(kpis.gap_cobertura_pct));
+  setText('kpi-prov-tag', 'Carteira emulada');
+  setText('kpi-prov-status-text', 'A provisão é calculada pela mesma fórmula da ECL do exercício.');
+  setText('kpi-cor-valor', formatarPct(kpis.percentual_cor_12m));
+  setText('kpi-cor-sub', `Despesa líquida emulada em 12 meses · ${formatarMoeda(kpis.despesa_pdd_12m)}`);
+  setText('kpi-cor-media', formatarMilhoes(kpis.media_carteira_12m));
+  setText('kpi-cor-sncc', formatarPct(percentual(refSNCC?.custo_credito_12m_percentual)));
+  setText('kpi-cor-status-text', 'O exercício usa despesa líquida. O REF publica despesa com provisões.');
   setText('kpi-over90-valor', formatarPct(kpis.taxa_inadimplencia_over90_pct));
-  setText('kpi-over90-sub', `Volume Over90: ${formatarMoeda(kpis.saldo_over90)}`);
-  setText('kpi-over90-tag', `${formatarPct(kpis.percentual_over90_no_ap_pct)} do AP`);
+  setText('kpi-over90-sub', `Saldo integral de operações com atraso > 90 dias · ${formatarMoeda(kpis.saldo_over90)}`);
+  setText('kpi-over90-tag', `${formatarPct(kpis.percentual_over90_no_ap_pct)} do AP emulado`);
   setText('kpi-over90-no-ap', formatarPct(kpis.percentual_over90_no_ap_pct));
   setText('kpi-over90-na-carteira', formatarPct(kpis.taxa_inadimplencia_over90_pct));
-
-  // Card 6: Basileia (Base Conciliada)
-  const basileiaNum = Number(cap.indice_capital_atual_pct);
-  const folgaNum = basileiaNum - 10.5;
-  setText('kpi-basileia-valor', formatarPct(basileiaNum));
-  setText('kpi-basileia-sub', `Folga Prudencial: ${formatarPP(folgaNum)}`);
+  setText('kpi-basileia-valor', formatarPct(cap.indice_capital_atual_pct));
+  setText('kpi-basileia-sub', `Distância da referência no cenário · ${formatarPP(dados.ponte_dre_capital_12m.margem_solvencia_pp)}`);
+  setText('kpi-basileia-tag', `Referência PRS5 · ${formatarPct(cap.referencia_capital_pct)}`);
   setText('kpi-basileia-pr', formatarMilhoes(cap.patrimonio_referencia));
-  setText('kpi-basileia-rwa', formatarMilhoes(cap.rwa_risco_credito));
+  setText('kpi-basileia-rwa', formatarMilhoes(cap.rwa_total));
 
-  // Alerta de Cruzamento Histórico
-  const cruzamento = (dados.serie_temporal_mensal || []).find((s) => s.cruzamento_alerta);
+  const cruzamento = dados.serie_temporal_mensal.find((s) => s.cruzamento_alerta);
   if (cruzamento) {
-    const dtCruz = new Date(`${cruzamento.data_fechamento}T00:00:00`);
-    const mesCruz = dtCruz.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-    setText(
-      'alerta-cruzamento-titulo',
-      `Ponto de Inflexão Histórica: em ${mesCruz}, a Provisão cruzou abaixo do Ativo Problemático`
-    );
-    setText(
-      'alerta-cruzamento-desc',
-      `Naquela competência, a Taxa de Provisão (${formatarPct(cruzamento.taxa_provisao)}) passou a operar abaixo da Taxa de AP (${formatarPct(cruzamento.taxa_ap)}), abrindo um gap inicial de ${formatarPP(cruzamento.gap_cobertura)}. Hoje o gap está contido em ${formatarPP(gap)} com cobertura integral da ECL.`
-    );
+    setText('alerta-cruzamento-titulo', `Cruzamento das taxas no modelo em ${formatarMesAnoCurto(cruzamento.data_fechamento)}`);
+    setText('alerta-cruzamento-desc', `A provisão modelada ficou ${formatarPP(cruzamento.gap_cobertura)} em relação à taxa de AP. O cruzamento é descritivo e depende das hipóteses da carteira emulada.`);
   }
-
-  // Insights Dinâmicos da Aba 1
-  const elDiagAP = document.getElementById('insight-diagnostico-ap');
-  if (elDiagAP) {
-    elDiagAP.innerHTML = `<strong>Diagnóstico Comparativo:</strong> A taxa de AP da Singular fechou em <strong>${formatarPct(apSingular)}</strong>, diferença de <strong>${formatarPP(deltaSNCC)}</strong> frente ao SNCC (${formatarPct(mediaSNCC)}) e abaixo do SFN (${formatarPct(mediaSFN)}).`;
-  }
-  const elImpactoSobras = document.getElementById('insight-impacto-sobras');
-  if (elImpactoSobras) {
-    elImpactoSobras.innerHTML = `<strong>Impacto nas Sobras:</strong> O estoque de provisão (${formatarMoeda(kpis.saldo_provisao_constituida)}, ou ${formatarPct(kpis.taxa_provisao_pct)}) cobre 100% da perda esperada modelada, com gap nominal de <strong>${formatarPP(gap)}</strong> frente ao saldo total de AP devido à mitigação de LGD por garantias reais.`;
-  }
-
-  const elReguaPos = document.getElementById('insight-regua-posicao');
-  if (elReguaPos) {
-    elReguaPos.innerHTML = `<strong>Singular (${formatarMult(kpis.indice_cobertura_ecl)}):</strong> Cobertura integral da perda esperada calculada, em conformidade estrita com a Resolução CMN nº 4.966.`;
-  }
-  const elReguaMerc = document.getElementById('insight-regua-mercado');
-  if (elReguaMerc) {
-    elReguaMerc.innerHTML = `<strong>Referência REF Bacen:</strong> O SNCC opera em <strong>${formatarMult(cobSNCC)}</strong> (colchão prudencial positivo), enquanto o SFN Total registra <strong>${formatarMult(cobSFN)}</strong>.`;
-  }
+  setText('insight-diagnostico-ap', `A carteira emulada tem AP de ${formatarPct(kpis.taxa_ativo_problematico_pct)}. A taxa publicada da cooperativa no mesmo trimestre é ${formatarPct(percentual(observado?.percentual_ap_ifdata))}.`);
+  setText('insight-impacto-sobras', 'O gap compara o estoque de provisão com o saldo exposto em AP. O sinal descreve a diferença entre os estoques.');
+  setText('insight-regua-posicao', `No exercício, a razão é ${formatarMult(kpis.indice_cobertura_ecl, 2)} porque a provisão e a perda esperada usam a mesma fórmula.`);
+  setText('insight-regua-mercado', `No REF da mesma competência, a razão publicada foi ${formatarMult(refSNCC?.indice_cobertura_perda_esperada, 2)} no SNCC e ${formatarMult(refSFN?.indice_cobertura_perda_esperada, 2)} no SFN.`);
 }
 
 function renderizarPainelTransicao(dados) {
-  const trans = dados.perfil_institucional?.transicao_resolucao_cmn_4966;
-  if (!trans) return;
-
-  const pre = Number(trans.taxa_provisao_pre_4966_pct || 0);
-  const pos = Number(trans.taxa_provisao_pos_4966_pct || 0);
-  const delta = pos - pre;
-  const ajuste = Number(trans.ajuste_balanco_abertura_brl || 0);
-
-  setText('trans-ajuste-abertura', formatarMoeda(ajuste));
-  setText('trans-salto-prov', `${formatarPct(pre)} → ${formatarPct(pos)}`);
-  setText('trans-delta-prov', `Elevação inicial de ${formatarPP(delta)} na entrada da norma`);
-  setText('trans-impacto-pl', formatarPct(trans.impacto_patrimonio_liquido_pct));
-  setText('trans-absorcao-atual', `Absorção de 50% em 2026 (${formatarMoeda(ajuste * 0.5)} no PR)`);
+  const antes = dados.serie_temporal_mensal.find((row) => row.data_fechamento === '2024-12-31');
+  const depois = dados.serie_temporal_mensal.find((row) => row.marco_transicao_4966);
+  if (!antes || !depois) return;
+  setText('trans-salto-prov', `${formatarPct(antes.taxa_provisao)} → ${formatarPct(depois.taxa_provisao)}`);
+  setText('trans-delta-prov', `Variação de ${formatarPP(depois.taxa_provisao - antes.taxa_provisao)} no cenário emulado`);
 }
 
 function configurarSeletorBenchmarking(dados) {
@@ -1213,41 +1025,18 @@ function renderizarGraficoHistoricoAPProv(serieMensal, dados) {
   const t = obterTemaGrafico();
 
   const labels = serieMensal.map((s) => formatarMesAnoCurto(s.data_fechamento));
-  const ifdata = dados.benchmarking_ifdata || [];
-
-  const interpolarTrimestral = (itens, fallback) => {
-    if (!itens.length) return labels.map(() => fallback);
-    const ord = [...itens].sort((a, b) => a.data_trimestre.localeCompare(b.data_trimestre));
-    return serieMensal.map((s) => {
-      const tm = new Date(`${s.data_fechamento}T00:00:00`).getTime();
-      const t0 = new Date(`${ord[0].data_trimestre}T00:00:00`).getTime();
-      const tN = new Date(`${ord[ord.length - 1].data_trimestre}T00:00:00`).getTime();
-      if (tm <= t0) return Number((Number(ord[0].percentual_ap_ifdata) * 100).toFixed(2));
-      if (tm >= tN) return Number((Number(ord[ord.length - 1].percentual_ap_ifdata) * 100).toFixed(2));
-      for (let i = 0; i < ord.length - 1; i++) {
-        const t1 = new Date(`${ord[i].data_trimestre}T00:00:00`).getTime();
-        const t2 = new Date(`${ord[i + 1].data_trimestre}T00:00:00`).getTime();
-        if (tm >= t1 && tm <= t2) {
-          const v1 = Number(ord[i].percentual_ap_ifdata) * 100;
-          const v2 = Number(ord[i + 1].percentual_ap_ifdata) * 100;
-          return Number((v1 + ((tm - t1) / (t2 - t1)) * (v2 - v1)).toFixed(2));
-        }
-      }
-      return fallback;
-    });
+  const mercado = dados.benchmarking_ifdata;
+  const pontosREF = dados.estudo_impacto_4966_sncc.serie_mensal_ap;
+  const porCompetencia = (segmento) => {
+    const observacoes = new Map(mercado.filter((row) => row.segmento_analise === segmento)
+      .map((row) => [row.data_trimestre, percentual(row.percentual_ap_ifdata)]));
+    return serieMensal.map((row) => observacoes.get(row.data_fechamento) ?? null);
   };
-
-  const serieSNCC = interpolarTrimestral(ifdata.filter((b) => b.segmento_analise === 'SNCC Consolidado'), 5.68);
-  const serieSing = interpolarTrimestral(ifdata.filter((b) => b.segmento_analise === 'Cooperativas Singulares'), 5.48);
-  const serieSFN = interpolarTrimestral(ifdata.filter((b) => b.segmento_analise === 'SFN Total'), 6.64);
-
-  const mapaCredi = {};
-  ifdata
-    .filter((b) => b.segmento_analise === 'Sicoob Credijequitinhonha')
-    .forEach((item) => {
-      mapaCredi[formatarMesAnoCurto(item.data_trimestre)] = Number((Number(item.percentual_ap_ifdata) * 100).toFixed(2));
-    });
-  const serieCredi = labels.map((l) => (mapaCredi[l] !== undefined ? mapaCredi[l] : null));
+  const apSNCC = new Map(pontosREF.map((p) => [p.data_competencia, p.taxa_ap_sncc]));
+  const serieSNCC = serieMensal.map((s) => apSNCC.get(s.data_fechamento) ?? null);
+  const serieSing = porCompetencia('Cooperativas Singulares');
+  const serieSFN = porCompetencia('Universo IF.data');
+  const serieCredi = porCompetencia('Sicoob Credijequitinhonha');
 
   const pointRadii = serieMensal.map((s) => (s.marco_transicao_4966 ? 6.5 : s.cruzamento_alerta ? 6 : 1.5));
   const pointColors = serieMensal.map((s) =>
@@ -1257,7 +1046,7 @@ function renderizarGraficoHistoricoAPProv(serieMensal, dados) {
   const datasets = [];
   if (seriesBenchmarkingAtivas['singular-ap']) {
     datasets.push({
-      label: 'Taxa de AP (Singular)',
+      label: 'AP · carteira emulada',
       data: serieMensal.map((s) => s.taxa_ap),
       borderColor: CORES.vermelho,
       backgroundColor: 'rgba(239, 68, 68, 0.08)',
@@ -1270,7 +1059,7 @@ function renderizarGraficoHistoricoAPProv(serieMensal, dados) {
   }
   if (seriesBenchmarkingAtivas['singular-prov']) {
     datasets.push({
-      label: 'Taxa de Provisão (Singular)',
+      label: 'Provisão · carteira emulada',
       data: serieMensal.map((s) => s.taxa_provisao),
       borderColor: CORES.azul,
       backgroundColor: 'rgba(59, 130, 246, 0.08)',
@@ -1283,7 +1072,7 @@ function renderizarGraficoHistoricoAPProv(serieMensal, dados) {
   }
   if (seriesBenchmarkingAtivas.sncc) {
     datasets.push({
-      label: 'SNCC Consolidado (IF.data)',
+      label: 'SNCC (REF mensal)',
       data: serieSNCC,
       borderColor: CORES.roxo,
       backgroundColor: CORES.roxo,
@@ -1300,18 +1089,20 @@ function renderizarGraficoHistoricoAPProv(serieMensal, dados) {
       backgroundColor: CORES.amarelo,
       borderDash: [4, 4],
       borderWidth: 2,
-      pointRadius: 0,
+      pointRadius: 3,
+      showLine: false,
     });
   }
   if (seriesBenchmarkingAtivas.sfn) {
     datasets.push({
-      label: 'SFN Total (IF.data)',
+      label: 'Universo IF.data trimestral',
       data: serieSFN,
       borderColor: CORES.ciano,
       backgroundColor: CORES.ciano,
       borderDash: [3, 3],
       borderWidth: 2,
-      pointRadius: 0,
+      pointRadius: 3,
+      showLine: false,
     });
   }
   if (seriesBenchmarkingAtivas['credijequitinhonha-trim']) {
@@ -1322,7 +1113,7 @@ function renderizarGraficoHistoricoAPProv(serieMensal, dados) {
       backgroundColor: CORES.verde,
       borderWidth: 2,
       pointRadius: 4.5,
-      spanGaps: true,
+      showLine: false,
     });
   }
 
@@ -1376,11 +1167,11 @@ function renderizarReguaCobertura(dados) {
   if (charts.reguaCobertura) charts.reguaCobertura.destroy();
   const t = obterTemaGrafico();
 
-  const cobSingular = Number(dados.kpis_topo.indice_cobertura_ecl || 1.0);
-  const refSNCC = (dados.benchmarking_ref || []).filter((r) => r.segmento === 'SNCC').slice(-1)[0];
-  const refSFN = (dados.benchmarking_ref || []).filter((r) => r.segmento === 'SFN').slice(-1)[0];
-  const cobSNCC = refSNCC ? Number(refSNCC.indice_cobertura_perda_esperada) : 1.035;
-  const cobSFN = refSFN ? Number(refSFN.indice_cobertura_perda_esperada) : 0.98;
+  const cobSingular = Number(dados.kpis_topo.indice_cobertura_ecl);
+  const refSNCC = (dados.benchmarking_ref || []).filter((r) => r.segmento === 'SNCC' && r.data_semestre === dados.kpis_topo.data_base).at(-1);
+  const refSFN = (dados.benchmarking_ref || []).filter((r) => r.segmento === 'SFN' && r.data_semestre === dados.kpis_topo.data_base).at(-1);
+  const cobSNCC = refSNCC?.indice_cobertura_perda_esperada ?? null;
+  const cobSFN = refSFN?.indice_cobertura_perda_esperada ?? null;
 
   const linhaPisoPlugin = {
     id: 'linhaPiso1x',
@@ -1398,7 +1189,7 @@ function renderizarReguaCobertura(dados) {
       c.fillStyle = CORES.amarelo;
       c.font = 'bold 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       c.textAlign = 'right';
-      c.fillText('Piso 1,00x (ECL Integral)', right - 4, yPos - 5);
+      c.fillText('Provisão igual à perda esperada', right - 4, yPos - 5);
       c.restore();
     },
   };
@@ -1406,7 +1197,7 @@ function renderizarReguaCobertura(dados) {
   charts.reguaCobertura = new Chart(ctx, {
     type: 'bar',
     data: {
-      labels: ['Singular', 'SNCC (REF)', 'SFN (REF)'],
+      labels: ['Carteira emulada', 'SNCC (REF)', 'SFN (REF)'],
       datasets: [
         {
           label: 'Cobertura ECL (x)',
@@ -1431,8 +1222,7 @@ function renderizarReguaCobertura(dados) {
       scales: {
         x: { grid: { display: false }, ticks: { color: t.text } },
         y: {
-          min: 0.85,
-          max: 1.12,
+          beginAtZero: true,
           ticks: { color: t.muted, callback: (v) => `${fmtNum(v, 2)}x` },
           grid: { color: t.grid },
         },
@@ -1552,7 +1342,7 @@ function renderizarDecomposicaoAP(dados) {
       nota: 'Contratos reestruturados sob dificuldade financeira com atraso <= 90 dias (enquadramento obrigatório em Estágio 3).',
     },
     {
-      titulo: 'Deterioração de Rating (10) / Perda Objetiva',
+      titulo: 'Outros AP no modelo',
       saldo: saldoDet,
       pct: pctDet,
       classe: 'purple',
@@ -1579,7 +1369,7 @@ function renderizarDecomposicaoAP(dados) {
 
   const elTexto = document.getElementById('insight-decomposicao-texto');
   if (elTexto) {
-    elTexto.innerHTML = `<strong>Atraso Prolongado (&gt;90d):</strong> Concentra <strong>${formatarPct(dec.percentual_over90)}</strong> do estoque de Ativo Problemático (${formatarMoeda(dec.saldo_over90)}), seguido por <strong>${formatarPct(dec.percentual_renegociacao)}</strong> em renegociações por estresse (${formatarMoeda(dec.saldo_renegociacao)}). Acelerar a recuperação de crédito reduz diretamente o CoR 12M.`;
+    elTexto.innerHTML = `<strong>Atraso Prolongado (&gt;90d):</strong> Concentra <strong>${formatarPct(dec.percentual_over90)}</strong> do estoque de Ativo Problemático (${formatarMoeda(dec.saldo_over90)}), seguido por <strong>${formatarPct(dec.percentual_renegociacao)}</strong> em renegociações por estresse (${formatarMoeda(dec.saldo_renegociacao)}). Os valores vêm dos saldos emulados no fechamento.`;
   }
 }
 
@@ -1662,22 +1452,13 @@ function renderizarMatrizMigracao(dados) {
 
 function renderizarMixSetorialERegional(dados) {
   const perfil = dados.perfil_institucional || {};
-  const setorial = perfil.distribuicao_setorial_carteira_pct || {
-    comercial_capital_giro: 62.14,
-    agropecuario: 24.65,
-    consumo_pessoa_fisica: 13.21,
-    financiamento_habitacional: 0.0,
-  };
-  const garantias = perfil.garantias_predominantes_pct || {
-    alienacao_fiduciaria_e_penhor_agricola: 48.0,
-    fidejussoria_aval: 42.0,
-    limpa_sem_garantia_real: 10.0,
-  };
+  const setorial = perfil.distribuicao_setorial_carteira_pct;
+  const garantias = perfil.garantias_predominantes_pct;
   const t = obterTemaGrafico();
 
   const ctxMix = document.getElementById('chart-mix-setorial');
   const legMix = document.getElementById('legend-mix-setorial');
-  if (ctxMix) {
+  if (ctxMix && setorial) {
     if (charts.mixSetorial) charts.mixSetorial.destroy();
     const labelsMix = [
       'Comercial e Capital de Giro PJ',
@@ -1726,7 +1507,7 @@ function renderizarMixSetorialERegional(dados) {
 
   const ctxGar = document.getElementById('chart-garantias');
   const legGar = document.getElementById('legend-garantias');
-  if (ctxGar) {
+  if (ctxGar && garantias) {
     if (charts.garantias) charts.garantias.destroy();
     const labelsGar = [
       'Alienação Fiduciária e Penhor Agrícola',
@@ -2043,7 +1824,7 @@ function renderizarMatrizSafras(dados) {
         backgroundColor: cores[idx % cores.length],
         borderWidth: 2.5,
         tension: 0.2,
-        spanGaps: true,
+        showLine: false,
         pointRadius: 4.5,
         pointHoverRadius: 7,
       })),
@@ -2180,34 +1961,39 @@ function inicializarSimuladorCapital(dados) {
   const botoesCenario = document.querySelectorAll('.scenario-btn');
   if (!sliderAP || !sliderLGD || !base) return;
 
-  // Calibra LGD inicial com o LGD real do Estágio 3 da base conciliada
-  const lgdInicial = Math.round(Number(base.lgd_medio_ap_pct || 50));
+  // Calibra LGD inicial com o LGD modelado para o estágio 3
+  const lgdInicial = Math.round(Number(base.lgd_medio_ap_pct));
   sliderLGD.value = String(Math.min(70, Math.max(35, lgdInicial)));
 
   const carteiraTotal = Number(base.carteira_total);
-  const sobrasBase = Number(base.sobras_anuais_12m || base.sobras_atuais);
+  const sobrasBase = Number(base.sobras_anuais_12m ?? base.sobras_atuais);
   const prBase = Number(base.patrimonio_referencia);
-  const rwaBase = Number(base.rwa_risco_credito);
+  const rwaBase = Number(base.rwa_total);
+  const referencia = Number(base.referencia_capital_pct);
+  const taxaProvisionada = Number(base.taxa_provisao_sem_ap);
+  const marcacao = document.querySelector('.gauge-zone.zone-critical');
+  if (marcacao) marcacao.style.width = `${referencia * 2}%`;
+  setText('sim-referencia-capital', formatarPct(referencia));
 
   const recalcular = () => {
     const deltaAPPct = parseFloat(sliderAP.value);
     const lgdPct = parseFloat(sliderLGD.value);
 
-    setText('slider-valor-display', `+${formatarPct(deltaAPPct, 1)}`);
+    setText('slider-valor-display', `${formatarPP(deltaAPPct, 1)}`);
     setText('lgd-valor-display', formatarPct(lgdPct, 1));
 
     const volumeNovoAP = carteiraTotal * (deltaAPPct / 100);
-    const adicionalProvisao = volumeNovoAP * (lgdPct / 100);
+    const adicionalProvisao = volumeNovoAP * Math.max(0, (lgdPct / 100) - taxaProvisionada);
     const sobrasProjetada = sobrasBase - adicionalProvisao;
     const variacaoSobrasPct = sobrasBase > 0 ? ((sobrasProjetada - sobrasBase) / sobrasBase) * 100 : 0;
 
     const prProjetado = prBase - adicionalProvisao;
     const basileiaAtual = (prBase / rwaBase) * 100;
     const basileiaProjetada = (prProjetado / rwaBase) * 100;
-    const margemSolvencia = basileiaProjetada - 10.5;
+    const margemSolvencia = basileiaProjetada - referencia;
 
     setText('sim-delta-provisao', `+ ${formatarMoeda(adicionalProvisao)}`);
-    setText('sim-delta-ap-volume', `Choque de ${formatarMoeda(volumeNovoAP)} em AP × LGD ${formatarPct(lgdPct, 0)}`);
+    setText('sim-delta-ap-volume', `AP adicional de ${formatarMoeda(volumeNovoAP)} com LGD de ${formatarPct(lgdPct, 0)} e provisão prévia de ${formatarPct(percentual(taxaProvisionada))}`);
     setText('sim-sobras-atual', formatarMoeda(sobrasBase));
 
     const elSobrasProj = document.getElementById('sim-sobras-projetada');
@@ -2221,13 +2007,13 @@ function inicializarSimuladorCapital(dados) {
     const elCapProj = document.getElementById('sim-capital-projetado');
     if (elCapProj) {
       elCapProj.textContent = formatarPct(basileiaProjetada);
-      elCapProj.className = `impact-simulated ${basileiaProjetada >= 15.0 ? 'positive' : basileiaProjetada >= 10.5 ? 'warning' : 'negative'}`;
+      elCapProj.className = `impact-simulated ${basileiaProjetada >= 15.0 ? 'positive' : basileiaProjetada >= referencia ? 'warning' : 'negative'}`;
     }
 
     const elMargem = document.getElementById('sim-margem-basileia');
     if (elMargem) {
       elMargem.textContent = formatarPP(margemSolvencia);
-      elMargem.className = `impact-simulated ${margemSolvencia >= 4.5 ? 'positive' : margemSolvencia >= 0 ? 'warning' : 'negative'}`;
+      elMargem.className = `impact-simulated ${margemSolvencia >= 15 - referencia ? 'positive' : margemSolvencia >= 0 ? 'warning' : 'negative'}`;
     }
 
     // Ponteiro proporcional (escala real 0% a 50%)
@@ -2242,13 +2028,13 @@ function inicializarSimuladorCapital(dados) {
     const elBadgeBas = document.getElementById('basileia-gauge-status-label');
     if (elBadgeBas) {
       if (basileiaProjetada >= 15.0) {
-        elBadgeBas.textContent = `Solvência: Confortável (${formatarPct(basileiaProjetada)})`;
+        elBadgeBas.textContent = `Capital no cenário (${formatarPct(basileiaProjetada)})`;
         elBadgeBas.className = 'gauge-status-badge';
-      } else if (basileiaProjetada >= 10.5) {
-        elBadgeBas.textContent = `Solvência: Alerta Prudencial (${formatarPct(basileiaProjetada)})`;
+      } else if (basileiaProjetada >= referencia) {
+        elBadgeBas.textContent = `Capital próximo da referência (${formatarPct(basileiaProjetada)})`;
         elBadgeBas.className = 'gauge-status-badge alert';
       } else {
-        elBadgeBas.textContent = `Solvência: Abaixo do Piso (${formatarPct(basileiaProjetada)})`;
+        elBadgeBas.textContent = `Capital abaixo da referência (${formatarPct(basileiaProjetada)})`;
         elBadgeBas.className = 'gauge-status-badge critical';
       }
     }
@@ -2256,7 +2042,7 @@ function inicializarSimuladorCapital(dados) {
     const elBadgeSob = document.getElementById('sobras-status-badge');
     if (elBadgeSob) {
       if (variacaoSobrasPct > -20) {
-        elBadgeSob.textContent = 'Sobras 12M: Absorção Benigna';
+        elBadgeSob.textContent = 'Sobras 12M · queda de até 20%';
         elBadgeSob.className = 'gauge-status-badge';
       } else if (variacaoSobrasPct > -45 && sobrasProjetada >= 0) {
         elBadgeSob.textContent = 'Sobras 12M: Pressão Moderada';
@@ -2267,24 +2053,8 @@ function inicializarSimuladorCapital(dados) {
       }
     }
 
-    // Parecer coerente com ambos os eixos
-    const elTag = document.getElementById('sim-status-tag');
-    const elTxt = document.getElementById('sim-parecer-texto');
-    if (elTag && elTxt) {
-      if (variacaoSobrasPct > -20 && basileiaProjetada >= 15.0) {
-        elTag.textContent = 'Solvência Confortável · Resultado Protegido';
-        elTag.className = 'opinion-status-tag';
-        elTxt.innerHTML = `Sob choque de <strong>+${formatarPct(deltaAPPct, 1)}</strong> no AP com LGD de <strong>${formatarPct(lgdPct, 0)}</strong> (PDD adicional de <strong>${formatarMoeda(adicionalProvisao)}</strong>), as Sobras 12M seguem em <strong>${formatarMoeda(sobrasProjetada)}</strong> e a Basileia permanece em <strong>${formatarPct(basileiaProjetada)}</strong> (${formatarPP(margemSolvencia)} sobre o piso Bacen).`;
-      } else if (basileiaProjetada >= 15.0) {
-        elTag.textContent = 'Solvência Confortável · Atenção nas Sobras';
-        elTag.className = 'opinion-status-tag alert';
-        elTxt.innerHTML = `O choque consome <strong>${formatarPct(Math.abs(variacaoSobrasPct), 1)}</strong> das Sobras 12M (${sobrasProjetada < 0 ? 'gerando déficit operacional no exercício' : `sobras residuais de <strong>${formatarMoeda(sobrasProjetada)}</strong>`}). Apesar do impacto na DRE, o Índice de Basileia de <strong>${formatarPct(basileiaProjetada)}</strong> segue acima da meta interna de 15,00% — recomenda-se priorizar a destinação ao Fundo de Reserva.`;
-      } else {
-        elTag.textContent = 'Atenção Prudencial de Capital e Resultado';
-        elTag.className = 'opinion-status-tag critical';
-        elTxt.innerHTML = `O débito adicional de <strong>${formatarMoeda(adicionalProvisao)}</strong> pressiona simultaneamente as sobras (${formatarMoeda(sobrasProjetada)}) e traz a Basileia para <strong>${formatarPct(basileiaProjetada)}</strong> (abaixo da meta interna de 15,00%). Impõe-se contenção imediata de concessões sem garantia real e plano de reforço patrimonial.`;
-      }
-    }
+    setText('sim-status-tag', 'Sensibilidade da carteira emulada');
+    setText('sim-parecer-texto', `O cenário mantém o RWA total fixo e deduz do PR e das sobras a provisão incremental de ${formatarMoeda(adicionalProvisao)}. O índice de capital ilustrativo é ${formatarPct(basileiaProjetada)}.`);
   };
 
   botoesCenario.forEach((btn) => {
@@ -2377,41 +2147,28 @@ function configurarModais() {
 
 function preencherModalBriefing(dados) {
   const kpis = dados.kpis_topo;
-  const ponte = dados.ponte_dre_capital_12m || {};
-  const trans = dados.perfil_institucional?.transicao_resolucao_cmn_4966 || {};
-  const snccList = (dados.benchmarking_ifdata || []).filter((b) => b.segmento_analise === 'SNCC Consolidado');
-  const mediaSNCC = snccList.length ? Number(snccList[snccList.length - 1].percentual_ap_ifdata) * 100 : 5.68;
-  const delta = Number(kpis.taxa_ativo_problematico_pct) - mediaSNCC;
-
-  const setHtml = (id, html) => {
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = html;
-  };
-
-  setHtml(
-    'briefing-item-1',
-    `A taxa de Ativo Problemático da Singular atingiu <strong>${formatarPct(kpis.taxa_ativo_problematico_pct)}</strong> (${formatarMoeda(kpis.saldo_ativo_problematico)}), posicionando-se <strong>${formatarPP(delta)}</strong> frente ao SNCC Consolidado (${formatarPct(mediaSNCC)}). Pelos dados do REF Bacen (<em>"A 4.966 é a culpada?"</em>), o AP do cooperativismo já crescia cerca de 1 p.p. ao ano sob a Res. 2.682, enquanto o custo de provisão anualizado do sistema permaneceu estável em 4,20%.`
+  const ponte = dados.ponte_dre_capital_12m;
+  const competencia = formatarMesAnoCurto(kpis.data_base);
+  const observado = dados.benchmarking_ifdata.find((row) =>
+    row.segmento_analise === 'Sicoob Credijequitinhonha' && row.data_trimestre === kpis.data_base
   );
-
-  setHtml(
-    'briefing-item-2',
-    `A Provisão Constituída soma <strong>${formatarMoeda(kpis.saldo_provisao_constituida)} (${formatarPct(kpis.taxa_provisao_pct)})</strong>, cumprindo <strong>${formatarMult(kpis.indice_cobertura_ecl)}</strong> da Perda Esperada (gap nominal de ${formatarPP(kpis.gap_cobertura_pct)} frente ao AP). O ajuste inicial de abertura da Res. 4.966 (${formatarMoeda(trans.ajuste_balanco_abertura_brl || 3210000)}, impacto de ${formatarPct(trans.impacto_patrimonio_liquido_pct || -2.75)} no PL) segue escalonado no PR conforme a Res. BCB nº 352.`
-  );
-
-  setHtml(
-    'briefing-item-3',
-    `O Índice de Basileia conciliado está em <strong>${formatarPct(ponte.indice_basileia_pct)}</strong> (PR de ${formatarMoeda(ponte.patrimonio_referencia)} sobre RWA de ${formatarMoeda(ponte.rwa_risco_credito)}), garantindo folga prudencial de <strong>${formatarPP(ponte.margem_solvencia_pp)}</strong> acima do piso Bacen (10,50%). As Sobras Líquidas acumuladas em 12 meses de <strong>${formatarMoeda(ponte.sobras_liquidas_12m)}</strong> oferecem absorção confortável para contingências.`
-  );
-
-  setHtml(
-    'briefing-item-4',
-    `
-      <li><strong>Recuperação no Over90:</strong> Atuar sobre os <strong>${formatarMoeda(kpis.saldo_over90)}</strong> vencidos há mais de 90 dias (${formatarPct(kpis.percentual_over90_no_ap_pct)} do AP) para ampliar recuperações e manter o CoR abaixo do SNCC.</li>
-      <li><strong>Contenção de Estágio 2 (SICR):</strong> Monitorar a migração S1→S2 antes da passagem para Lifetime ECL e <em>stop accrual</em>.</li>
-      <li><strong>Disciplina de Garantias:</strong> Preservar a colateralização forte (60,0% em alienação fiduciária e penhor) para manter o LGD do Estágio 3 próximo de 50%.</li>
-      <li><strong>Destinação de Sobras:</strong> Priorizar reforço do Fundo de Reserva para sustentar a Basileia acima da meta interna de 15,00%.</li>
-    `
-  );
+  setText('briefing-data-origem', `Carteira emulada · ${competencia}. Referência pública: IF.data, código 71243034.`);
+  setText('matriz-data-origem', `Exercício sobre a carteira emulada · ${competencia}.`);
+  setText('briefing-item-1', `Na carteira emulada, o AP foi ${formatarPct(kpis.taxa_ativo_problematico_pct)}. O IF.data registrou ${formatarPct(percentual(observado?.percentual_ap_ifdata))} para a cooperativa no mesmo trimestre.`);
+  setText('briefing-item-2', `O gap do exercício foi ${formatarPP(kpis.gap_cobertura_pct)}. A razão de ${formatarMult(kpis.indice_cobertura_ecl, 2)} decorre da fórmula usada para gerar a provisão modelada.`);
+  setText('briefing-item-3', `A base do exercício tem PR de ${formatarMoeda(ponte.patrimonio_referencia)} e RWA total de ${formatarMoeda(ponte.rwa_total)}. O índice de ${formatarPct(ponte.indice_basileia_pct)} fica ${formatarPP(ponte.margem_solvencia_pp)} acima da referência adotada no exercício.`);
+  const lista = document.getElementById('briefing-item-4');
+  if (lista) {
+    lista.replaceChildren(...[
+      'Compare os saldos de operações em atraso superior a 90 dias por modalidade.',
+      'Leia as migrações entre os contratos presentes nos dois fechamentos.',
+      'Altere as hipóteses de LGD e AP para examinar a sensibilidade do cenário.',
+    ].map((texto) => {
+      const item = document.createElement('li');
+      item.textContent = texto;
+      return item;
+    }));
+  }
 }
 
 function preencherModalMatriz(dados) {
@@ -2421,7 +2178,6 @@ function preencherModalMatriz(dados) {
   const kpis = dados.kpis_topo;
   const ponte = dados.ponte_dre_capital_12m || {};
   const est2 = (dados.resumo_ecl_por_estagio || []).find((e) => e.estagio === 2) || {};
-  const trans = dados.perfil_institucional?.transicao_resolucao_cmn_4966 || {};
 
   const cards = [
     {
@@ -2429,8 +2185,8 @@ function preencherModalMatriz(dados) {
       badge: 'CEO / Diretor-Presidente',
       headline: 'Alocação de Capital, Sobras e Governança com o Conselho',
       acoes: [
-        `<strong>Preservação das Sobras 12M (${formatarMoeda(ponte.sobras_liquidas_12m)}):</strong> Vincular o orçamento de expansão de crédito à retenção mínima para o Fundo de Reserva, preservando Basileia acima de 15,00%.`,
-        `<strong>Narrativa Regulatória ao Conselho:</strong> Apresentar as séries do REF Bacen comprovando que o avanço do AP é ciclo macroeconômico e não efeito artificial da Res. 4.966.`,
+        `<strong>Preservação das Sobras 12M (${formatarMoeda(ponte.sobras_liquidas_12m)}):</strong> Vincular o orçamento de expansão de crédito à retenção mínima para o Fundo de Reserva, com uma meta hipotética de capital.`,
+        'Discutir como a mudança de definição do AP e de baixa a prejuízo afeta a comparação ao longo do tempo.',
         `<strong>Crescimento Sustentável:</strong> Conciliar a liderança regional no Vale do Jequitinhonha com crescimento de RWA compatível com a geração orgânica de capital.`,
       ],
     },
@@ -2447,11 +2203,11 @@ function preencherModalMatriz(dados) {
     {
       cls: 'cfo',
       badge: 'CFO / Diretor Financeiro',
-      headline: 'Gestão do CoR, Ponte DRE-Capital e Escalonamento BCB 352',
+      headline: 'Gestão do CoR, Ponte DRE-Capital e Referência prudencial',
       acoes: [
         `<strong>Controle do CoR 12M (${formatarPct(kpis.percentual_cor_12m)}):</strong> Monitorar a despesa bruta de PDD (${formatarMoeda(ponte.despesa_bruta_pdd_12m)}) contra a meta de recuperações (${formatarMoeda(ponte.recuperacao_credito_12m)}).`,
-        `<strong>Escalonamento no PR (BCB 352):</strong> Planejar o impacto gradual do ajuste de abertura (${formatarMoeda(trans.ajuste_balanco_abertura_brl || 3210000)}) nas janelas de 2026 (50%), 2027 (75%) e 2028 (100%).`,
-        `<strong>Stress Tests Trimestrais:</strong> Executar simulações de +ΔAP × LGD para assegurar folga prudencial mínima de +4,50 p.p. acima do piso Bacen (10,50%).`,
+        'Distinguir o ajuste inicial de patrimônio da reintegração prudencial temporária prevista pela Resolução CMN 5.199.',
+        'Variar as hipóteses de AP e LGD para medir o efeito sobre o resultado e o índice de capital do exercício.',
       ],
     },
     {
