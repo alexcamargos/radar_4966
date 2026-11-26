@@ -46,7 +46,7 @@ jobs:
         run: uv run pytest
 
       - name: Atualizar dados do dashboard
-        run: uv run python -c "from src.analytics.data_exporter import exportar_dashboard_data; exportar_dashboard_data()"
+        run: uv run --locked python -m src.pipeline --stage all
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v6

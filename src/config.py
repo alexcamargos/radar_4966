@@ -6,6 +6,7 @@ os diretórios ativos e necessários para o ciclo de vida analítico do projeto.
 """
 
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 # Raiz do projeto
@@ -39,6 +40,7 @@ DASHBOARD_DATA_PATH: Path = DASHBOARD_DATA_DIR / "dashboard_data.json"
 # Parâmetros de governança e regulação
 DEFAULT_SEED: int = 42
 DATA_MARCO_4966: date = date(2025, 1, 1)
+REFERENCIA_PRS5_SIMULADO = Decimal("12.00")
 
 
 def garantir_diretorios() -> list[Path]:
