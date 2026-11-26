@@ -13,6 +13,7 @@ from typing import Any
 import duckdb
 import pyarrow as pa
 
+from src.config import REFERENCIA_PRS5_SIMULADO
 from src.schemas.dimensions import (
     DimAssociadoSchema,
     DimCalendarioSchema,
@@ -337,11 +338,13 @@ class MotorAnaliticoDuckDB:
 
         Equação regulatória canônica:
         Despesa líquida de provisão acumulada em 12 meses dividida pela carteira média do período.
-        Para os meses iniciais (<12 meses), a despesa acumulada é anualizada pela
-        quantidade de meses apurados.
+        Calcula o indicador quando há 12 competências mensais distintas e consecutivas.
 
         Returns:
             Lista com os fechamentos contábeis mensais e os indicadores de CoR 12M.
+
+        Raises:
+            duckdb.Error: Se a consulta não puder ser executada.
         """
         sql = """
         WITH dre_acumulado AS (
@@ -357,30 +360,39 @@ class MotorAnaliticoDuckDB:
                     ORDER BY data_fechamento
                     ROWS BETWEEN 11 PRECEDING AND CURRENT ROW
                 ) AS media_carteira_12m,
-                COUNT(*) OVER (
+                COUNT(DISTINCT DATE_TRUNC('month', data_fechamento)) OVER (
                     ORDER BY data_fechamento
                     ROWS BETWEEN 11 PRECEDING AND CURRENT ROW
-                ) AS qtd_meses
+                ) AS qtd_meses,
+                MIN(data_fechamento) OVER (
+                    ORDER BY data_fechamento
+                    ROWS BETWEEN 11 PRECEDING AND CURRENT ROW
+                ) AS inicio_janela
             FROM f_DRE_Gerencial
+        ),
+        janela_completa AS (
+            SELECT *,
+                qtd_meses = 12
+                AND DATE_DIFF('month', inicio_janela, data_fechamento) = 11 AS completa
+            FROM dre_acumulado
         )
         SELECT
             data_fechamento,
-            ROUND(despesa_pdd_12m, 2) AS despesa_pdd_12m,
-            ROUND(media_carteira_12m, 2) AS media_carteira_12m,
-            ROUND(
-                ((despesa_pdd_12m * 12.0 / qtd_meses) / NULLIF(media_carteira_12m, 0)) * 100,
-                2
-            ) AS percentual_cor_12m
-        FROM dre_acumulado
+            CASE WHEN completa THEN ROUND(despesa_pdd_12m, 2) END AS despesa_pdd_12m,
+            CASE WHEN completa THEN ROUND(media_carteira_12m, 2) END AS media_carteira_12m,
+            CASE WHEN completa
+                THEN ROUND(despesa_pdd_12m / NULLIF(media_carteira_12m, 0) * 100, 2)
+            END AS percentual_cor_12m
+        FROM janela_completa
         ORDER BY data_fechamento;
         """
         rows = self.con.execute(sql).fetchall()
         return [
             {
                 "data_fechamento": r[0],
-                "despesa_pdd_12m": Decimal(str(r[1])),
-                "media_carteira_12m": Decimal(str(r[2])),
-                "percentual_cor_12m": Decimal(str(r[3])),
+                "despesa_pdd_12m": Decimal(str(r[1])) if r[1] is not None else None,
+                "media_carteira_12m": Decimal(str(r[2])) if r[2] is not None else None,
+                "percentual_cor_12m": Decimal(str(r[3])) if r[3] is not None else None,
             }
             for r in rows
         ]
@@ -728,7 +740,7 @@ class MotorAnaliticoDuckDB:
             SELECT
                 sobras_liquidas_exercicio,
                 patrimonio_referencia_pr,
-                rwa_risco_credito,
+                rwa_total,
                 saldo_carteira_total
             FROM f_DRE_Gerencial
             WHERE data_fechamento = ?
@@ -749,7 +761,7 @@ class MotorAnaliticoDuckDB:
         carteira = Decimal(str(round(res_atu[3], 2)))
 
         basileia = round((pr / rwa) * Decimal("100.00"), 2) if rwa > 0 else Decimal("0.00")
-        margem_solvencia = basileia - Decimal("10.50")
+        margem_solvencia = basileia - REFERENCIA_PRS5_SIMULADO
 
         return {
             "data_base": data_base,
@@ -760,7 +772,8 @@ class MotorAnaliticoDuckDB:
             "sobras_liquidas_12m": sobras_12m,
             "sobras_mes_atual": sobras_mes,
             "patrimonio_referencia": pr,
-            "rwa_risco_credito": rwa,
+            "rwa_total": rwa,
+            "referencia_capital_pct": REFERENCIA_PRS5_SIMULADO,
             "saldo_carteira_total": carteira,
             "indice_basileia_pct": basileia,
             "margem_solvencia_pp": margem_solvencia,
@@ -782,21 +795,22 @@ class MotorAnaliticoDuckDB:
             GROUP BY data_fechamento
         )
         SELECT
-            d.data_fechamento,
+            COALESCE(d.data_fechamento, c.data_fechamento),
             d.saldo_carteira_total AS saldo_dre,
             c.soma_carteira AS saldo_carteira,
             ROUND(d.saldo_carteira_total - c.soma_carteira, 2) AS divergencia
         FROM f_DRE_Gerencial d
-        JOIN carteira_agregada c ON d.data_fechamento = c.data_fechamento
-        WHERE ROUND(d.saldo_carteira_total - c.soma_carteira, 2) != 0.00
+        FULL OUTER JOIN carteira_agregada c ON d.data_fechamento = c.data_fechamento
+        WHERE d.saldo_carteira_total IS DISTINCT FROM c.soma_carteira
+        ORDER BY 1
         """
         rows = self.con.execute(sql).fetchall()
         return [
             {
                 "data_fechamento": r[0],
-                "saldo_dre": Decimal(str(r[1])),
-                "saldo_carteira": Decimal(str(r[2])),
-                "divergencia": Decimal(str(r[3])),
+                "saldo_dre": Decimal(str(r[1])) if r[1] is not None else None,
+                "saldo_carteira": Decimal(str(r[2])) if r[2] is not None else None,
+                "divergencia": Decimal(str(r[3])) if r[3] is not None else None,
             }
             for r in rows
         ]
