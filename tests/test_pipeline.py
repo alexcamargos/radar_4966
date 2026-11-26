@@ -4,10 +4,14 @@ Valida cálculo de hashes SHA-256, detecção de violação de integridade, inge
 materialização colunar da camada interim e compilação dos marts analíticos no DuckDB.
 """
 
+import json
 from pathlib import Path
 
 import pytest
+from pytest_mock import MockerFixture
 
+import src.config as cfg
+from src.ingestion.ref_client import REFClient
 from src.pipeline import (
     build_processed,
     calcular_hash_sha256,
@@ -15,6 +19,8 @@ from src.pipeline import (
     process_interim,
     run_full_pipeline,
 )
+
+pytestmark = pytest.mark.usefixtures("fontes_bcb_teste")
 
 
 def test_calcular_hash_sha256(tmp_path: Path) -> None:
@@ -44,7 +50,7 @@ def test_ingest_raw_em_diretorio_isolado(tmp_path: Path) -> None:
 
     assert manifesto["versao_manifesto"] == "1.0"
     assert manifesto["algoritmo"] == "SHA-256"
-    assert len(manifesto["arquivos"]) == 7
+    assert len(manifesto["arquivos"]) >= 8
 
     caminho_manifesto = dir_raw / "manifest_sha256.json"
     assert caminho_manifesto.exists()
@@ -56,7 +62,11 @@ def test_ingest_raw_em_diretorio_isolado(tmp_path: Path) -> None:
     assert (dir_raw / "singular" / "linhas_credito.json").exists()
     assert (dir_raw / "singular" / "calendario.json").exists()
     assert (dir_raw / "bacen" / "ifdata" / "ifdata_trimestral.json").exists()
-    assert (dir_raw / "bacen" / "ref" / "ref_semestral.json").exists()
+    assert (dir_raw / "bacen" / "ref" / "ref_publicacao.json").exists()
+    assert (dir_raw / "bacen" / "ref" / "anexo_estatistico.xlsx").exists()
+    assert list((dir_raw / "bacen" / "ifdata" / "respostas").glob("*.json"))
+    with pytest.raises(FileExistsError, match="Coleta já registrada"):
+        ingest_raw(seed=42, diretorio_raiz_raw=dir_raw)
 
 
 def test_process_interim_em_diretorio_isolado(tmp_path: Path) -> None:
@@ -110,11 +120,12 @@ def test_process_interim_deteccao_adulteracao_hash(tmp_path: Path) -> None:
         )
 
 
-def test_build_processed_em_diretorio_isolado(tmp_path: Path) -> None:
+def test_build_processed_em_diretorio_isolado(tmp_path: Path, mocker: MockerFixture) -> None:
     """Valida a compilação dos marts analíticos em Parquet e catálogo DuckDB."""
     dir_raw = tmp_path / "data" / "raw"
     dir_interim = tmp_path / "data" / "interim"
     dir_processed = tmp_path / "data" / "processed"
+    mocker.patch.object(cfg, "DASHBOARD_DATA_PATH", tmp_path / "dashboard_data.json")
     duckdb_banco = dir_processed / "teste_radar.duckdb"
 
     ingest_raw(seed=42, diretorio_raiz_raw=dir_raw)
@@ -142,9 +153,31 @@ def test_build_processed_em_diretorio_isolado(tmp_path: Path) -> None:
     assert (marts_dir / "metricas_consolidadas.parquet").exists()
 
 
-def test_run_full_pipeline_integrado() -> None:
-    """Verifica a orquestração do ciclo analítico completo ponta a ponta."""
-    res = run_full_pipeline(seed=42)
+def test_run_full_pipeline_integrado(tmp_path: Path, mocker: MockerFixture) -> None:
+    """Verifica a semente e o uso da mesma coleta no pipeline inteiro.
+
+    Args:
+        tmp_path: Diretório exclusivo do teste.
+        mocker: Fixture de mocking.
+
+    Returns:
+        None.
+
+    Raises:
+        AssertionError: Se a exportação modificar a semente ou reconsultar o REF.
+    """
+    mocker.patch.object(cfg, "RAW_DATA_DIR", tmp_path / "raw")
+    mocker.patch.object(cfg, "INTERIM_DATA_DIR", tmp_path / "interim")
+    mocker.patch.object(cfg, "PROCESSED_DATA_DIR", tmp_path / "processed")
+    mocker.patch.object(cfg, "PROCESSED_DUCKDB_PATH", tmp_path / "processed" / "teste.duckdb")
+    caminho_painel = tmp_path / "dashboard_data.json"
+    mocker.patch.object(cfg, "DASHBOARD_DATA_PATH", caminho_painel)
+    ref_consulta = mocker.spy(REFClient, "obter_publicacao")
+    res = run_full_pipeline(seed=47)
+    ref_consulta.assert_called_once()
+    dados = json.loads(caminho_painel.read_text(encoding="utf-8"))
+    assert dados["metadata"]["seed_singular"] == 47
+    assert dados["metadata"]["versao_dados"] == 2
 
     assert res["status"] == "concluido"
     assert "camada_raw" in res
