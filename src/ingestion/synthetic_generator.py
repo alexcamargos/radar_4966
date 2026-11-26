@@ -1036,7 +1036,7 @@ class SyntheticDataGenerator:
                 saldo_carteira_total=total_carteira_mes.quantize(Decimal("0.01")),
                 sobras_liquidas_exercicio=sobras_base_mes.quantize(Decimal("0.01")),
                 patrimonio_referencia_pr=pr_alvo.quantize(Decimal("0.01")),
-                rwa_risco_credito=rwa_alvo.quantize(Decimal("0.01")),
+                rwa_total=rwa_alvo.quantize(Decimal("0.01")),
             )
 
             if dre_mes.saldo_carteira_total != total_carteira_mes:

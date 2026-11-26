@@ -149,9 +149,7 @@ class MotorClassificador4966:
         for c in carteira:
             r_origem = rating_map.get(c.id_contrato)
             p_origem = pd_map.get(c.id_contrato)
-            r_atual = r_atual_map.get(
-                c.id_contrato, 10 if c.estagio_contabil == 3 else 3
-            )
+            r_atual = r_atual_map.get(c.id_contrato, 10 if c.estagio_contabil == 3 else 3)
 
             estagio, ap = cls.classificar_operacao(
                 dias_atraso=c.dias_atraso,
@@ -163,9 +161,7 @@ class MotorClassificador4966:
             )
 
             # Para Estágio 3 (default), a probabilidade de default é 1.0000 (100%)
-            pd_calculo = (
-                Decimal("1.0000") if estagio == 3 else c.probabilidade_default_pd
-            )
+            pd_calculo = Decimal("1.0000") if estagio == 3 else c.probabilidade_default_pd
 
             # Provisão esperada calculada
             prov = cls.calcular_perda_esperada(
@@ -240,9 +236,7 @@ class MotorClassificador4966:
             saldo_ap = valores["saldo_ap"]
             taxa_ap = Decimal("0.0000")
             if saldo_tot > Decimal("0.00"):
-                taxa_ap = (saldo_ap / saldo_tot).quantize(
-                    Decimal("0.0001"), rounding=ROUND_HALF_UP
-                )
+                taxa_ap = (saldo_ap / saldo_tot).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
 
             linhas_vintage.append(
                 {
@@ -303,9 +297,7 @@ class MotorClassificador4966:
             saldo_ap = valores["saldo_ap"]
             taxa_ap = Decimal("0.0000")
             if saldo_tot > Decimal("0.00"):
-                taxa_ap = (saldo_ap / saldo_tot).quantize(
-                    Decimal("0.0001"), rounding=ROUND_HALF_UP
-                )
+                taxa_ap = (saldo_ap / saldo_tot).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
 
             linhas_anuais.append(
                 {
