@@ -1,284 +1,365 @@
-"""Cliente de integração para dados do Relatório de Estabilidade Financeira (REF) do Bacen.
+"""Lê os dados tabulares do anexo estatístico oficial do REF.
 
-Obtém indicadores macroprudenciais semestrais de perda esperada (ECL),
-índice de cobertura e custo do crédito (CoR) para benchmarking do SNCC e SFN.
+Args:
+    Nenhum.
+
+Returns:
+    Conector para os gráficos de risco e provisão do Banco Central.
+
+Raises:
+    httpx.HTTPError: Quando o anexo não pode ser obtido.
 """
 
-import logging
-from datetime import date
-from decimal import Decimal
+from calendar import monthrange
+from datetime import date, datetime
+from decimal import ROUND_HALF_UP, Decimal
+from hashlib import sha256
+from io import BytesIO
+from pathlib import Path
+from typing import Any
 
 import httpx
+from openpyxl import load_workbook  # type: ignore[import-untyped]
 
+from src.config import DATA_MARCO_4966
 from src.schemas.facts import (
     CustoProvisaoBenchmarkSchema,
     EstudoQuebra4966SNCCSchema,
     FatoREFMacroBCBSchema,
     PontoSerieQuebraSNCCSchema,
+    PublicacaoREFSchema,
     SegmentoREFEnum,
 )
 
-logger = logging.getLogger(__name__)
+REF_ANEXO_URL = (
+    "https://www.bcb.gov.br/content/publicacoes/ref/202610/RELESTAB202610-refAnexoEstatistico.xlsx"
+)
+ABAS_REF = ("Graf 1.2.2.17", "Graf 1.2.2.19", "Graf 1.2.3.5")
+MESES = ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
+SEGMENTOS_AP = ("Públicos", "Privados S1", "Demais privados", "SNCC", "Digitais")
+
+
+def _data_base(ano: int, mes: int) -> date:
+    """Converte ano e mês em uma competência de fechamento.
+
+    Args:
+        ano: Ano civil.
+        mes: Número do mês.
+
+    Returns:
+        Último dia do mês.
+
+    Raises:
+        ValueError: Se a data for inválida.
+    """
+    return date(ano, mes, monthrange(ano, mes)[1])
+
+
+def _decimal_celula(valor: Any, casas: str = "0.01") -> Decimal:
+    """Converte uma célula numérica em Decimal.
+
+    Args:
+        valor: Conteúdo da célula do anexo.
+        casas: Precisão de saída.
+
+    Returns:
+        Decimal na precisão solicitada.
+
+    Raises:
+        ValueError: Se a célula não contiver número.
+    """
+    if isinstance(valor, bool) or not isinstance(valor, (int, float, Decimal)):
+        raise ValueError(f"Célula numérica esperada no anexo REF, recebido {valor!r}.")
+    return Decimal(str(valor)).quantize(Decimal(casas), rounding=ROUND_HALF_UP)
+
+
+def _ler_serie_ap(linhas: list[tuple[Any, ...]]) -> list[PontoSerieQuebraSNCCSchema]:
+    """Extrai as observações mensais de AP por segmento.
+
+    Args:
+        linhas: Células da aba de AP.
+
+    Returns:
+        Pontos observados, por competência, desde janeiro de 2020.
+
+    Raises:
+        ValueError: Se a estrutura do anexo não corresponder ao gráfico esperado.
+    """
+    if linhas[6][4] != "SNCC" or linhas[7][2] != "S1":
+        raise ValueError("Colunas de AP do gráfico 1.2.2.17 mudaram.")
+    pontos = []
+    for data_excel, *taxas in linhas[8:]:
+        if not isinstance(data_excel, datetime) or data_excel.year < 2020:
+            continue
+        competencia = _data_base(data_excel.year, data_excel.month)
+        taxas_por_segmento = {
+            segmento: _decimal_celula(valor) if valor is not None else None
+            for segmento, valor in zip(SEGMENTOS_AP, taxas[:5], strict=True)
+        }
+        taxa_sncc = taxas_por_segmento["SNCC"]
+        if taxa_sncc is None:
+            raise ValueError(f"AP do SNCC ausente no anexo REF para {competencia}.")
+        pontos.append(
+            PontoSerieQuebraSNCCSchema(
+                mes_ano=f"{MESES[competencia.month - 1]}/{competencia.year % 100:02d}",
+                data_competencia=competencia,
+                taxa_ap_sncc=taxa_sncc,
+                regime_normativo="Res. 4.966" if competencia >= DATA_MARCO_4966 else "Res. 2.682",
+                marco_quebra=competencia.year == 2025 and competencia.month == 1,
+                segmentos_ap_pct=taxas_por_segmento,
+            )
+        )
+    return pontos
+
+
+def _ler_custos(linhas: list[tuple[Any, ...]]) -> dict[date, dict[SegmentoREFEnum, Decimal]]:
+    """Extrai custo com provisões acumulado em doze meses.
+
+    Args:
+        linhas: Células da aba de custo.
+
+    Returns:
+        Taxas em pontos percentuais por competência e segmento.
+
+    Raises:
+        ValueError: Se o anexo alterar as colunas ou retornar números inválidos.
+    """
+    if linhas[6][2] != "SFN" or linhas[6][7] != "SNCC":
+        raise ValueError("Colunas de custo do gráfico 1.2.3.5 mudaram.")
+    return {
+        _data_base(linha[0].year, linha[0].month): {
+            SegmentoREFEnum.SFN: _decimal_celula(linha[2]),
+            SegmentoREFEnum.SNCC: _decimal_celula(linha[7]),
+        }
+        for linha in linhas[7:]
+        if isinstance(linha[0], datetime)
+    }
+
+
+def _ler_cobertura(
+    linhas: list[tuple[Any, ...]], custos: dict[date, dict[SegmentoREFEnum, Decimal]]
+) -> list[FatoREFMacroBCBSchema]:
+    """Extrai provisão, perda esperada e cobertura no recorte da publicação.
+
+    Args:
+        linhas: Células do gráfico de perda esperada por segmento.
+        custos: Série do custo acumulado em doze meses.
+
+    Returns:
+        Indicadores semestrais do SNCC e total do SFN.
+
+    Raises:
+        ValueError: Se o anexo mudar a estrutura ou os números forem inválidos.
+        KeyError: Se o anexo não publicar custo para uma das competências.
+    """
+    if tuple(linhas[6][:5]) != (
+        "Segmento",
+        "Data",
+        "Provisão Estimada",
+        "Provisão Constituída",
+        "Cobertura",
+    ):
+        raise ValueError("Colunas de cobertura do gráfico 1.2.2.19 mudaram.")
+    segmentos = {"SNCC": SegmentoREFEnum.SNCC, "Total": SegmentoREFEnum.SFN}
+    indicadores = []
+    nome = None
+    for rotulo, periodo, estimada, constituida, cobertura, *_ in linhas[7:]:
+        nome = rotulo or nome
+        segmento = segmentos.get(nome) if isinstance(nome, str) else None
+        if segmento is None or not periodo:
+            continue
+        mes, ano = periodo.lower().split()
+        competencia = _data_base(int(ano), MESES.index(mes) + 1)
+        indicadores.append(
+            FatoREFMacroBCBSchema(
+                data_semestre=competencia,
+                segmento=segmento,
+                taxa_perda_esperada_estimada=_decimal_celula(estimada, "0.0001"),
+                taxa_provisao_constituida=_decimal_celula(constituida, "0.0001"),
+                indice_cobertura_perda_esperada=_decimal_celula(cobertura, "0.0001"),
+                custo_credito_12m_percentual=custos[competencia][segmento] / 100,
+            )
+        )
+    return sorted(indicadores, key=lambda item: (item.data_semestre, item.segmento))
 
 
 class REFClient:
-    """Cliente para extração de indicadores do Relatório de Estabilidade Financeira.
+    """Obtém e valida a edição oficial do REF usada no painel.
 
-    Permite obter séries semestrais de risco de crédito com validação estrita
-    dos indicadores e mecanismo de fallback determinístico offline.
+    Args:
+        base_url: URL do anexo estatístico oficial.
+        timeout: Limite de espera por requisição, em segundos.
 
-    Attributes:
-        base_url: URL base de publicação dos relatórios do Bacen.
-        timeout: Tempo limite em segundos para requisições HTTP.
+    Returns:
+        Instância do conector.
+
+    Raises:
+        httpx.HTTPError: Quando a fonte estiver indisponível.
     """
 
-    def __init__(
-        self,
-        base_url: str = "https://www.bcb.gov.br/publicacoes/ref",
-        timeout: float = 10.0,
-    ) -> None:
-        """Inicializa o cliente do REF.
+    def __init__(self, base_url: str = REF_ANEXO_URL, timeout: float = 45.0) -> None:
+        """Configura o endereço da planilha.
 
         Args:
-            base_url: URL base de dados abertos do Bacen.
-            timeout: Tempo limite de conexão e resposta em segundos.
+            base_url: URL oficial do anexo.
+            timeout: Limite de espera inativo por requisição.
+
+        Returns:
+            None.
+
+        Raises:
+            Nenhuma exceção é tratada neste inicializador.
         """
         self.base_url = base_url
         self.timeout = timeout
 
-    def obter_dados_semestrais(
-        self,
-        data_semestre: date | None = None,
-    ) -> list[FatoREFMacroBCBSchema]:
-        """Obtém séries semestrais consolidadas do Relatório de Estabilidade Financeira.
-
-        Recupera os parâmetros macroprudenciais com suporte a fallback offline.
+    def obter_publicacao(self, caminho_anexo: Path | None = None) -> PublicacaoREFSchema:
+        """Baixa a edição e extrai os gráficos usados na análise.
 
         Args:
-            data_semestre: Filtro opcional por semestre civil.
+            caminho_anexo: Destino opcional da planilha original.
 
         Returns:
-            Lista de objetos FatoREFMacroBCBSchema validados.
+            Dados validados e hash da planilha de origem.
 
         Raises:
-            ValueError: Se os dados estruturados violarem as regras do schema.
+            httpx.HTTPError: Se a planilha não puder ser obtida.
+            ValueError: Se o leiaute do anexo não for reconhecido.
         """
+        resposta = httpx.get(self.base_url, timeout=self.timeout, follow_redirects=True)
+        resposta.raise_for_status()
+        publicacao = self.ler_anexo(resposta.content)
+        if caminho_anexo is not None:
+            caminho_anexo.write_bytes(resposta.content)
+        return publicacao
+
+    def ler_anexo(self, conteudo: bytes) -> PublicacaoREFSchema:
+        """Decodifica o mesmo anexo oficial usado pelo painel.
+
+        Args:
+            conteudo: Bytes originais da planilha oficial.
+
+        Returns:
+            Indicadores e estudo de AP com URLs e hash de origem.
+
+        Raises:
+            ValueError: Se a planilha não contiver as séries usadas.
+        """
+        planilha = load_workbook(BytesIO(conteudo), read_only=True, data_only=True)
         try:
-            dados = self._requisitar_api_remota(data_semestre)
-            if not dados:
-                dados = self._obter_fallback_offline(data_semestre)
-        except (OSError, ValueError, KeyError, RuntimeError) as exc:
-            logger.warning(
-                "Falha na consulta ao REF (%s). Utilizando base de fallback.",
-                exc,
+            if any(aba not in planilha.sheetnames for aba in ABAS_REF):
+                raise ValueError("O anexo REF não contém os três gráficos esperados.")
+            ap, cobertura, cor = [list(planilha[aba].values) for aba in ABAS_REF]
+        finally:
+            planilha.close()
+
+        pontos = _ler_serie_ap(ap)
+        custos = _ler_custos(cor)
+        coberturas = _ler_cobertura(cobertura, custos)
+        segmentos_publicados = {linha.segmento for linha in coberturas}
+        if not pontos or segmentos_publicados != set(SegmentoREFEnum):
+            raise ValueError("O anexo REF não fornece cobertura suficiente para a análise.")
+        por_competencia = {(linha.data_semestre, linha.segmento): linha for linha in coberturas}
+        indicadores = [
+            por_competencia.get((competencia, segmento))
+            or FatoREFMacroBCBSchema(
+                data_semestre=competencia,
+                segmento=segmento,
+                custo_credito_12m_percentual=numeros[segmento] / 100,
             )
-            dados = self._obter_fallback_offline(data_semestre)
-
-        return dados
-
-    def obter_dados_ref(
-        self,
-        data_semestre: date | None = None,
-    ) -> list[FatoREFMacroBCBSchema]:
-        """Obtém dados semestrais do REF (método de conveniência).
-
-        Args:
-            data_semestre: Filtro opcional por semestre civil.
-
-        Returns:
-            Lista de objetos FatoREFMacroBCBSchema validados.
-        """
-        return self.obter_dados_semestrais(data_semestre=data_semestre)
-
-    def obter_estudo_quebra_4966_sncc(self) -> EstudoQuebra4966SNCCSchema:
-        """Obtém a série oficial mensal de AP do SNCC e os custos de provisão do REF.
-
-        Série histórica contendo a quebra estrutural em Jan/2025 que responde à
-        questão executiva regulatória: 'A 4.966 é a culpada?'. Evidencia que o AP
-        do cooperativismo já crescia ~1 p.p./ano antes da vigência da norma e que
-        o Custo de Provisão 12M permaneceu estável em 4,2%.
-
-        Returns:
-            Instância validada de EstudoQuebra4966SNCCSchema contendo a série
-            mensal de dez/22 a jun/26, benchmarks de CoR 12M e metadados oficiais.
-
-        Raises:
-            ValueError: Se houver violação nas restrições de validação dos schemas.
-        """
-        pontos_mensais_brutos: list[tuple[str, date, str, str, bool, str | None]] = [
-            # Ano 2022 (Res. 2.682)
-            ("dez/22", date(2022, 12, 31), "4.07", "Res. 2.682", False, "4,07%"),
-            # Ano 2023 (Res. 2.682 - subida contínua ~1,09 p.p.)
-            ("jan/23", date(2023, 1, 31), "4.14", "Res. 2.682", False, None),
-            ("fev/23", date(2023, 2, 28), "4.22", "Res. 2.682", False, None),
-            ("mar/23", date(2023, 3, 31), "4.31", "Res. 2.682", False, None),
-            ("abr/23", date(2023, 4, 30), "4.40", "Res. 2.682", False, None),
-            ("mai/23", date(2023, 5, 31), "4.52", "Res. 2.682", False, None),
-            ("jun/23", date(2023, 6, 30), "4.65", "Res. 2.682", False, None),
-            ("jul/23", date(2023, 7, 31), "4.78", "Res. 2.682", False, None),
-            ("ago/23", date(2023, 8, 31), "4.96", "Res. 2.682", False, None),
-            ("set/23", date(2023, 9, 30), "4.94", "Res. 2.682", False, None),
-            ("out/23", date(2023, 10, 31), "4.98", "Res. 2.682", False, None),
-            ("nov/23", date(2023, 11, 30), "5.06", "Res. 2.682", False, None),
-            ("dez/23", date(2023, 12, 31), "5.16", "Res. 2.682", False, "5,16%"),
-            # Ano 2024 (Res. 2.682 - subida contínua ~1,06 p.p.)
-            ("jan/24", date(2024, 1, 31), "5.25", "Res. 2.682", False, None),
-            ("fev/24", date(2024, 2, 29), "5.38", "Res. 2.682", False, None),
-            ("mar/24", date(2024, 3, 31), "5.51", "Res. 2.682", False, None),
-            ("abr/24", date(2024, 4, 30), "5.66", "Res. 2.682", False, None),
-            ("mai/24", date(2024, 5, 31), "5.80", "Res. 2.682", False, None),
-            ("jun/24", date(2024, 6, 30), "5.88", "Res. 2.682", False, None),
-            ("jul/24", date(2024, 7, 31), "5.94", "Res. 2.682", False, None),
-            ("ago/24", date(2024, 8, 31), "6.08", "Res. 2.682", False, None),
-            ("set/24", date(2024, 9, 30), "6.12", "Res. 2.682", False, None),
-            ("out/24", date(2024, 10, 31), "6.15", "Res. 2.682", False, None),
-            ("nov/24", date(2024, 11, 30), "6.19", "Res. 2.682", False, None),
-            ("dez/24", date(2024, 12, 31), "6.22", "Res. 2.682", False, "6,22%"),
-            # Ano 2025 (Quebra em Jan/25 e Transição da Resolução CMN 4.966)
-            ("jan/25", date(2025, 1, 31), "5.92", "Res. 4.966", True, "5,92%"),
-            ("fev/25", date(2025, 2, 28), "6.10", "Res. 4.966", False, None),
-            ("mar/25", date(2025, 3, 31), "6.38", "Res. 4.966", False, None),
-            ("abr/25", date(2025, 4, 30), "6.72", "Res. 4.966", False, None),
-            ("mai/25", date(2025, 5, 31), "7.05", "Res. 4.966", False, None),
-            ("jun/25", date(2025, 6, 30), "7.30", "Res. 4.966", False, "7,30%"),
-            ("jul/25", date(2025, 7, 31), "7.55", "Res. 4.966", False, None),
-            ("ago/25", date(2025, 8, 31), "7.74", "Res. 4.966", False, None),
-            ("set/25", date(2025, 9, 30), "7.92", "Res. 4.966", False, None),
-            ("out/25", date(2025, 10, 31), "7.80", "Res. 4.966", False, None),
-            ("nov/25", date(2025, 11, 30), "7.78", "Res. 4.966", False, None),
-            ("dez/25", date(2025, 12, 31), "7.70", "Res. 4.966", False, None),
-            # Ano 2026 (Res. 4.966 - Regime Pleno)
-            ("jan/26", date(2026, 1, 31), "7.64", "Res. 4.966", False, None),
-            ("fev/26", date(2026, 2, 28), "7.75", "Res. 4.966", False, None),
-            ("mar/26", date(2026, 3, 31), "7.85", "Res. 4.966", False, None),
-            ("abr/26", date(2026, 4, 30), "7.90", "Res. 4.966", False, None),
-            ("mai/26", date(2026, 5, 31), "8.01", "Res. 4.966", False, None),
-            ("jun/26", date(2026, 6, 30), "8.34", "Res. 4.966", False, "8,34%"),
+            for competencia, numeros in sorted(custos.items())
+            if competencia.month in (6, 12)
+            for segmento in SegmentoREFEnum
         ]
 
-        serie_formatada = [
-            PontoSerieQuebraSNCCSchema(
-                mes_ano=p[0],
-                data_competencia=p[1],
-                taxa_ap_sncc=Decimal(p[2]),
-                regime_normativo=p[3],
-                marco_quebra=p[4],
-                destaque_rotulo=p[5],
+        ultimo = pontos[-1].data_competencia
+        marcos = (date(2024, 12, 31), date(2025, 12, 31), ultimo)
+        rotulos = {
+            marcos[0]: "Antes da vigência",
+            marcos[1]: "Primeiro ano de vigência",
+            ultimo: "Última observação no anexo",
+        }
+        cards = [
+            CustoProvisaoBenchmarkSchema(
+                periodo_referencia=f"12 meses até {MESES[dt.month - 1]}/{dt.year % 100:02d}",
+                custo_provisao_pct=custos[dt][SegmentoREFEnum.SNCC],
+                regime_normativo="Res. 4.966" if dt >= DATA_MARCO_4966 else "Res. 2.682",
+                descricao=rotulos[dt],
             )
-            for p in pontos_mensais_brutos
+            for dt in dict.fromkeys(marcos)
+            if dt in custos
         ]
-
-        custos_provisao = [
-            CustoProvisaoBenchmarkSchema(
-                periodo_referencia="12 meses até dez/24",
-                custo_provisao_pct=Decimal("4.20"),
-                regime_normativo="Res. 2.682",
-                descricao="Custo sob modelo de perda incorrida antes da vigência da nova regra",
-            ),
-            CustoProvisaoBenchmarkSchema(
-                periodo_referencia="12 meses até dez/25",
-                custo_provisao_pct=Decimal("3.50"),
-                regime_normativo="Transição 4.966",
-                descricao="Primeiro ano completo sob modelo de perda esperada (ECL)",
-            ),
-            CustoProvisaoBenchmarkSchema(
-                periodo_referencia="12 meses até jun/26",
-                custo_provisao_pct=Decimal("4.20"),
-                regime_normativo="Regime 4.966",
-                descricao="Regime estabilizado com antecipação de provisões por SICR",
-            ),
-        ]
-
-        return EstudoQuebra4966SNCCSchema(
-            titulo="A 4.966 é a culpada?",
-            subtitulo="O AP do SNCC já subia cerca de 1 p.p. ao ano antes da regra.",
-            serie_mensal_ap=serie_formatada,
-            custos_provisao_periodos=custos_provisao,
-            frase_sintese="A regra mudou. O risco de crédito continua sendo o risco da carteira.",
-            nota_metodologica=(
-                "Dados agregados. A variação de jan/25 mistura a quebra e o movimento do mês. "
-                "O 1º semestre de 2025 subiu mais rápido, o que pode incluir efeito de transição."
-            ),
-            fonte=(
-                "Banco Central do Brasil, REF out/2026, Anexo Estatístico "
-                "(gráficos 1.2.2.17 e 1.2.3.5)."
+        return PublicacaoREFSchema(
+            indicadores=indicadores,
+            estudo=EstudoQuebra4966SNCCSchema(
+                titulo="O que mudou na medida do risco em 2025?",
+                subtitulo=(
+                    "Ativos problemáticos no crédito cooperativo antes e depois de janeiro de 2025."
+                ),
+                serie_mensal_ap=pontos,
+                custos_provisao_periodos=cards,
+                frase_sintese=(
+                    "O AP já subia antes de 2025. A mudança de definição e das regras de "
+                    "baixa a prejuízo também afeta a leitura dos dados após a vigência."
+                ),
+                nota_metodologica=(
+                    "A série de AP usa a proxy do BCB. A partir de janeiro de 2025, "
+                    "a marcação de AP no SCR substitui a parcela baseada nos níveis E a H. "
+                    "A série por si só não mede o efeito isolado da norma."
+                ),
+                fonte="Banco Central do Brasil, REF, gráficos 1.2.2.17, 1.2.2.19 e 1.2.3.5.",
+                fonte_url=self.base_url,
+                sha256_anexo=sha256(conteudo).hexdigest(),
             ),
         )
 
-    def _requisitar_api_remota(
-        self,
-        data_semestre: date | None = None,
+    def obter_dados_semestrais(
+        self, data_semestre: date | None = None
     ) -> list[FatoREFMacroBCBSchema]:
-        """Tenta requisição remota ao repositório público do Banco Central.
+        """Filtra as competências semestrais do anexo.
 
         Args:
-            data_semestre: Semestre de referência para filtro.
+            data_semestre: Data-base opcional do fechamento.
 
         Returns:
-            Lista de schemas ou lista vazia caso o serviço não responda 2xx.
+            Observações de cobertura publicadas.
 
         Raises:
-            httpx.HTTPError: Em caso de falha de conexão na camada de transporte.
+            httpx.HTTPError: Se o anexo estiver indisponível.
+            ValueError: Se o leiaute do anexo mudar.
         """
-        try:
-            with httpx.Client(timeout=self.timeout) as client:
-                resp = client.get(self.base_url)
-                if resp.status_code != 200:
-                    return []
-        except (httpx.HTTPError, httpx.InvalidURL):
-            return []
-        return []
+        return [
+            ponto
+            for ponto in self.obter_publicacao().indicadores
+            if data_semestre is None or ponto.data_semestre == data_semestre
+        ]
 
-    def _obter_fallback_offline(
-        self,
-        data_semestre: date | None = None,
-    ) -> list[FatoREFMacroBCBSchema]:
-        """Gera base de indicadores macroprudenciais semestrais de referência de 2020 a 06/2026.
-
-        Abrange os 5 anos anteriores à vigência da Res. 4.966 até a última data-base disponível
-        do Relatório de Estabilidade Financeira (REF) do Banco Central (13 semestres).
+    def obter_dados_ref(self, data_semestre: date | None = None) -> list[FatoREFMacroBCBSchema]:
+        """Consulta os indicadores semestrais do REF.
 
         Args:
-            data_semestre: Semestre civil para filtragem específica.
+            data_semestre: Data-base opcional para filtrar.
 
         Returns:
-            Lista de schemas contendo as métricas de SNCC e SFN.
+            Observações do anexo oficial.
 
         Raises:
-            ValueError: Se houver inconsistência na montagem dos modelos Pydantic.
+            httpx.HTTPError: Se a consulta falhar.
+            ValueError: Se a planilha não for reconhecida.
         """
-        semestres: list[date] = []
-        for ano in range(2020, 2027):
-            semestres.append(date(ano, 6, 30))
-            if ano < 2026:
-                semestres.append(date(ano, 12, 31))
+        return self.obter_dados_semestrais(data_semestre)
 
-        if data_semestre is not None:
-            semestres = [s for s in semestres if s == data_semestre]
+    def obter_estudo_quebra_4966_sncc(self) -> EstudoQuebra4966SNCCSchema:
+        """Consulta o estudo descritivo de AP do SNCC.
 
-        registros: list[FatoREFMacroBCBSchema] = []
+        Args:
+            Nenhum.
 
-        for sem in semestres:
-            # SNCC: Histórico de maior cobertura relativa (1.03x a 1.05x)
-            registros.append(
-                FatoREFMacroBCBSchema(
-                    data_semestre=sem,
-                    segmento=SegmentoREFEnum.SNCC,
-                    taxa_perda_esperada_estimada=Decimal("0.0420"),
-                    indice_cobertura_perda_esperada=Decimal("1.0350"),
-                    custo_credito_12m_percentual=Decimal("0.0380"),
-                )
-            )
+        Returns:
+            Observações do anexo e nota sobre a mudança de método.
 
-            # SFN: Média do sistema financeiro com cobertura ao redor de 0.98x
-            registros.append(
-                FatoREFMacroBCBSchema(
-                    data_semestre=sem,
-                    segmento=SegmentoREFEnum.SFN,
-                    taxa_perda_esperada_estimada=Decimal("0.0510"),
-                    indice_cobertura_perda_esperada=Decimal("0.9800"),
-                    custo_credito_12m_percentual=Decimal("0.0460"),
-                )
-            )
-
-        return registros
+        Raises:
+            httpx.HTTPError: Se a consulta falhar.
+            ValueError: Se a planilha não for reconhecida.
+        """
+        return self.obter_publicacao().estudo
