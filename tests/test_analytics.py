@@ -8,8 +8,13 @@ import json
 from decimal import Decimal
 from pathlib import Path
 
+import httpx
+import pytest
+from pytest_mock import MockerFixture
+
 from src.analytics.data_exporter import exportar_dashboard_data
 from src.analytics.metrics import MotorAnaliticoDuckDB
+from src.ingestion.ifdata_client import IFDataClient
 from src.ingestion.synthetic_generator import SyntheticDataGenerator
 
 
@@ -81,9 +86,11 @@ def test_motor_analitico_cor_12m_janela_movel() -> None:
     assert ultimo_cor["despesa_pdd_12m"] > Decimal("0.00")
     assert ultimo_cor["media_carteira_12m"] > Decimal("0.00")
     assert ultimo_cor["percentual_cor_12m"] > Decimal("0.00")
-    # Meses iniciais (<12 meses) devem ter taxa anualizada calculada proporcionalmente
+    # A série começa quando há 12 competências completas.
     primeiro_cor = cor_lista[0]
-    assert primeiro_cor["percentual_cor_12m"] > Decimal("0.00")
+    assert primeiro_cor["percentual_cor_12m"] is None
+    assert cor_lista[10]["percentual_cor_12m"] is None
+    assert cor_lista[11]["percentual_cor_12m"] is not None
 
 
 def test_motor_analitico_cruzamento_transicao_real() -> None:
@@ -140,6 +147,7 @@ def test_motor_analitico_decomposicao_ap_terminologia_4966() -> None:
     assert soma_fatias == dec["total_ativo_problematico"]
 
 
+@pytest.mark.usefixtures("fontes_bcb_teste")
 def test_exportar_dashboard_data(tmp_path: Path) -> None:
     """Valida a compilação completa do JSON do dashboard em diretório temporário.
 
@@ -166,8 +174,8 @@ def test_exportar_dashboard_data(tmp_path: Path) -> None:
     assert "lgd_medio_ap_pct" in dados["simulador_capital_base"]
 
     estudo = dados["estudo_impacto_4966_sncc"]
-    assert estudo["titulo"] == "A 4.966 é a culpada?"
-    assert len(estudo["serie_mensal_ap"]) == 43
+    assert estudo["titulo"] == "O que mudou na medida do risco em 2025?"
+    assert len(estudo["serie_mensal_ap"]) == 4
     assert len(estudo["custos_provisao_periodos"]) == 3
     assert estudo["custos_provisao_periodos"][0]["custo_provisao_pct"] == Decimal("4.20")
     assert estudo["custos_provisao_periodos"][1]["custo_provisao_pct"] == Decimal("3.50")
@@ -185,6 +193,33 @@ def test_exportar_dashboard_data(tmp_path: Path) -> None:
     )
     assert len(carregado["resumo_ecl_por_estagio"]) == 3
     assert len(carregado["matriz_migracao_estagios"]["celulas"]) == 9
+
+
+def test_exportacao_preserva_artefato_quando_fonte_falha(
+    tmp_path: Path, mocker: MockerFixture
+) -> None:
+    """Confere que uma falha de coleta preserva o artefato anterior.
+
+    Args:
+        tmp_path: Diretório de teste.
+        mocker: Fixture do pytest-mock.
+
+    Returns:
+        None.
+
+    Raises:
+        AssertionError: Se a exportação alterar o destino depois de falhar.
+    """
+    saida = tmp_path / "dashboard_data.json"
+    saida.write_bytes(b"artefato anterior")
+    mocker.patch.object(
+        IFDataClient,
+        "obter_dados_ifdata",
+        side_effect=httpx.ConnectError("Falha na fonte de teste"),
+    )
+    with pytest.raises(httpx.ConnectError, match="Falha na fonte"):
+        exportar_dashboard_data(caminho_saida=saida)
+    assert saida.read_bytes() == b"artefato anterior"
 
 
 def test_motor_analitico_resumo_ecl_por_estagio() -> None:
@@ -267,7 +302,8 @@ def test_motor_analitico_ponte_dre_capital_e_dispersao_enriquecida() -> None:
         == ponte["despesa_liquida_pdd_12m"]
     )
     assert ponte["sobras_liquidas_12m"] > ponte["sobras_mes_atual"]
-    assert ponte["indice_basileia_pct"] > Decimal("10.50")
+    assert ponte["indice_basileia_pct"] > ponte["referencia_capital_pct"]
+    assert ponte["margem_solvencia_pp"] == ponte["indice_basileia_pct"] - Decimal("12.00")
 
     dispersao = motor.calcular_dispersao_por_linha(data_base)
     assert len(dispersao) > 0

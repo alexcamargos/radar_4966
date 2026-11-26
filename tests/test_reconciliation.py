@@ -42,4 +42,4 @@ def test_conciliacao_saldos_individuais_positivos() -> None:
     for dre_mes in base["f_DRE_Gerencial"]:
         assert dre_mes.saldo_carteira_total > Decimal("0.00")
         assert dre_mes.patrimonio_referencia_pr > Decimal("0.00")
-        assert dre_mes.rwa_risco_credito > Decimal("0.00")
+        assert dre_mes.rwa_total > Decimal("0.00")
