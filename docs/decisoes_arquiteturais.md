@@ -61,7 +61,7 @@ Este registro documenta as principais decisões técnicas adotadas no **Radar 49
 * **Alternativas Consideradas:** Base inteiramente fictícia sem referência institucional; dependência exclusiva de chamadas HTTP ao vivo para o portal Bacen (frágil em CI/offline).
 * **Consequências:**
   * Conformidade plena com sigilo bancário e LGPD, com chaves de cooperados anonimizadas.
-  * Reprodutibilidade determinística em ambientes offline e CI graças ao mecanismo de fallback em `IFDataClient` e `REFClient`.
+  * Cada execução de produção consulta o IF.data e o anexo do REF. O manifesto registra a coleta. Respostas simuladas são usadas nos testes automatizados.
 
 ---
 

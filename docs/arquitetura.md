@@ -11,7 +11,7 @@ O processamento segue uma arquitetura de dados em três camadas (**Medallion**, 
 ```mermaid
 flowchart LR
     subgraph Fontes["Fontes e Geradores"]
-        A1["IF.data Bacen (OData / Fallback)"]
+        A1["IF.data Bacen (API Olinda)"]
         A2["REF Bacen (Semestral e Estudo SNCC)"]
         A3["Gerador Determinístico (seed=42)"]
     end
@@ -67,9 +67,9 @@ Todos os caminhos físicos são definidos em [src/config.py](../src/config.py) e
 
 | Camada | Diretório | Formato | Artefatos Materializados | Responsabilidade |
 | :--- | :--- | :--- | :--- | :--- |
-| **Bronze (Raw)** | `data/raw/singular/` | JSON / JSONL | `carteira_mensal.jsonl`, `dre_gerencial.json`, `associados.json`, `linhas_credito.json`, `calendario.json` | Armazenamento bruto imutável da cooperativa singular. |
-| **Bronze (Raw)** | `data/raw/bacen/` | JSON | `ifdata/ifdata_trimestral.json`, `ref/ref_semestral.json` | Séries históricas públicas e fallbacks do Banco Central. |
-| **Auditoria Raw** | `data/raw/` | JSON | `manifest_sha256.json` | Manifesto v1.0 com hashes SHA-256, tamanho em bytes e contagem de registros dos 7 arquivos brutos. |
+| **Bronze (Raw)** | `data/raw/coletas/<execução>/singular/` | JSON / JSONL | `carteira_mensal.jsonl`, `dre_gerencial.json`, `associados.json`, `linhas_credito.json`, `calendario.json` | Armazenamento bruto imutável da cooperativa singular. |
+| **Bronze (Raw)** | `data/raw/coletas/<execução>/bacen/` | JSON / XLSX | Respostas paginadas do IF.data, planilha do REF e extratos estruturados | Respostas originais e indicadores obtidos do Banco Central. |
+| **Auditoria Raw** | `data/raw/coletas/<execução>/` | JSON | `manifest_sha256.json` | Hashes SHA-256, tamanho, fontes e horário da coleta. |
 | **Silver (Interim)** | `data/interim/` | Apache Parquet | `calendario_staging.parquet`, `associados_staging.parquet`, `linhas_credito_staging.parquet`, `carteira_staging.parquet`, `dre_staging.parquet`, `ifdata_staging.parquet`, `ref_staging.parquet` | Dados validados via Pydantic V2, auditados quanto às regras da Res. 4.966 e tipados em formato colunar via PyArrow. |
 | **Gold (Processed)** | `data/processed/` | DuckDB / JSON | `radar_4966.duckdb`, `dashboard_data.json` | Catálogo analítico SQL persistido e payload executivo completo. |
 | **Gold (Marts)** | `data/processed/marts/` | Apache Parquet | `f_carteira_mensal.parquet`, `f_dre_gerencial.parquet`, `f_ifdata_sncc.parquet`, `f_ref_macro_bcb.parquet`, `vintages_mob.parquet`, `metricas_consolidadas.parquet` | Marts colunares prontos para consumo analítico externo ou auditoria. |
@@ -139,7 +139,7 @@ erDiagram
         decimal saldo_carteira_total
         decimal sobras_liquidas_exercicio
         decimal patrimonio_referencia_pr
-        decimal rwa_risco_credito
+        decimal rwa_total
     }
 
     f_IFData_SNCC {
@@ -175,8 +175,8 @@ O código-fonte Python é organizado por responsabilidade de domínio em quatro 
 | **Configuração** | [src/config.py](../src/config.py) | Centraliza constantes de diretórios Medallion, `DEFAULT_SEED = 42`, `DATA_MARCO_4966 = 2025-01-01` e a rotina `garantir_diretorios()`. |
 | **Schemas de Dimensões** | [src/schemas/dimensions.py](../src/schemas/dimensions.py) | Enums (`TipoPessoaEnum`, `SegmentoCooperadoEnum`, `GrupoModalidadeBacenEnum`, `TipoGarantiaEnum`) e modelos Pydantic V2 estritos (`DimCalendarioSchema`, `DimAssociadoSchema`, `DimLinhaCreditoSchema`). |
 | **Schemas de Fatos** | [src/schemas/facts.py](../src/schemas/facts.py) | Modelos Pydantic V2 para carteira, DRE, IF.data, REF e o estudo regulatório de quebra estrutural (`EstudoQuebra4966SNCCSchema`, `PontoSerieQuebraSNCCSchema`, `CustoProvisaoBenchmarkSchema`). |
-| **Cliente IF.data** | [src/ingestion/ifdata_client.py](../src/ingestion/ifdata_client.py) | Consulta a API OData do Bacen via `httpx` com fallback offline controlado. Mantém a série trimestral oficial do Sicoob Credijequitinhonha (`SERIE_OFICIAL_CREDIJEQUITINHONHA_IFDATA`, 26 trimestres de `03/2020` a `06/2026`) e séries de referência de SFN Total, SNCC Consolidado e Cooperativas Singulares. |
-| **Cliente REF** | [src/ingestion/ref_client.py](../src/ingestion/ref_client.py) | Extrai indicadores semestrais de cobertura de perda esperada e custo de crédito (`SNCC` e `SFN`) e fornece o estudo mensal de quebra estrutural da Resolução 4.966 (`dez/22` a `jun/26`, 43 competências, REF out/2026). |
+| **Cliente IF.data** | [src/ingestion/ifdata_client.py](../src/ingestion/ifdata_client.py) | Consulta o tipo de instituição 1 no IF.data. Agrega os relatórios 2 e 16 e identifica as singulares no cadastro. |
+| **Cliente REF** | [src/ingestion/ref_client.py](../src/ingestion/ref_client.py) | Baixa o anexo estatístico oficial e extrai AP mensal por segmento, cobertura e custo com provisões. |
 | **Gerador Determinístico** | [src/ingestion/synthetic_generator.py](../src/ingestion/synthetic_generator.py) | Produz 78 competências mensais (`01/2020` a `06/2026`), 360 associados anonimizados e 7 linhas de crédito calibradas às 27 âncoras oficiais do IF.data (`ANCORAS_OFICIAIS_IFDATA`), com conciliação exata de centavos entre carteira e DRE e inclusão de 3 contratos limítrofes regulatórios. |
 | **Motor 4.966** | [src/staging/classifier_4966.py](../src/staging/classifier_4966.py) | Implementa `MotorClassificador4966`: regras determinísticas de Estágios 1, 2 (SICR) e 3 (AP), cálculo de ECL com `ROUND_HALF_UP`, classificação em lote e matrizes de safras mensais e anuais por MOB. |
 | **Motor Analítico DuckDB** | [src/analytics/metrics.py](../src/analytics/metrics.py) | Executa consultas SQL colunares sobre PyArrow/Parquet: KPIs de fechamento, série histórica com detecção de cruzamento `Prov% < AP%`, distribuição de estágios, decomposição do AP, CoR 12M móvel, dispersão por linha, resumo ECL por estágio, matriz de migração 3x3, ponte DRE-Capital 12M e auditoria de conciliação contábil. |
