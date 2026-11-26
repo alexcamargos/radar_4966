@@ -31,21 +31,15 @@ O cabeçalho se adapta automaticamente ao escopo selecionado (exibindo `Carteira
 
 ## 3. Visão 1: Panorama Sistêmico Nacional (SFN, Grandes Bancos e SNCC)
 
-Projetada para contextualizar o ambiente macroprudencial brasileiro com séries do Banco Central (IF.data e REF, `2020` a `06/2026`):
+O panorama usa dados públicos do Banco Central. O gráfico de AP apresenta o SNCC, privados S1, demais privados, públicos e digitais, conforme o REF. O gráfico de cobertura usa apenas os semestres publicados no anexo. O estudo de janeiro de 2025 marca a mudança da proxy de ativos problemáticos e mostra o custo com provisões nos três períodos de referência.
 
-* **Grid 3x2 de KPIs Macroprudenciais:** Carteira SFN Total, Carteira SNCC (com share no SFN e expansão em 5 anos), Ativo Problemático SFN vs. SNCC (com spread em p.p.), Inadimplência Over90, Provisão Constituída (PDD) e Custo do Crédito / Cobertura ECL (REF).
-* **Evolução Histórica IF.data (`chart-macro-historico`):** Série trimestral comparando AP (%) e Provisão (%) entre SFN Total, SNCC Consolidado e Cooperativas Singulares.
-* **Custo do Crédito 12M e Cobertura ECL (`chart-macro-ref`):** Gráfico combinado (barras + linhas em eixo secundário) confrontando CoR 12M (% a.a.) e Índice de Cobertura Provisão/ECL (x) no SNCC e no SFN.
-* **Deep Dive Regulatório — *"A 4.966 é a culpada?"* (`chart-quebra-4966-sncc`):**
-  * Série mensal oficial do AP do SNCC (`dez/22` a `jun/26`, 43 pontos) com marcação visual da quebra metodológica em `jan/25` (`5,92%`) e destaques nos marcos `dez/22` (`4,07%`), `dez/23` (`5,16%`), `dez/24` (`6,22%`), `jun/25` (`7,30%`) e `jun/26` (`8,34%`).
-  * Três cards de benchmark de Custo de Provisão 12M (REF out/2026): `4,20%` até `dez/24` (Res. 2.682), `3,50%` até `dez/25` (Transição 4.966) e `4,20%` até `jun/26` (Regime Pleno).
-* **Tabela Trimestral Filtrável (`tabela-macro-bacen`):** Filtros combináveis por Segmento (`SFN Total`, `SNCC Consolidado`, `Cooperativas Singulares`) e Ano (`Últimos 8 Trimestres`, `2026`, `2025`, `2024`, `2023`, `2020-2022`).
+A tabela IF.data lista o universo de conglomerados prudenciais e instituições independentes e o recorte de cooperativas singulares. Os filtros de ano são construídos a partir dos dados disponíveis. A tabela começa em março de 2025, com a abertura da carteira por instrumentos financeiros.
 
 ---
 
 ## 4. Visão 2: Estudo de Caso Singular (Sicoob Credijequitinhonha)
 
-Inicia com uma faixa expansível de governança (`Sandbox PoC Educacional — Seed 42`) esclarecendo a origem oficial dos parâmetros de calibração (IF.data código `71243034`) e o caráter sintético determinístico dos contratos individuais.
+A visão apresenta as rubricas públicas da Credijequitinhonha e identifica a emulação em todo o estudo. O briefing e a matriz de decisões mantêm essa identificação na impressão.
 
 ### Controles Compartilhados da Visão 2
 
@@ -54,29 +48,27 @@ Inicia com uma faixa expansível de governança (`Sandbox PoC Educacional — Se
 
 ### Aba 1: Posicionamento & Transição 4.966
 
-1. **Grid 3x2 de KPIs Conciliados:** Carteira Classificada, Ativo Problemático (com spread vs. SNCC), Provisão Constituída (com cobertura ECL e gap vs. AP), Custo do Crédito CoR 12M, Inadimplência Over90 (fração no AP e na carteira) e Índice de Basileia (com folga sobre o piso Bacen de `10,50%`).
-2. **Painel de Transição Normativa (Res. CMN 4.966 / BCB 352):** Exibe o ajuste de abertura em `01/01/2025` (R$ 3,53M), salto de provisão pré vs. pós-4.966 (`4,96% -> 6,10%`), impacto no PL (`-2,87%`) e régua visual de escalonamento prudencial no PR (`2025: 25%`, `2026: 50%`, `2027: 75%`, `2028: 100%`).
-3. **Alerta Executivo de Inflexão Histórica:** Identifica dinamicamente a data em que a provisão cruzou abaixo do AP (`jun/2023`, gap `-2,37 p.p.`).
-4. **Benchmarking Quádruplo (`chart-historico-ap-prov`):** Série mensal da singular com toggles individuais para ligar/desligar `Singular (AP)`, `Provisão (Singular)`, `SNCC (Bacen)`, `Singulares Brasil`, `SFN Total` e `IF.data Trimestral` oficial da cooperativa.
-5. **Régua de Cobertura ECL (`chart-regua-cobertura`):** Confronta o índice de cobertura da singular (`1,000x`) com SNCC (`1,035x`) e SFN (`0,980x`) do REF.
+- Os KPIs usam a carteira e a DRE emuladas. Discrepâncias entre AP e provisão descrevem dois estoques. A cobertura fica próxima de 1x porque as duas grandezas usam a mesma fórmula do exercício.
+- O gráfico distingue o histórico mensal emulado, o AP mensal do SNCC no REF e os pontos trimestrais publicados no IF.data. Os pontos trimestrais não são interpolados.
+- A transição de janeiro de 2025 mostra a alteração de provisão no cenário. A regra de reintegração prudencial temporária está descrita na Resolução CMN 5.199.
+- A régua mostra a cobertura da carteira emulada e os valores do REF da mesma competência, quando disponíveis.
 
 ### Aba 2: Anatomia ECL, Migração & Linhas
 
 1. **Evolução da Carteira por Estágios (`chart-evolucao-estagios`):** Gráfico empilhado temporal dos Estágios 1, 2 e 3 com alternância entre **Saldo (R$)** e **Share (%)**.
-2. **Decomposição do Ativo Problemático (`ap-breakdown-panel`):** Barras horizontais estruturadas dividindo o Estágio 3 entre Over90 (`59,18%`), Renegociação por Estresse (`29,69%`) e Deterioração / Perda Objetiva (`11,12%`).
+2. **Decomposição do Ativo Problemático (`ap-breakdown-panel`):** Barras horizontais estruturadas dividindo o Estágio 3 entre Over90 (`59,18%`), Renegociação por Estresse (`29,69%`) e Outros AP no modelo (`11,12%`).
 3. **Parâmetros Médios de ECL por Estágio (`tabela-ecl-estagios`):** Tabela quantitativa com quantidade de contratos, saldo, participação, PD média ponderada, LGD médio ponderado, provisão constituída e cobertura efetiva para Estágios 1, 2 e 3.
-4. **Matriz de Migração 3x3 (`tabela-matriz-migracao`):** Matriz *roll-rate* do mês anterior para a data-base atual acompanhada de indicadores resumidos de estabilidade, deterioração SICR (`S1 -> S2`), novos defaults (`S1/S2 -> S3`) e curas (`S2/S3 -> S1`).
+4. **Matriz de Migração 3x3 (`tabela-matriz-migracao`):** Matriz *roll-rate* do mês anterior para a data-base atual acompanhada de indicadores resumidos de estabilidade, deterioração SICR (`S1 -> S2`), novos defaults (`S1/S2 -> S3`) e retornos de estágio (`S2/S3 -> S1`).
 5. **Raio-X Regional & Garantias (`chart-mix-setorial` e `chart-garantias`):** Composição setorial da carteira e estrutura de garantias que ancoram o LGD.
 6. **Matriz de Quadrantes por Linha de Crédito (`chart-dispersao-linhas` + `tabela-linhas-credito`):** Gráfico de bolhas relacionando crescimento 12M (%) no eixo X, taxa de provisão (%) no eixo Y, volume da carteira no raio da bolha e garantia predominante na cor, complementado pela tabela detalhada das 7 modalidades.
 
 ### Aba 3: Safras, Ponte DRE & Capital
 
 1. **Curvas de Safra por MOB (`chart-vintages` e `tabela-vintages-heatmap`):** Evolução da taxa de AP em `MOB 1, 3, 6, 12 e 24`, com seletor de corte (`Anuais 2021–2025`, `Maduras MOB 24`, `Recentes MOB 12`) e alternância entre **Gráfico de Linhas** e **Tabela Heatmap**.
-2. **Ponte Econômico-Financeira 12M (`ponte-dre-cards` + `chart-ponte-dre`):** Conecta Despesa Bruta PDD 12M, Recuperações 12M, Despesa Líquida (CoR), Sobras Líquidas 12M e Patrimônio de Referência.
+2. **Ponte Econômico-Financeira 12M (`ponte-dre-cards` + `chart-ponte-dre`):** Apresenta os fluxos emulados em 12 meses, o PR e o RWA total do cenário.
 3. **Simulador Interativo What-If de Capital:**
-   * Cinco presets rápidos de choque (`+0,5%`, `+1,0%`, `+1,5%`, `+2,5%`, `+3,0%`) sincronizados com dois sliders independentes: **Choque Adicional no AP (`+0,5%` a `+3,0%`)** e **LGD Efetivo no Estágio 3 (`35%` a `70%`)**.
-   * **Régua Proporcional de Solvência (0% a 50%):** Exibe zonas visuais (`< 10,5%` piso Bacen, `10,5%–13,0%` alerta, `13,0%–15,0%` atenção e `>= 15,0%` meta interna confortável) com ponteiro dinâmico e badges independentes para Solvência (Basileia) e Resultado (Sobras 12M).
-   * Recálculo instantâneo de consumo adicional de PDD, sobras projetadas 12M, Basileia projetada, folga prudencial e parecer textual dinâmico.
+   * Os controles permitem um choque de 0 a 3 p.p. no AP e LGD de 35% a 70%. A provisão incremental desconta a taxa de provisão média já reconhecida no saldo fora de AP.
+   * O índice de capital é calculado a RWA total fixo e comparado com a referência de 12% adotada no exercício.
 
 ---
 
@@ -90,9 +82,9 @@ O exportador [src/analytics/data_exporter.py](../src/analytics/data_exporter.py)
 | `perfil_institucional` | `object` | Perfil de calibração oficial de [references/credijequitinhonha_calibration_profile.json](../references/credijequitinhonha_calibration_profile.json). |
 | `kpis_topo` | `object` | KPIs de fechamento conciliados (carteira, AP, provisão, gap, Over90, cobertura ECL e CoR 12M). |
 | `serie_temporal_mensal` | `array[78]` | Série mensal (`2020-01` a `2026-06`) com AP%, Prov%, gap, CoR 12M, regime normativo e flag `cruzamento_alerta`. |
-| `benchmarking_ifdata` | `array[104]` | 26 trimestres x 4 segmentos (`Cooperativas Singulares`, `SNCC Consolidado`, `SFN Total`, `Sicoob Credijequitinhonha`). |
-| `benchmarking_ref` | `array[26]` | 13 semestres x 2 segmentos (`SNCC`, `SFN`) de perda esperada, cobertura e CoR 12M. |
-| `estudo_impacto_4966_sncc` | `object` | Série mensal oficial de 43 pontos (`dez/22` a `jun/26`) e 3 benchmarks de custo de provisão do REF out/2026. |
+| `benchmarking_ifdata` | array | Rubricas trimestrais do IF.data, com unidades e recortes por competência. |
+| `benchmarking_ref` | array | Valores publicados no REF de perda esperada, provisão, cobertura e custo com provisões. |
+| `estudo_impacto_4966_sncc` | object | AP mensal desde janeiro de 2020, marcos de custo, URL e hash da planilha oficial. |
 | `distribuicao_estagios_atual` | `array[3]` | Saldo e participação percentual dos Estágios 1, 2 e 3 na última data-base. |
 | `resumo_ecl_por_estagio` | `array[3]` | Contratos, saldo, PD média, LGD médio, ECL estimada, provisão e taxa de cobertura por estágio. |
 | `matriz_migracao_estagios` | `object` | Datas origem/destino, 9 células da matriz 3x3 (*roll-rate*) e resumo de estabilidade/SICR/default/cura. |
