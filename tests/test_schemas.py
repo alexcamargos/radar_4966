@@ -124,7 +124,7 @@ def test_fato_dre_gerencial_valida() -> None:
         saldo_carteira_total=Decimal("85000000.00"),
         sobras_liquidas_exercicio=Decimal("4200000.00"),
         patrimonio_referencia_pr=Decimal("18000000.00"),
-        rwa_risco_credito=Decimal("65000000.00"),
+        rwa_total=Decimal("65000000.00"),
     )
     assert dre.despesa_liquida_pdd_mes == Decimal("400000.00")
 

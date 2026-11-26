@@ -8,7 +8,7 @@ from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 
 class SegmentoIFDataEnum(StrEnum):
@@ -16,14 +16,12 @@ class SegmentoIFDataEnum(StrEnum):
 
     Attributes:
         COOPERATIVAS_SINGULARES: Cooperativas de crédito singulares.
-        SNCC_CONSOLIDADO: Sistema Nacional de Crédito Cooperativo agregado.
-        SFN_TOTAL: Sistema Financeiro Nacional consolidado.
+        SFN_TOTAL: Universo publicado do IF.data (tipo de instituição 1).
         SICOOB_CREDIJEQUITINHONHA: Cooperativa de Crédito Credijequitinhonha Ltda. (Sicoob).
     """
 
     COOPERATIVAS_SINGULARES = "Cooperativas Singulares"
-    SNCC_CONSOLIDADO = "SNCC Consolidado"
-    SFN_TOTAL = "SFN Total"
+    SFN_TOTAL = "Universo IF.data"
     SICOOB_CREDIJEQUITINHONHA = "Sicoob Credijequitinhonha"
 
 
@@ -125,7 +123,7 @@ class FatoDREGerencialSchema(BaseModel):
         saldo_carteira_total: Saldo contábil total da carteira classificada.
         sobras_liquidas_exercicio: Resultado financeiro acumulado da cooperativa.
         patrimonio_referencia_pr: Patrimônio de Referência para fins de capital.
-        rwa_risco_credito: Ativos ponderados pelo risco de crédito.
+        rwa_total: Ativos ponderados pelo risco total.
     """
 
     model_config = ConfigDict(strict=True)
@@ -152,7 +150,12 @@ class FatoDREGerencialSchema(BaseModel):
         decimal_places=2,
         ge=Decimal("0.00"),
     )
-    rwa_risco_credito: Decimal = Field(..., max_digits=18, decimal_places=2, ge=Decimal("0.00"))
+    rwa_total: Decimal = Field(
+        max_digits=18,
+        decimal_places=2,
+        ge=Decimal("0.00"),
+        validation_alias=AliasChoices("rwa_total", "rwa_risco_credito"),
+    )
 
 
 class FatoIFDataSNCCSchema(BaseModel):
@@ -179,33 +182,46 @@ class FatoIFDataSNCCSchema(BaseModel):
         decimal_places=2,
         ge=Decimal("0.00"),
     )
-    provisao_total_bacen: Decimal = Field(
-        ...,
+    carteira_contabil_bacen: Decimal | None = Field(
+        default=None,
+        max_digits=18,
+        decimal_places=2,
+        ge=0,
+    )
+    carteira_risco_bacen: Decimal | None = Field(
+        default=None,
+        max_digits=18,
+        decimal_places=2,
+        ge=0,
+    )
+    provisao_total_bacen: Decimal | None = Field(
+        default=None,
         max_digits=18,
         decimal_places=2,
         ge=Decimal("0.00"),
     )
-    ativo_problematico_bacen: Decimal = Field(
-        ...,
+    ativo_problematico_bacen: Decimal | None = Field(
+        default=None,
         max_digits=18,
         decimal_places=2,
         ge=Decimal("0.00"),
     )
-    ap_over90_bacen: Decimal = Field(..., max_digits=18, decimal_places=2, ge=Decimal("0.00"))
-    percentual_ap_ifdata: Decimal = Field(
-        ...,
+    ap_over90_bacen: Decimal | None = Field(default=None, max_digits=18, decimal_places=2, ge=0)
+    percentual_ap_ifdata: Decimal | None = Field(
+        default=None,
         max_digits=6,
         decimal_places=4,
         ge=Decimal("0.0000"),
         le=Decimal("1.0000"),
     )
-    percentual_provisao_ifdata: Decimal = Field(
-        ...,
+    percentual_provisao_ifdata: Decimal | None = Field(
+        default=None,
         max_digits=6,
         decimal_places=4,
         ge=Decimal("0.0000"),
         le=Decimal("1.0000"),
     )
+    fonte_url: str | None = None
 
 
 class FatoREFMacroBCBSchema(BaseModel):
@@ -223,15 +239,15 @@ class FatoREFMacroBCBSchema(BaseModel):
 
     data_semestre: date = Field(..., description="Fim do semestre de referência")
     segmento: SegmentoREFEnum
-    taxa_perda_esperada_estimada: Decimal = Field(
-        ...,
+    taxa_perda_esperada_estimada: Decimal | None = Field(
+        default=None,
         max_digits=6,
         decimal_places=4,
         ge=Decimal("0.0000"),
         le=Decimal("1.0000"),
     )
-    indice_cobertura_perda_esperada: Decimal = Field(
-        ...,
+    indice_cobertura_perda_esperada: Decimal | None = Field(
+        default=None,
         max_digits=6,
         decimal_places=4,
         ge=Decimal("0.0000"),
@@ -242,6 +258,13 @@ class FatoREFMacroBCBSchema(BaseModel):
         decimal_places=4,
         ge=Decimal("0.0000"),
         le=Decimal("1.0000"),
+    )
+    taxa_provisao_constituida: Decimal | None = Field(
+        default=None,
+        max_digits=6,
+        decimal_places=4,
+        ge=0,
+        le=1,
     )
 
 
@@ -278,6 +301,7 @@ class PontoSerieQuebraSNCCSchema(BaseModel):
         default=None,
         description="Texto do valor destacado nas datas-chave (ex.: '4,07%')",
     )
+    segmentos_ap_pct: dict[str, Decimal | None] = Field(default_factory=dict)
 
 
 class CustoProvisaoBenchmarkSchema(BaseModel):
@@ -331,3 +355,24 @@ class EstudoQuebra4966SNCCSchema(BaseModel):
     frase_sintese: str = Field(..., description="Conclusão executiva de síntese")
     nota_metodologica: str = Field(..., description="Detalhes sobre a quebra de série em jan/25")
     fonte: str = Field(..., description="Fonte primária oficial dos dados")
+    fonte_url: str | None = None
+    sha256_anexo: str | None = None
+
+
+class PublicacaoREFSchema(BaseModel):
+    """Extrato dos gráficos do anexo estatístico do REF.
+
+    Args:
+        indicadores: Cobertura, perda estimada, provisão e custo por semestre.
+        estudo: Série mensal de AP e recortes do custo com provisões.
+
+    Returns:
+        Publicação estruturada com referência à planilha original.
+
+    Raises:
+        ValidationError: Quando as observações não respeitam os esquemas.
+    """
+
+    model_config = ConfigDict(strict=True)
+    indicadores: list[FatoREFMacroBCBSchema]
+    estudo: EstudoQuebra4966SNCCSchema
