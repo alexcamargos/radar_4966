@@ -49,6 +49,13 @@ const formatarPct = (valor, casas = 2) => {
   return `${fmtNum(valor, casas)}%`;
 };
 
+const formatarPctSinal = (valor, casas = 2) => {
+  if (valor === undefined || valor === null || Number.isNaN(Number(valor))) return '--%';
+  const num = Number(valor);
+  const sinal = num > 0 ? '+' : '';
+  return `${sinal}${fmtNum(num, casas)}%`;
+};
+
 const formatarPP = (valor, casas = 2) => {
   if (valor === undefined || valor === null || Number.isNaN(Number(valor))) return '-- p.p.';
   const num = Number(valor);
@@ -220,8 +227,20 @@ function inicializarDashboard(dados) {
   inicializarSimuladorCapital(dados);
   preencherModalBriefing(dados);
   preencherModalMatriz(dados);
+  preencherRodapeGovernanca(dados);
   atualizarCabecalhoPorModo(dados);
   atualizarLenteExecutiva(dados);
+}
+
+function preencherRodapeGovernanca(dados) {
+  const meta = dados.metadata || {};
+  const estudo = dados.estudo_impacto_4966_sncc || {};
+  setText(
+    'footer-corte-dados',
+    `IF.data ${formatarTrimestre(meta.competencia_ifdata)} · REF ${formatarMesAnoCurto(meta.competencia_ref)} (corte travado em ${meta.data_corte_analise || meta.competencia_ifdata})`
+  );
+  setText('footer-seed-singular', `seed=${meta.seed_singular ?? 42} · ${meta.total_competencias ?? 78} meses`);
+  setText('footer-ref-hash', estudo.sha256_anexo || '--');
 }
 
 function renderizarTodosGraficos(dados) {
@@ -518,12 +537,12 @@ function renderizarVisaoMacro(dados) {
   setText('macro-intro-date', `IF.data ${formatarTrimestre(dataIF)} · REF ${formatarMesAnoCurto(apREF.data_competencia)}`);
   setText('macro-kpi-carteira-sfn', formatarBilhoes(carteira?.carteira_total_bacen));
   setText('macro-kpi-sfn-data', formatarTrimestre(dataIF));
-  setText('macro-kpi-sfn-cresc', formatarPct(variacaoAnual(carteira), 1));
+  setText('macro-kpi-sfn-cresc', formatarPctSinal(variacaoAnual(carteira), 1));
   setText('macro-kpi-carteira-sncc', formatarBilhoes(singulares?.carteira_total_bacen));
   setText('macro-kpi-sncc-share', `Participação no universo IF.data · ${formatarPct(
     percentualDaBase(singulares?.carteira_total_bacen, carteira?.carteira_total_bacen), 1
   )}`);
-  setText('macro-kpi-sncc-cresc', formatarPct(variacaoAnual(singulares), 1));
+  setText('macro-kpi-sncc-cresc', formatarPctSinal(variacaoAnual(singulares), 1));
   setText('macro-kpi-ap-comparativo', `${formatarPct(apSNCC)} / ${formatarPct(apS1)}`);
   setText('macro-kpi-ap-sub', `SNCC / privados S1 · ${formatarMesAnoCurto(apREF.data_competencia)}`);
   setText('macro-kpi-ap-sing', formatarPct(percentual(singulares?.percentual_ap_ifdata)));
@@ -738,6 +757,7 @@ function preencherTabelaMacroBacen(ifdata) {
       formatarPct(percentual(row.percentual_ap_ifdata)),
       formatarBilhoes(row.ap_over90_bacen),
       formatarPct(percentualDaBase(row.ap_over90_bacen, row.ativo_problematico_bacen)),
+      formatarBilhoes(row.carteira_contabil_bacen),
       formatarBilhoes(row.provisao_total_bacen),
       formatarPct(percentual(row.percentual_provisao_ifdata)),
     ];
@@ -749,7 +769,7 @@ function preencherTabelaMacroBacen(ifdata) {
   }
   if (!linhas.length) {
     const celula = tbody.insertRow().insertCell();
-    celula.colSpan = 9;
+    celula.colSpan = 10;
     celula.textContent = 'Sem observações para esse recorte.';
   }
 }
@@ -846,9 +866,21 @@ function renderizarEstudoQuebra4966(estudo) {
         const posX = x.getPixelForValue(idx);
         const posY = y.getPixelForValue(Number(p.taxa_ap_sncc));
         ctx.fillStyle = t.labelOnCanvas;
-        ctx.textAlign = 'center';
+        let align = 'center';
+        let dx = 0;
+        if (idx === serie.length - 1) {
+          align = 'right';
+          dx = 4;
+        } else if (p.mes_ano === 'dez/24') {
+          align = 'right';
+          dx = -4;
+        } else if (p.mes_ano === 'jan/25') {
+          align = 'left';
+          dx = 4;
+        }
+        ctx.textAlign = align;
         const offset = p.mes_ano === 'jan/25' ? 19 : -11;
-        ctx.fillText(p.destaque_rotulo, posX, posY + offset);
+        ctx.fillText(p.destaque_rotulo, posX + dx, posY + offset);
       });
       ctx.restore();
     },
@@ -860,7 +892,7 @@ function renderizarEstudoQuebra4966(estudo) {
       labels,
       datasets: [
         {
-          label: 'Antes: Res. 2.682 (Perda Incorrida)',
+          label: 'Antes: Res. 2.682 (Níveis AA–H)',
           data: dadosAntes,
           borderColor: CORES.cianoClaro,
           backgroundColor: CORES.cianoClaro,
@@ -892,6 +924,12 @@ function renderizarEstudoQuebra4966(estudo) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      layout: {
+        padding: {
+          right: 24,
+          top: 8,
+        },
+      },
       interaction: { mode: 'index', intersect: false },
       scales: {
         y: {
@@ -903,10 +941,13 @@ function renderizarEstudoQuebra4966(estudo) {
           grid: { display: false },
           ticks: {
             color: t.muted,
+            autoSkip: false,
             maxRotation: 0,
             callback(val) {
               const lbl = this.getLabelForValue(val);
-              return ['dez/22', 'dez/23', 'dez/24', 'jun/25', 'jun/26'].includes(lbl) ? lbl : '';
+              return ['dez/20', 'dez/21', 'dez/22', 'dez/23', 'dez/24', 'dez/25', 'jun/26'].includes(lbl)
+                ? lbl
+                : null;
             },
           },
         },
@@ -1346,7 +1387,7 @@ function renderizarDecomposicaoAP(dados) {
       saldo: saldoDet,
       pct: pctDet,
       classe: 'purple',
-      nota: 'Operações sem atraso > 90d nem renegociação, marcadas por insolvência ou perda objetiva.',
+      nota: 'Parcela residual de AP na simulação sem atraso > 90d nem renegociação (emula deterioração severa / perda objetiva).',
     },
   ];
 
@@ -1416,7 +1457,7 @@ function renderizarMatrizMigracao(dados) {
   if (pillsEl) {
     pillsEl.innerHTML = `
       <span class="mig-pill warn">Deterioração S1→S2: <strong>${r.deterioracao_sicr_contratos || 0}</strong> (${formatarMilhoes(r.deterioracao_sicr_saldo || 0, 2)})</span>
-      <span class="mig-pill good">Curas (Retorno): <strong>${r.cura_contratos || 0}</strong> (${formatarMilhoes(r.cura_saldo || 0, 2)})</span>
+      <span class="mig-pill good">Retornos de Estágio: <strong>${r.cura_contratos || 0}</strong> (${formatarMilhoes(r.cura_saldo || 0, 2)})</span>
       <span class="mig-pill bad">Novos Defaults (→S3): <strong>${r.default_novo_contratos || 0}</strong> (${formatarMilhoes(r.default_novo_saldo || 0, 2)})</span>
     `;
   }
@@ -1561,13 +1602,13 @@ const LABELS_GARANTIA_PT = {
 };
 
 const LABELS_LINHA_PT = {
-  'Pronaf Custeio Agricola': { completo: 'Pronaf Custeio Agrícola', curto: 'Pronaf Custeio' },
-  'Pronamp Investimento Tratores': { completo: 'Pronamp Investimento Tratores', curto: 'Pronamp' },
-  'Capital de Giro Rotativo PJ': { completo: 'Capital de Giro Rotativo PJ', curto: 'Giro PJ' },
-  'Financiamento de Estoque PJ': { completo: 'Financiamento de Estoque PJ', curto: 'Estoque PJ' },
-  'Credito Pessoal Consignado': { completo: 'Crédito Pessoal Consignado', curto: 'Consignado' },
-  'Credito Direto ao Consumidor Veiculos': { completo: 'CDC Veículos', curto: 'CDC Veículos' },
-  'Financiamento Imobiliario Habitacional': { completo: 'Financiamento Habitacional', curto: 'Habitacional' },
+  'Capital de Giro Rotativo PJ': { completo: 'Capital de Giro Rotativo PJ', curto: 'Giro Rotativo PJ' },
+  'Capital de Giro e Investimento PJ': { completo: 'Capital de Giro e Investimento PJ', curto: 'Giro/Invest. PJ' },
+  'Recebiveis e Conta Garantida PJ': { completo: 'Recebíveis e Conta Garantida PJ', curto: 'Recebíveis PJ' },
+  'Credito Rural Custeio e Comercializacao': { completo: 'Crédito Rural Custeio e Comercialização', curto: 'Rural Custeio' },
+  'Credito Rural Investimento Agroindustrial': { completo: 'Crédito Rural Investimento Agroindustrial', curto: 'Rural Invest.' },
+  'Emprestimo Pessoal PF e Cartoes': { completo: 'Empréstimo Pessoal PF e Cartões', curto: 'Pessoal PF' },
+  'Veiculos e Consignado PF': { completo: 'Veículos e Consignado PF', curto: 'Veículos/Consig.' },
 };
 
 const obterNomeGarantiaPT = (raw) => LABELS_GARANTIA_PT[raw] || raw || '--';
@@ -1648,8 +1689,7 @@ function renderizarDispersaoLinhas(dados) {
         const px = x.getPixelForValue(Number(l.crescimento_12m_pct || 0));
         const py = y.getPixelForValue(Number(l.taxa_risco_linha || 0));
         const raio = Math.max(10, Math.min(18, Math.sqrt(Number(l.saldo_linha) / 380000)));
-        // Evitar colisão de rótulo para Pronaf Custeio vs Consignado próximos em Y
-        const deslocY = l.nome_linha === 'Pronaf Custeio Agricola' ? -(raio + 8) : l.nome_linha === 'Credito Pessoal Consignado' ? raio + 15 : -(raio + 8);
+        const deslocY = l.nome_linha === 'Recebiveis e Conta Garantida PJ' ? raio + 14 : -(raio + 8);
         c.fillText(obterNomeLinhaPT(l.nome_linha, true), px, py + deslocY);
       });
       c.restore();
@@ -1674,7 +1714,7 @@ function renderizarDispersaoLinhas(dados) {
               return [
                 ` ${obterNomeLinhaPT(m.nome_linha)} (${obterNomeGarantiaPT(m.tipo_garantia_predominante)})`,
                 ` Saldo: ${formatarMoeda(m.saldo_linha)}`,
-                ` Crescimento 12M: +${formatarPct(m.crescimento_12m_pct)}`,
+                ` Crescimento 12M: ${formatarPctSinal(m.crescimento_12m_pct)}`,
                 ` Taxa de Provisão: ${formatarPct(m.taxa_risco_linha)} | AP: ${formatarPct(m.taxa_ap_linha_pct)}`,
                 ` LGD Médio: ${formatarPct(m.lgd_medio_pct)}`,
               ];
@@ -1717,7 +1757,7 @@ function renderizarTabelaLinhasCredito(dados) {
         <td><strong>${obterNomeLinhaPT(l.nome_linha)}</strong></td>
         <td>${obterNomeGarantiaPT(l.tipo_garantia_predominante)}</td>
         <td class="num-col">${formatarMilhoes(l.saldo_linha, 2)}</td>
-        <td class="num-col">+${formatarPct(l.crescimento_12m_pct)}</td>
+        <td class="num-col">${formatarPctSinal(l.crescimento_12m_pct)}</td>
         <td class="num-col">${formatarPct(l.taxa_ap_linha_pct)}</td>
         <td class="num-col">${formatarPct(l.lgd_medio_pct)}</td>
         <td class="num-col"><strong>${formatarPct(l.taxa_risco_linha)}</strong></td>
@@ -1824,7 +1864,6 @@ function renderizarMatrizSafras(dados) {
         backgroundColor: cores[idx % cores.length],
         borderWidth: 2.5,
         tension: 0.2,
-        showLine: false,
         pointRadius: 4.5,
         pointHoverRadius: 7,
       })),
