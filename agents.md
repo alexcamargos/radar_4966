@@ -45,15 +45,19 @@ radar_4966/
 ├── README.md
 ├── spec.md
 ├── agents.md
-├── data/                     # Camadas Medallion (Raw -> Interim -> Processed)
+├── data/                     # Camadas Medallion (External -> Raw -> Interim -> Processed)
+│   ├── external/             # Perfil público curado de calibração (credijequitinhonha_calibration_profile.json)
 │   ├── raw/
 │   ├── interim/
 │   └── processed/
 │       └── marts/
-├── references/               # Catálogo de dados, resumo 4.966 e perfil de calibração
-│   ├── credijequitinhonha_calibration_profile.json
+├── docs/                     # Documentação técnica consolidada (arquitetura, metodologia, dicionário, UX e ADRs)
+│   ├── arquitetura.md
 │   ├── data_dictionary.md
-│   └── resolucao_4966_summary.md
+│   ├── decisoes_arquiteturais.md
+│   ├── guia_dashboard.md
+│   ├── metodologia_4966.md
+│   └── revisao_pre_publicacao.md
 ├── dashboard/                # Aplicação Web Nativa (HTML5 / CSS3 / Vanilla JS)
 │   ├── index.html
 │   ├── styles.css
