@@ -11,9 +11,10 @@ Raises:
 """
 
 import json
+import time
 from calendar import monthrange
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, timedelta
+from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,7 @@ from urllib.parse import quote, urlencode
 
 import httpx
 
+from src.config import DATA_CORTE_ANALISE
 from src.schemas.facts import FatoIFDataSNCCSchema, SegmentoIFDataEnum
 
 IFDATA_URL = "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata"
@@ -163,7 +165,14 @@ class IFDataClient:
                 {**params, "$top": limite, "$skip": len(resultado), "$format": "json"},
                 quote_via=quote,
             )
-            resposta = client.get(f"{self.base_url}/{rota}?{query}")
+            url = f"{self.base_url}/{rota}?{query}"
+            resposta: httpx.Response | None = None
+            for tentativa in range(3):
+                resposta = client.get(url)
+                if resposta.status_code not in {429, 500, 502, 503, 504} or tentativa == 2:
+                    break
+                time.sleep(1.5 * (tentativa + 1))
+            assert resposta is not None
             resposta.raise_for_status()
             linhas = json.loads(resposta.content, parse_float=Decimal)["value"]
             if not isinstance(linhas, list):
@@ -290,13 +299,19 @@ class IFDataClient:
         return registros
 
     def obter_dados_trimestrais(
-        self, data_trimestre: date | None = None
+        self,
+        data_trimestre: date | None = None,
+        data_corte: date = DATA_CORTE_ANALISE,
     ) -> list[FatoIFDataSNCCSchema]:
         """Consulta os trimestres sob a nova abertura de instrumentos financeiros.
 
+        Trava a janela de coleta na data de corte oficial configurada para evitar
+        consultas a trimestres ainda não publicados pelo Banco Central.
+
         Args:
-            data_trimestre: Fechamento trimestral opcional. Sem filtro, usa o
-                calendário público de divulgação de 60 ou 90 dias.
+            data_trimestre: Fechamento trimestral opcional. Sem filtro, consulta
+                todos os trimestres de março de 2025 até ``data_corte``.
+            data_corte: Data-limite superior da janela oficial de análise.
 
         Returns:
             Registros organizados por competência e recorte.
@@ -305,26 +320,30 @@ class IFDataClient:
             httpx.HTTPError: Se a API não puder ser consultada.
             ValueError: Se o filtro não for um fechamento ou se faltar um relatório.
         """
-        hoje = date.today()
-        trimestres = [
-            date(ano, mes, monthrange(ano, mes)[1])
-            for ano in range(PRIMEIRO_TRIMESTRE_AP.year, hoje.year + 1)
-            for mes in (3, 6, 9, 12)
-        ]
         if data_trimestre is not None:
+            eh_fechamento_trimestral = (
+                data_trimestre.month in (3, 6, 9, 12)
+                and data_trimestre.day == monthrange(data_trimestre.year, data_trimestre.month)[1]
+            )
             if data_trimestre < PRIMEIRO_TRIMESTRE_AP:
                 return []
-            if data_trimestre not in trimestres:
+            if not eh_fechamento_trimestral:
                 raise ValueError("A data solicitada deve ser um fechamento trimestral.")
-        trimestres = [
-            fim
-            for fim in trimestres
-            if fim + timedelta(days=90 if fim.month == 12 else 60) <= hoje
-            and (data_trimestre is None or fim == data_trimestre)
-        ]
+            if data_trimestre > data_corte:
+                return []
+            trimestres = [data_trimestre]
+        else:
+            trimestres = [
+                fim
+                for ano in range(PRIMEIRO_TRIMESTRE_AP.year, data_corte.year + 1)
+                for mes in (3, 6, 9, 12)
+                if PRIMEIRO_TRIMESTRE_AP
+                <= (fim := date(ano, mes, monthrange(ano, mes)[1]))
+                <= data_corte
+            ]
         with (
             httpx.Client(timeout=self.timeout) as client,
-            ThreadPoolExecutor(max_workers=3) as pool,
+            ThreadPoolExecutor(max_workers=2) as pool,
         ):
             tarefas = [pool.submit(self._trimestre, client, trimestre) for trimestre in trimestres]
             return [registro for tarefa in tarefas for registro in tarefa.result()]

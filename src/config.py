@@ -40,6 +40,7 @@ DASHBOARD_DATA_PATH: Path = DASHBOARD_DATA_DIR / "dashboard_data.json"
 # Parâmetros de governança e regulação
 DEFAULT_SEED: int = 42
 DATA_MARCO_4966: date = date(2025, 1, 1)
+DATA_CORTE_ANALISE: date = date(2026, 6, 30)
 REFERENCIA_PRS5_SIMULADO = Decimal("12.00")
 
 
