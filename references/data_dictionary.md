@@ -94,7 +94,7 @@ Demonstrativo contábil mensal e parâmetros de capital regulatório.
 | `recuperacao_credito_mes` | `Decimal(18,2)` | | $\ge 0.00$ | Receitas com recuperação de créditos baixados. |
 | `despesa_liquida_pdd_mes` | `Decimal(18,2)` | | $\text{despesa\_pdd} - \text{recuperacao}$ | Despesa líquida de provisão (impacto no resultado). |
 | `saldo_carteira_total` | `Decimal(18,2)` | | $\ge 0.00$ | Saldo total da carteira classificada no balanço. |
-| `sobras_liquidas_exercicio` | `Decimal(18,2)` | | Livre | Resultado contábil acumulado no exercício social. |
+| `sobras_liquidas_exercicio` | `Decimal(18,2)` | | Livre | Parcela mensal simulada de sobras líquidas (somada em janela de 12 meses na ponte DRE–Capital). |
 | `patrimonio_referencia_pr` | `Decimal(18,2)` | | $\ge 0.00$ | Capital regulatório apurado para fins de Basileia. |
 | `rwa_total` | `Decimal(18,2)` | | $\ge 0.00$ | Ativos ponderados pelo risco total no caso emulado. |
 
@@ -105,23 +105,27 @@ Demonstrativo contábil mensal e parâmetros de capital regulatório.
 ### 4.1 `f_IFData_SNCC` (Portal IF.data Bacen - Trimestral)
 | Atributo | Tipo de Dado | Descrição |
 | :--- | :--- | :--- |
-| `data_trimestre` | `date` | Fim do trimestre civil de referência. |
-| `segmento_analise` | `string` | `Cooperativas Singulares`, `SNCC Consolidado`, `SFN Total`, `Sicoob Credijequitinhonha`. |
-| `carteira_total_bacen` | `Decimal(18,2)` | Saldo agregado da carteira de crédito. |
-| `provisao_total_bacen` | `Decimal(18,2)` | Estoque agregado de provisão constituída. |
-| `ativo_problematico_bacen`| `Decimal(18,2)` | Saldo agregado de Ativos Problemáticos. |
-| `ap_over90_bacen` | `Decimal(18,2)` | Parcela do AP com atraso superior a 90 dias. |
-| `percentual_ap_ifdata` | `Decimal(6,4)` | Taxa agregada de AP ($\%$). |
-| `percentual_provisao_ifdata`| `Decimal(6,4)` | Taxa agregada de Provisão ($\%$). |
+| `data_trimestre` | `date` | Fim do trimestre civil de referência (mar/2025 a jun/2026). |
+| `segmento_analise` | `string` | `Universo IF.data`, `Cooperativas Singulares` (B3S) ou `Sicoob Credijequitinhonha`. |
+| `carteira_total_bacen` | `Decimal(18,2)` | Carteira ativa total do SCR (Relatório 16, conta `24454`). |
+| `carteira_contabil_bacen` | `Decimal(18,2) \| None` | Valor contábil bruto das operações de crédito Cosif (Relatório 2, conta `140201`). |
+| `carteira_risco_bacen` | `Decimal(18,2) \| None` | Carteira SCR das instituições com `24454`, `148833` e `148834` publicadas. |
+| `provisao_total_bacen` | `Decimal(18,2) \| None` | Magnitude da perda esperada Cosif (Relatório 2, conta `140202`). |
+| `ativo_problematico_bacen` | `Decimal(18,2) \| None` | Saldo agregado de Ativos Problemáticos (Relatório 16, conta `148833`). |
+| `ap_over90_bacen` | `Decimal(18,2) \| None` | Carteira ativa inadimplida arrastada no SCR (Relatório 16, conta `148834`). |
+| `percentual_ap_ifdata` | `Decimal(6,4) \| None` | Razão `ativo_problematico_bacen / carteira_risco_bacen`. |
+| `percentual_provisao_ifdata` | `Decimal(6,4) \| None` | Razão `provisao_total_bacen / carteira_contabil_bacen`. |
+| `fonte_url` | `string \| None` | Endpoint oficial OData da API Olinda consultado. |
 
 ### 4.2 `f_REF_Macro_BCB` (Relatório de Estabilidade Financeira - Semestral)
 | Atributo | Tipo de Dado | Descrição |
 | :--- | :--- | :--- |
 | `data_semestre` | `date` | Fim do semestre de referência. |
 | `segmento` | `string` | `SNCC` ou `SFN`. |
-| `taxa_perda_esperada_estimada` | `Decimal(6,4)` | Taxa média de perda esperada modelada pelo Bacen. |
-| `indice_cobertura_perda_esperada` | `Decimal(6,4)` | Razão entre provisão constituída e perda esperada estimada. |
-| `custo_credito_12m_percentual` | `Decimal(6,4)` | Custo de crédito médio semestral em 12 meses. |
+| `taxa_perda_esperada_estimada` | `Decimal(6,4) \| None` | Provisão estimada sobre a carteira (Gráfico 1.2.2.19, a partir de dez/2025). |
+| `taxa_provisao_constituida` | `Decimal(6,4) \| None` | Provisão constituída sobre a carteira (Gráfico 1.2.2.19, a partir de dez/2025). |
+| `indice_cobertura_perda_esperada` | `Decimal(6,4) \| None` | Razão entre provisão constituída e perda esperada estimada (Gráfico 1.2.2.19). |
+| `custo_credito_12m_percentual` | `Decimal(6,4)` | Custo com provisões acumulado em 12 meses sobre a carteira média (Gráfico 1.2.3.5). |
 
 ### 4.3 Estudo de Quebra Estrutural SNCC (`EstudoQuebra4966SNCCSchema`)
 Modelos Pydantic em `src/schemas/facts.py` que estruturam a série mensal de quebra normativa da Resolução CMN nº 4.966 em jan/2025:
@@ -138,7 +142,7 @@ As taxas de risco do IF.data usam o saldo SCR das instituições com carteira, A
 
 O pipeline `src/pipeline.py` materializa os dados nas três camadas físicas configuradas em `src/config.py`:
 
-* **Raw (`data/raw/`):** Arquivos originais JSON/JSONL (`singular/`, `bacen/ifdata/`, `bacen/ref/`) acompanhados de `manifest_sha256.json`.
+* **Raw (`data/raw/coletas/<execução>/`):** Payloads originais da API IF.data, planilha oficial do REF e arquivos JSON/JSONL da singular, acompanhados de `manifest_sha256.json`.
 * **Interim (`data/interim/`):** Arquivos Parquet validados via Pydantic V2 (`calendario_staging.parquet`, `associados_staging.parquet`, `linhas_credito_staging.parquet`, `carteira_staging.parquet`, `dre_staging.parquet`, `ifdata_staging.parquet`, `ref_staging.parquet`).
 * **Processed (`data/processed/`):** Banco analítico `radar_4966.duckdb`, arquivo `dashboard_data.json` e marts em `data/processed/marts/` (`f_carteira_mensal.parquet`, `f_dre_gerencial.parquet`, `f_ifdata_sncc.parquet`, `f_ref_macro_bcb.parquet`, `vintages_mob.parquet`, `metricas_consolidadas.parquet`).
 
