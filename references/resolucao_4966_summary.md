@@ -1,8 +1,8 @@
 # Resumo Executivo: Resolução CMN nº 4.966 / IFRS 9 e Resolução BCB nº 352
 
-## 1. Mudança de Paradigma: Perda Incorrida vs. Perda Esperada
+## 1. Mudança de Paradigma: Classificação AA–H vs. Perda Esperada
 
-* **Antiga Resolução CMN nº 2.682 (Perda Incorrida):**
+* **Antiga Resolução CMN nº 2.682 (Classificação em Níveis AA–H):**
   Classificação das operações de AA a H considerando o devedor, a operação e as garantias. As faixas de atraso fixavam níveis mínimos. A provisão já podia ser reconhecida em operações adimplentes.
 * **Resolução CMN nº 4.966 / IFRS 9 (Perda Esperada - ECL):**
   Reconhecimento contábil prospectivo (*forward-looking*) de perdas esperadas desde o momento da originação do crédito. O custo de provisão antecede a inadimplência efetiva superior a 90 dias, reagindo precocemente ao aumento significativo de risco de crédito (*SICR*).

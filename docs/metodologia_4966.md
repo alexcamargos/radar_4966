@@ -4,7 +4,7 @@ Este documento detalha as regras normativas, as formulações matemáticas, as c
 
 ---
 
-## 1. Fundamento Regulatório: Da Perda Incorrida à Perda Esperada
+## 1. Fundamento Regulatório: Da Classificação AA–H à Perda Esperada
 
 A partir de **1º de janeiro de 2025**, a **Resolução CMN nº 4.966** (alinhada ao padrão internacional IFRS 9) e a **Resolução BCB nº 352** substituíram o antigo arcabouço da Resolução CMN nº 2.682 no Sistema Financeiro Nacional e no Sistema Nacional de Crédito Cooperativo (SNCC).
 
@@ -13,7 +13,7 @@ A partir de **1º de janeiro de 2025**, a **Resolução CMN nº 4.966** (alinhad
 | **Paradigma Contábil** | Classificação de AA a H por critérios de risco, com níveis mínimos por faixa de atraso. | Perda esperada prospectiva (*Expected Credit Loss* - ECL), reconhecida desde a originação com fatores *forward-looking*. |
 | **Estrutura de Risco** | Nove níveis de risco (AA a H) com percentuais mínimos fixos por faixa de atraso. | Três estágios de risco de crédito: **Estágio 1** (ECL 12M), **Estágio 2** (SICR / ECL *Lifetime*) e **Estágio 3** (Ativo Problemático / ECL *Lifetime*). |
 | **Conceito de Estresse Severo** | Foco operacional na inadimplência clássica acima de 90 dias (Over90). | **Ativo Problemático (AP):** engloba atraso > 90 dias, reestruturações por dificuldade financeira (*forbearance*) e deterioração objetiva de crédito. |
-| **Impacto no Capital** | Reconhecimento gradual acompanhando o envelhecimento do atraso. | Ajuste inicial no balanço de abertura (01/01/2025) sobre o Patrimônio Líquido, com escalonamento prudencial no Patrimônio de Referência entre 2025 e 2028 (25% / 50% / 75% / 100%) conforme Res. BCB nº 352. |
+| **Impacto no Capital** | Reconhecimento gradual acompanhando a classificação e o envelhecimento do atraso. | Ajuste inicial no balanço de abertura (01/01/2025) no Patrimônio Líquido, com reintegração prudencial temporária ao PR conforme Res. CMN nº 5.199 (75% em 2025, 50% em 2026, 25% em 2027 e 0% a partir de 2028). |
 
 ---
 
