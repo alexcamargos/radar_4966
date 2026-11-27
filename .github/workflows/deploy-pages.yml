@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "src/**"
+      - "data/external/**"
       - "dashboard/**"
       - "pyproject.toml"
       - "uv.lock"
