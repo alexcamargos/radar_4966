@@ -21,6 +21,8 @@ A partir de **1º de janeiro de 2025**, a **Resolução CMN nº 4.966** (alinhad
 
 A classificação das operações é implementada em [src/staging/classifier_4966.py](../src/staging/classifier_4966.py) pela classe `MotorClassificador4966`. A avaliação segue ordem estrita de precedência (Estágio 3 -> Estágio 2 -> Estágio 1) para eliminar ambiguidades.
 
+Os cortes de rating e o multiplicador de PD abaixo são parâmetros da emulação. Nos arts. 37 e 38 da Resolução CMN nº 4.966, o atraso superior a 30 dias caracteriza aumento significativo de risco, com prazo de até 60 dias mediante evidência e antecipação quando a deterioração ocorrer antes; a reestruturação por deterioração exige avaliação própria ([Resolução CMN nº 4.966](https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?numero=4966&tipo=Resolu%C3%A7%C3%A3o+CMN)).
+
 ```mermaid
 flowchart TD
     IN["Operação de Crédito"] --> C3{"DPD > 90 OU Renegociação = 1 OU Rating = 10 OU Perda Objetiva?"}
@@ -157,7 +159,7 @@ Na adoção inicial, a Resolução CMN 5.199 permite reintegrar ao capital parte
 
 **REF.** O arquivo oficial de outubro de 2026 fornece o AP por segmento (gráfico 1.2.2.17), a perda esperada, provisão e cobertura (1.2.2.19) e o custo com provisões do SNCC e SFN (1.2.3.5). O AP é mensal. Os indicadores de cobertura correspondem aos semestres publicados no gráfico. O custo no REF segue a definição da fonte. A DRE emulada usa despesa líquida de recuperações. Em janeiro de 2025, a marcação de AP no SCR substituiu a parcela da proxy baseada nos níveis E a H. As regras de baixa também influenciam a série após a transição. [Anexo estatístico](https://www.bcb.gov.br/content/publicacoes/ref/202610/RELESTAB202610-refAnexoEstatistico.xlsx) · [REF de novembro de 2025](https://www.bcb.gov.br/content/publicacoes/ref/202510/RELESTAB202510-refPub.pdf)
 
-**Credijequitinhonha.** A data-base da calibração é junho de 2026. A carteira ativa observada no SCR foi de R$ 258.119.113,20, com AP de 5,51%. A carteira emulada usa âncoras públicas de porte e capital e hipóteses de composição, estágios, garantias, provisão e DRE. A conciliação verifica os saldos dentro do exercício. [Perfil de calibração](../references/credijequitinhonha_calibration_profile.json) · [IF.data](https://www3.bcb.gov.br/ifdata/)
+**Credijequitinhonha.** A data-base da calibração é junho de 2026. A carteira ativa observada no SCR foi de R$ 258.119.113,20, com AP de 5,51%. A carteira emulada usa âncoras públicas de porte e capital e hipóteses de composição, estágios, garantias, provisão e DRE. A conciliação verifica os saldos dentro do exercício. [Perfil de calibração](../data/external/credijequitinhonha_calibration_profile.json) · [IF.data](https://www3.bcb.gov.br/ifdata/)
 
 ### Parâmetros de LGD Estrutural por Garantia
 

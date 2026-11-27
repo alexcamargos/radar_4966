@@ -79,7 +79,7 @@ O exportador [src/analytics/data_exporter.py](../src/analytics/data_exporter.py)
 | Chave JSON | Tipo | Origem / Uso no Dashboard |
 | :--- | :--- | :--- |
 | `metadata` | `object` | Identificação da cooperativa, competência mais recente, marco 4.966 (`2025-01-01`) e contagem de 78 competências. |
-| `perfil_institucional` | `object` | Perfil de calibração oficial de [references/credijequitinhonha_calibration_profile.json](../references/credijequitinhonha_calibration_profile.json). |
+| `perfil_institucional` | `object` | Perfil de calibração oficial de [data/external/credijequitinhonha_calibration_profile.json](../data/external/credijequitinhonha_calibration_profile.json). |
 | `kpis_topo` | `object` | KPIs de fechamento conciliados (carteira, AP, provisão, gap, Over90, cobertura ECL e CoR 12M). |
 | `serie_temporal_mensal` | `array[78]` | Série mensal (`2020-01` a `2026-06`) com AP%, Prov%, gap, CoR 12M, regime normativo e flag `cruzamento_alerta`. |
 | `benchmarking_ifdata` | array | Rubricas trimestrais do IF.data, com unidades e recortes por competência. |
