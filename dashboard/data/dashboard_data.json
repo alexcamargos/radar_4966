@@ -11,6 +11,7 @@
       "sede": "Capelinha - MG"
     },
     "data_geracao": "2026-11-26",
+    "data_corte_analise": "2026-06-30",
     "data_inicio": "2020-01-31",
     "competencia_mais_recente": "2026-06-30",
     "marco_vigencia_4966": "2025-01-01",
@@ -2081,7 +2082,7 @@
         "taxa_ap_sncc": 4.07,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null,
+        "destaque_rotulo": "4,07%",
         "segmentos_ap_pct": {
           "Públicos": 6.23,
           "Privados S1": 9.47,
@@ -2261,7 +2262,7 @@
         "taxa_ap_sncc": 5.16,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null,
+        "destaque_rotulo": "5,16%",
         "segmentos_ap_pct": {
           "Públicos": 6.26,
           "Privados S1": 9.33,
@@ -2441,7 +2442,7 @@
         "taxa_ap_sncc": 6.22,
         "regime_normativo": "Res. 2.682",
         "marco_quebra": false,
-        "destaque_rotulo": null,
+        "destaque_rotulo": "6,22%",
         "segmentos_ap_pct": {
           "Públicos": 5.77,
           "Privados S1": 7.87,
@@ -2456,7 +2457,7 @@
         "taxa_ap_sncc": 5.92,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": true,
-        "destaque_rotulo": null,
+        "destaque_rotulo": "5,92%",
         "segmentos_ap_pct": {
           "Públicos": 6.83,
           "Privados S1": 8.56,
@@ -2621,7 +2622,7 @@
         "taxa_ap_sncc": 7.64,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": false,
-        "destaque_rotulo": null,
+        "destaque_rotulo": "7,64%",
         "segmentos_ap_pct": {
           "Públicos": 8.08,
           "Privados S1": 7.93,
@@ -2711,7 +2712,7 @@
         "taxa_ap_sncc": 8.34,
         "regime_normativo": "Res. 4.966",
         "marco_quebra": false,
-        "destaque_rotulo": null,
+        "destaque_rotulo": "8,34%",
         "segmentos_ap_pct": {
           "Públicos": 9.13,
           "Privados S1": 8.27,
@@ -6705,6 +6706,6 @@
     "provisao_atual": 13092067.78,
     "ativo_problematico_atual": 14986708.39,
     "lgd_medio_ap_pct": 46.18,
-    "taxa_provisao_sem_ap": 0.025380726420774526
+    "taxa_provisao_sem_ap": 0.0254
   }
 }
