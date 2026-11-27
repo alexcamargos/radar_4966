@@ -7,7 +7,7 @@ benchmarking Bacen (IF.data/REF), safras (MOB) e parâmetros para o simulador de
 import json
 import logging
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -192,7 +192,9 @@ def exportar_dashboard_data(
         "ativo_problematico_atual": kpis_fechamento["saldo_ativo_problematico"],
         "lgd_medio_ap_pct": lgd_medio_ap,
         "taxa_provisao_sem_ap": (
-            provisao_sem_ap / saldo_sem_ap if saldo_sem_ap > 0 else Decimal(0)
+            (provisao_sem_ap / saldo_sem_ap).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+            if saldo_sem_ap > 0
+            else Decimal("0.0000")
         ),
     }
 
@@ -236,6 +238,7 @@ def exportar_dashboard_data(
                 "sede": "Capelinha - MG",
             },
             "data_geracao": date.today().isoformat(),
+            "data_corte_analise": cfg.DATA_CORTE_ANALISE.isoformat(),
             "data_inicio": calendario[0].data.isoformat(),
             "competencia_mais_recente": data_base_recente.isoformat(),
             "marco_vigencia_4966": "2025-01-01",

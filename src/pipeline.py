@@ -290,9 +290,13 @@ def process_interim(
     tbl_ifdata = pa.Table.from_pylist([item.model_dump() for item in ifdata_validados])
     pq.write_table(tbl_ifdata, dir_interim / "ifdata_staging.parquet")
 
-    # G. REF Macro Bacen
+    # G. REF Macro Bacen (reprocessa diretamente a planilha oficial da camada Raw)
+    arq_anexo_ref = raiz_raw / "bacen" / "ref" / "anexo_estatistico.xlsx"
     arq_ref = raiz_raw / "bacen" / "ref" / "ref_publicacao.json"
-    publicacao_ref = PublicacaoREFSchema.model_validate_json(arq_ref.read_bytes())
+    if arq_anexo_ref.exists():
+        publicacao_ref = REFClient().ler_anexo(arq_anexo_ref.read_bytes())
+    else:
+        publicacao_ref = PublicacaoREFSchema.model_validate_json(arq_ref.read_bytes())
     ref_validados = publicacao_ref.indicadores
     tbl_ref = pa.Table.from_pylist([item.model_dump() for item in ref_validados])
     pq.write_table(tbl_ref, dir_interim / "ref_staging.parquet")
@@ -383,10 +387,14 @@ def build_processed(
         SUM(saldo_devedor_contabil) AS saldo_total,
         SUM(CASE WHEN indicador_ativo_problematico = 1 THEN saldo_devedor_contabil ELSE 0 END)
             AS saldo_ap,
-        ROUND(
-            SUM(CASE WHEN indicador_ativo_problematico = 1 THEN saldo_devedor_contabil ELSE 0 END) /
-            NULLIF(SUM(saldo_devedor_contabil), 0) * 100,
-            2
+        CAST(
+            ROUND(
+                SUM(
+                    CASE WHEN indicador_ativo_problematico = 1
+                        THEN saldo_devedor_contabil ELSE 0 END
+                ) / NULLIF(SUM(saldo_devedor_contabil), 0) * 100,
+                2
+            ) AS DECIMAL(6, 2)
         ) AS taxa_ap_pct
     FROM f_Carteira_Mensal
     WHERE ((year(data_fechamento) - year(data_concessao)) * 12 +
@@ -404,7 +412,18 @@ def build_processed(
     for item in serie_mensal:
         dt = item["data_fechamento"]
         item["percentual_cor_12m"] = mapa_cor.get(dt)
-    tbl_serie = pa.Table.from_pylist(serie_mensal)
+    schema_metricas = pa.schema(
+        [
+            ("data_fechamento", pa.date32()),
+            ("taxa_ap", pa.decimal128(6, 2)),
+            ("taxa_provisao", pa.decimal128(6, 2)),
+            ("saldo_carteira", pa.decimal128(18, 2)),
+            ("gap_cobertura", pa.decimal128(6, 2)),
+            ("cruzamento_alerta", pa.bool_()),
+            ("percentual_cor_12m", pa.decimal128(6, 2)),
+        ]
+    )
+    tbl_serie = pa.Table.from_pylist(serie_mensal, schema=schema_metricas)
     pq.write_table(tbl_serie, dir_marts / "metricas_consolidadas.parquet")
 
     # 3. Compilação do JSON do Dashboard C-Level
