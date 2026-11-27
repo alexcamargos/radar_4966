@@ -37,6 +37,16 @@ REF_ANEXO_URL = (
 ABAS_REF = ("Graf 1.2.2.17", "Graf 1.2.2.19", "Graf 1.2.3.5")
 MESES = ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
 SEGMENTOS_AP = ("Públicos", "Privados S1", "Demais privados", "SNCC", "Digitais")
+MARCOS_DESTAQUE_AP = frozenset(
+    {
+        date(2022, 12, 31),
+        date(2023, 12, 31),
+        date(2024, 12, 31),
+        date(2025, 1, 31),
+        date(2025, 12, 31),
+        date(2026, 6, 30),
+    }
+)
 
 
 def _data_base(ano: int, mes: int) -> date:
@@ -99,6 +109,9 @@ def _ler_serie_ap(linhas: list[tuple[Any, ...]]) -> list[PontoSerieQuebraSNCCSch
         taxa_sncc = taxas_por_segmento["SNCC"]
         if taxa_sncc is None:
             raise ValueError(f"AP do SNCC ausente no anexo REF para {competencia}.")
+        destaque = (
+            f"{taxa_sncc:.2f}%".replace(".", ",") if competencia in MARCOS_DESTAQUE_AP else None
+        )
         pontos.append(
             PontoSerieQuebraSNCCSchema(
                 mes_ano=f"{MESES[competencia.month - 1]}/{competencia.year % 100:02d}",
@@ -106,6 +119,7 @@ def _ler_serie_ap(linhas: list[tuple[Any, ...]]) -> list[PontoSerieQuebraSNCCSch
                 taxa_ap_sncc=taxa_sncc,
                 regime_normativo="Res. 4.966" if competencia >= DATA_MARCO_4966 else "Res. 2.682",
                 marco_quebra=competencia.year == 2025 and competencia.month == 1,
+                destaque_rotulo=destaque,
                 segmentos_ap_pct=taxas_por_segmento,
             )
         )
