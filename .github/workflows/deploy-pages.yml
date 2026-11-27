@@ -11,6 +11,11 @@ on:
       - "uv.lock"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
+    inputs:
+      refresh_bcb:
+        description: "Reconsultar IF.data e REF ao vivo antes do deploy"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -42,11 +47,30 @@ jobs:
       - name: Instalar dependências
         run: uv sync --frozen
 
+      - name: Verificar lint, formatação e tipagem estrita
+        run: |
+          uv run ruff check src tests
+          uv run ruff format --check src tests
+          uv run mypy src tests
+
       - name: Executar testes automatizados
         run: uv run pytest
 
-      - name: Atualizar dados do dashboard
+      - name: Atualizar dados ao vivo (opcional via workflow_dispatch)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.refresh_bcb }}
         run: uv run --locked python -m src.pipeline --stage all
+
+      - name: Validar integridade do snapshot publicado do dashboard
+        run: |
+          uv run python -c "
+          import json
+          from pathlib import Path
+          dados = json.loads(Path('dashboard/data/dashboard_data.json').read_text(encoding='utf-8'))
+          assert dados['metadata']['versao_dados'] == 2
+          assert dados['metadata']['data_corte_analise'] == '2026-06-30'
+          assert dados['estudo_impacto_4966_sncc']['sha256_anexo']
+          assert len(dados['benchmarking_ifdata']) == 18
+          "
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v6
