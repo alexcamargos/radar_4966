@@ -200,7 +200,7 @@ def exportar_dashboard_data(
 
     # 10. Perfil Institucional e Calibração Regional
     perfil_inst: dict[str, Any] = {}
-    perfil_path = cfg.REFERENCES_DIR / "credijequitinhonha_calibration_profile.json"
+    perfil_path = cfg.CALIBRATION_PROFILE_PATH
     if perfil_path.exists():
         try:
             with open(perfil_path, encoding="utf-8") as pf:
