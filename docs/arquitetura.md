@@ -16,7 +16,7 @@ flowchart LR
         A3["Gerador Determinístico (seed=42)"]
     end
 
-    subgraph Raw["Camada Bronze (data/raw/)"]
+    subgraph Raw["Camada Bronze (data/raw/coletas/<execução>/)"]
         R1["singular/*.json e *.jsonl"]
         R2["bacen/ifdata e bacen/ref"]
         R3["manifest_sha256.json"]
@@ -55,7 +55,7 @@ flowchart LR
 ### Princípios Arquiteturais
 
 * **Unidirecionalidade de leitura e escrita:** A camada `interim` lê exclusivamente de `raw`; a camada `processed` lê exclusivamente de `interim`. O frontend web consome apenas o artefato compilado `dashboard/data/dashboard_data.json`.
-* **Auditoria criptográfica de entrada:** Todo arquivo persistido em `data/raw/` tem seu hash SHA-256 registrado em `data/raw/manifest_sha256.json`. Antes de iniciar o processamento da camada `interim`, o pipeline recalcula cada hash e interrompe a execução com `ValueError` em caso de adulteração ou corrupção.
+* **Auditoria criptográfica de entrada:** Todo arquivo persistido em `data/raw/coletas/<execução>/` tem seu hash SHA-256 registrado no `manifest_sha256.json` da respectiva coleta. Antes de iniciar o processamento da camada `interim`, o pipeline recalcula cada hash e interrompe a execução com `ValueError` em caso de adulteração ou corrupção.
 * **Precisão monetária fixa:** Valores financeiros e saldos contábeis utilizam `Decimal(18, 2)` e parâmetros probabilísticos (`PD`, `LGD` e taxas agregadas) utilizam `Decimal(6, 4)`, com arredondamento `ROUND_HALF_UP`. A serialização para `float` ocorre apenas na fronteira final de exportação JSON.
 * **Reprodutibilidade determinística:** A semente `DEFAULT_SEED = 42` em [src/config.py](../src/config.py) garante geração idêntica de contratos, dimensões, marts e KPIs em qualquer ambiente local ou de integração contínua.
 
@@ -172,7 +172,7 @@ O código-fonte Python é organizado por responsabilidade de domínio em quatro 
 
 | Módulo | Caminho | Responsabilidades Principais |
 | :--- | :--- | :--- |
-| **Configuração** | [src/config.py](../src/config.py) | Centraliza constantes de diretórios Medallion, `DEFAULT_SEED = 42`, `DATA_MARCO_4966 = 2025-01-01` e a rotina `garantir_diretorios()`. |
+| **Configuração** | [src/config.py](../src/config.py) | Centraliza constantes de diretórios Medallion, `DEFAULT_SEED = 42`, `DATA_MARCO_4966 = 2025-01-01`, `DATA_CORTE_ANALISE = 2026-06-30` e a rotina `garantir_diretorios()`. |
 | **Schemas de Dimensões** | [src/schemas/dimensions.py](../src/schemas/dimensions.py) | Enums (`TipoPessoaEnum`, `SegmentoCooperadoEnum`, `GrupoModalidadeBacenEnum`, `TipoGarantiaEnum`) e modelos Pydantic V2 estritos (`DimCalendarioSchema`, `DimAssociadoSchema`, `DimLinhaCreditoSchema`). |
 | **Schemas de Fatos** | [src/schemas/facts.py](../src/schemas/facts.py) | Modelos Pydantic V2 para carteira, DRE, IF.data, REF e o estudo regulatório de quebra estrutural (`EstudoQuebra4966SNCCSchema`, `PontoSerieQuebraSNCCSchema`, `CustoProvisaoBenchmarkSchema`). |
 | **Cliente IF.data** | [src/ingestion/ifdata_client.py](../src/ingestion/ifdata_client.py) | Consulta o tipo de instituição 1 no IF.data. Agrega os relatórios 2 e 16 e identifica as singulares no cadastro. |
@@ -193,7 +193,7 @@ A configuração de qualidade está centralizada em [pyproject.toml](../pyprojec
 * **Tipagem Estática (`mypy`):** `disallow_untyped_defs = true`, `check_untyped_defs = true`, `no_implicit_optional = true` e plugin `pydantic.mypy` aplicados sobre `src` e `tests`.
 * **Lint e Formatação (`ruff`):** Regras `E`, `W`, `F`, `I`, `D` (convenção Google para docstrings), `UP` (Python 3.12), `B`, `BLE001` (proibição de `except Exception` genérico), `SIM` e `RUF`, com largura de linha de 100 caracteres.
 * **Tratamento Explícito de Exceções:** Tanto nos clientes Bacen (`httpx.HTTPError`, `httpx.InvalidURL`, `OSError`, `ValueError`, `KeyError`, `RuntimeError`) quanto no orquestrador CLI (`OSError`, `ValueError`, `RuntimeError`, `duckdb.Error`), apenas exceções de domínio esperadas são capturadas, sempre com registro em log (`logger.warning`) ou saída controlada.
-* **Suíte de Testes (`pytest`):** Testes puramente baseados em funções (sem `unittest`), uso exclusivo de `pytest-mock` (`mocker`) e piso mínimo de cobertura configurado em `fail_under = 80` (`pytest-cov`). Na validação atual, os **67 testes** são aprovados com **95,78% de cobertura** sobre `src/` (1.185 instruções analisadas), além de aprovação limpa em `ruff check` e `mypy` (23 arquivos-fonte).
+* **Suíte de Testes (`pytest`):** Testes puramente baseados em funções (sem `unittest`), uso exclusivo de `pytest-mock` (`mocker`) e piso mínimo de cobertura configurado em `fail_under = 80` (`pytest-cov`). Na validação atual, os **66 testes** são aprovados junto com `ruff check`, `ruff format --check` e `mypy src tests` (23 arquivos-fonte).
 
 ---
 
@@ -203,6 +203,7 @@ O workflow [.github/workflows/deploy-pages.yml](../.github/workflows/deploy-page
 
 1. Instala Astral `uv` (`astral-sh/setup-uv@v7`) e Python 3.12 com cache habilitado.
 2. Restaura o ambiente exatamente conforme o lockfile (`uv sync --frozen`).
-3. Executa toda a suíte automatizada (`uv run pytest`).
-4. Recompila `dashboard/data/dashboard_data.json` a partir do código-fonte atualizado.
-5. Publica o diretório `dashboard/` diretamente como artefato estático no GitHub Pages (`actions/deploy-pages@v5`).
+3. Executa lint, formatação e tipagem estrita (`uv run ruff check src tests`, `uv run ruff format --check src tests` e `uv run mypy src tests`).
+4. Executa toda a suíte automatizada (`uv run pytest`).
+5. Valida a integridade do snapshot oficial publicado em `dashboard/data/dashboard_data.json` (com opção de reconsulta ao vivo via `workflow_dispatch` usando `refresh_bcb=true`).
+6. Publica o diretório `dashboard/` diretamente como artefato estático no GitHub Pages (`actions/deploy-pages@v5`).

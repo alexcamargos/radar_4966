@@ -1,6 +1,6 @@
 # Radar 4966 — Plataforma de Inteligência em Risco de Crédito e Capital
 
-Projeto de jornalismo de dados sobre a transição para perdas esperadas no crédito brasileiro. O panorama usa dados públicos do Banco Central. O estudo independente da Credijequitinhonha emula uma carteira para mostrar como os indicadores se comportam sob hipóteses explícitas.
+Plataforma analítica para apoio a comitês de risco de crédito e capital em cooperativas de crédito na transição para perdas esperadas (Resolução CMN nº 4.966 / IFRS 9). O panorama de mercado usa dados públicos oficiais do Banco Central travados na última data-base disponível (junho de 2026); o estudo da cooperativa singular utiliza uma carteira simulada calibrada para avaliar estágios, migrações, safras e cenários de capital sob hipóteses explícitas.
 
 O projeto integra séries públicas oficiais do Banco Central do Brasil (**IF.data** e **Relatório de Estabilidade Financeira - REF**) com um motor quantitativo determinístico de enquadramento em Estágios 1, 2 e 3, persistência colunar em camadas (**Medallion / CCDS v2**), consultas analíticas em **DuckDB** e interface web estática em **HTML5, CSS3 e JavaScript Vanilla** publicada via GitHub Pages.
 
@@ -18,7 +18,7 @@ O panorama acompanha a evolução observada dos ativos problemáticos e das prov
 
 ## 2. Origem dos dados
 
-- **IF.data.** Cada execução completa consulta a API Olinda para os trimestres a partir de março de 2025. O painel usa o universo de conglomerados prudenciais e instituições independentes, as singulares identificadas no cadastro e a Credijequitinhonha (código 71243034). A taxa de AP usa a carteira do SCR, e a taxa de provisão usa as operações brutas do mesmo recorte Cosif. [Metodologia do IF.data](https://www3.bcb.gov.br/ifdata/)
+- **IF.data.** Cada execução completa consulta a API Olinda para os trimestres de março de 2025 até a data de corte travada em junho de 2026 (`DATA_CORTE_ANALISE`). O painel usa o universo de conglomerados prudenciais e instituições independentes, as singulares identificadas no cadastro e a Credijequitinhonha (código 71243034). A taxa de AP usa a carteira do SCR, e a taxa de provisão usa as operações brutas do mesmo recorte Cosif. [Metodologia do IF.data](https://www3.bcb.gov.br/ifdata/)
 - **REF.** A execução baixa o anexo estatístico oficial da edição de outubro de 2026. Os gráficos 1.2.2.17, 1.2.2.19 e 1.2.3.5 fornecem AP mensal, provisão, perda esperada, cobertura e custo com provisões. A edição é identificada no arquivo e seu SHA-256 acompanha a análise. [Anexo estatístico do REF](https://www.bcb.gov.br/content/publicacoes/ref/202610/RELESTAB202610-refAnexoEstatistico.xlsx)
 - **Credijequitinhonha emulada.** Os contratos, estágios, fluxos de resultado e cenários de capital de janeiro de 2020 a junho de 2026 são gerados com uma semente determinística. Indicadores públicos orientam a calibração. Composição, garantias e fluxos mensais são hipóteses do exercício. O painel identifica as rubricas observadas e os resultados emulados. [Metodologia](docs/metodologia_4966.md) · [Perfil de calibração](references/credijequitinhonha_calibration_profile.json)
 
@@ -104,7 +104,7 @@ radar_4966/
 │   ├── data_dictionary.md
 │   └── resolucao_4966_summary.md
 ├── data/                         # Camadas Medallion (ignoradas no Git exceto .gitkeep)
-│   ├── raw/                      # singular/, bacen/ifdata/, bacen/ref/ e manifest_sha256.json
+│   ├── raw/                      # coletas/<timestamp>/ (singular/, bacen/ e manifest_sha256.json)
 │   ├── interim/                  # 7 tabelas staging em Apache Parquet
 │   └── processed/                # radar_4966.duckdb, dashboard_data.json e marts/
 ├── dashboard/                    # Painel executivo estático (HTML5 / CSS3 / Vanilla JS)
