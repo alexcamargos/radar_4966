@@ -35,10 +35,12 @@ def test_ifdata_client_agrega_rubricas_sem_substituir_nulos() -> None:
     cliente = IFDataClient()
     dados = cliente.obter_dados_trimestrais(trimestre)
     assert len(dados) == 3
-    assert dados == [
-        item for item in cliente.obter_dados_trimestrais() if item.data_trimestre == trimestre
-    ]
+    todos = cliente.obter_dados_trimestrais()
+    assert len({item.data_trimestre for item in todos}) == 6
+    assert max(item.data_trimestre for item in todos) == date(2026, 6, 30)
+    assert dados == [item for item in todos if item.data_trimestre == trimestre]
     assert cliente.obter_dados_trimestrais(date(2024, 12, 31)) == []
+    assert cliente.obter_dados_trimestrais(date(2026, 9, 30)) == []
     universo = next(row for row in dados if row.segmento_analise == SegmentoIFDataEnum.SFN_TOTAL)
     assert universo.carteira_total_bacen == Decimal("375000000.00")
     assert universo.carteira_risco_bacen == Decimal("250000000.00")
@@ -366,6 +368,8 @@ def test_ref_client_obter_estudo_quebra_4966_sncc() -> None:
     assert janeiro.data_competencia == date(2025, 1, 31)
     assert janeiro.taxa_ap_sncc == Decimal("5.88")
     assert janeiro.marco_quebra
+    assert janeiro.destaque_rotulo == "5,88%"
+    assert estudo.serie_mensal_ap[-1].destaque_rotulo == "8,34%"
     assert janeiro.segmentos_ap_pct["Privados S1"] == Decimal("7.10")
     assert [p.custo_provisao_pct for p in estudo.custos_provisao_periodos] == [
         Decimal("4.20"),

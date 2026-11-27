@@ -10,7 +10,7 @@ from urllib.parse import parse_qs
 
 import httpx
 import pytest
-from openpyxl import Workbook
+from openpyxl import Workbook  # type: ignore[import-untyped]
 from pytest_mock import MockerFixture
 
 from src.schemas.dimensions import SegmentoCooperadoEnum, TipoPessoaEnum
@@ -145,6 +145,7 @@ def fontes_bcb_teste(mocker: MockerFixture, anexo_ref_teste: bytes) -> None:
             return httpx.Response(200, request=pedido, json={"value": [{"CodInst": "71243034"}]})
 
         assert params["@TipoInstituicao"] == ["1"]
+        rubricas: tuple[tuple[str, str, int | None], ...]
         if params["@Relatorio"] == ["'16'"]:
             rubricas = (
                 ("71243034", "24454", 250000000),
