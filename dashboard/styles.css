@@ -1740,6 +1740,20 @@ p, li {
   line-height: 1.45;
 }
 
+.deepdive-footnote a,
+.chart-desc a,
+.transition-metric a {
+  color: var(--color-info-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.deepdive-footnote a:hover,
+.chart-desc a:hover,
+.transition-metric a:hover {
+  color: var(--text-primary);
+}
+
 /* ==========================================================================
    Ponte Econômico-Financeira 12M & Simulador What-If
    ========================================================================== */
@@ -2586,4 +2600,28 @@ input[type="range"] {
   .role-actions-list li {
     color: #334155 !important;
   }
+}
+
+.dashboard-footer {
+  margin-top: 1.5rem;
+  padding: 0.85rem 1.15rem;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.footer-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.dashboard-footer code {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  word-break: break-all;
 }

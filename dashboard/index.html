@@ -149,14 +149,14 @@
           </div>
           <div class="kpi-footer-status">
             <span class="status-indicator success"></span>
-            <span class="status-text" id="macro-kpi-ap-status">Comparação REF por segmento. Singulares em recorte distinto do IF.data.</span>
+            <span class="status-text" id="macro-kpi-ap-status">REF inclui centrais e bancos cooperativos no SNCC; IF.data agrega apenas singulares B3S.</span>
           </div>
         </article>
 
         <article class="kpi-card">
           <div class="kpi-card-header">
-            <span class="kpi-label">Inadimplência Over90</span>
-            <span class="kpi-badge warning">Créditos &gt; 90 Dias</span>
+            <span class="kpi-label">Inadimplência (SCR)</span>
+            <span class="kpi-badge warning">Inadimplência Arrastada</span>
           </div>
           <div class="kpi-value-container">
             <div class="kpi-value" id="macro-kpi-over90-sfn">--</div>
@@ -199,7 +199,7 @@
           <div class="kpi-value-container">
             <div class="kpi-value value-accent" id="macro-kpi-cor-ref">--</div>
           </div>
-          <div class="kpi-subtext" id="macro-kpi-cor-sub">CoR 12M: SNCC e privados S1</div>
+          <div class="kpi-subtext" id="macro-kpi-cor-sub">CoR 12M: SFN e SNCC</div>
           <div class="kpi-metrics-row">
             <span>Cob. ECL SNCC: <strong id="macro-kpi-cob-sncc" class="text-success">--</strong></span>
             <span>SFN: <strong id="macro-kpi-cob-sfn">--</strong></span>
@@ -246,7 +246,7 @@
                 <span class="chart-tag outline">REF Bacen Semestral</span>
               </div>
               <h3 class="chart-title">Custo com provisões em 12 meses e cobertura da perda esperada</h3>
-              <p class="chart-desc">Despesa com provisões sobre a carteira média e razão entre provisão constituída e perda estimada pelo BCB.</p>
+              <p class="chart-desc">Despesa com provisões sobre a carteira média (12M) e razão provisão/perda esperada estimada (publicada no REF a partir de 2S/25).</p>
             </div>
           </div>
           <div class="chart-body chart-body-lg">
@@ -354,8 +354,9 @@
                 <th class="num-col">Carteira ativa SCR</th>
                 <th class="num-col">Ativo Problemático</th>
                 <th class="num-col">Taxa AP</th>
-                <th class="num-col">Over90</th>
-                <th class="num-col">Over90 / AP</th>
+                <th class="num-col">Inadimpl. SCR</th>
+                <th class="num-col">Inadimpl. / AP</th>
+                <th class="num-col">Op. Brutas Cosif</th>
                 <th class="num-col">Provisão PDD</th>
                 <th class="num-col">Taxa Prov.</th>
               </tr>
@@ -781,7 +782,7 @@
                   <span class="chart-tag outline" id="migracao-periodo-tag">Mês Anterior → Atual</span>
                 </div>
                 <h3 class="chart-title">Matriz de Migração entre Estágios (S1 / S2 / S3)</h3>
-                <p class="chart-desc">Fluxo de contratos que permaneceram estáveis, migraram para SICR (deterioração) ou retornaram por cura de crédito.</p>
+                <p class="chart-desc">Fluxo de contratos presentes em dois fechamentos consecutivos: estabilidade, migração para SICR/AP e retorno a estágio de menor risco no cenário (não comprova cura regulatória).</p>
               </div>
             </div>
             <div class="migration-summary-pills" id="migration-summary-pills"></div>
@@ -807,7 +808,7 @@
             <div class="brand-row">
               <span class="brand-badge highlight">Raio-X Regional da Singular</span>
               <span class="brand-badge secondary">Capelinha &amp; Vale do Jequitinhonha (MG)</span>
-              <span class="source-pill reference">Notas Explicativas</span>
+              <span class="source-pill reference">Parâmetros de Calibração</span>
             </div>
             <h3 class="chart-title">Concentração Econômica e Estrutura de Mitigadores de Risco (LGD)</h3>
             <p class="chart-desc">Vocação produtiva regional e aderência de colaterais tangíveis que ancoram a severidade de perda sob a Resolução 4.966.</p>
@@ -975,11 +976,12 @@
           <div class="simulator-controls">
             <div class="scenario-buttons-row">
               <span class="scenario-label">Cenários Rápidos (+ΔAP):</span>
-              <button type="button" class="scenario-btn" data-stress="0.5">Leve (+0,5%)</button>
-              <button type="button" class="scenario-btn" data-stress="1.0">Base (+1,0%)</button>
-              <button type="button" class="scenario-btn active" data-stress="1.5">Moderado (+1,5%)</button>
-              <button type="button" class="scenario-btn" data-stress="2.5">Severo (+2,5%)</button>
-              <button type="button" class="scenario-btn" data-stress="3.0">Crítico (+3,0%)</button>
+              <button type="button" class="scenario-btn" data-stress="0">Sem Choque (0,0 p.p.)</button>
+              <button type="button" class="scenario-btn" data-stress="0.5">Leve (+0,5 p.p.)</button>
+              <button type="button" class="scenario-btn" data-stress="1.0">Base (+1,0 p.p.)</button>
+              <button type="button" class="scenario-btn active" data-stress="1.5">Moderado (+1,5 p.p.)</button>
+              <button type="button" class="scenario-btn" data-stress="2.5">Severo (+2,5 p.p.)</button>
+              <button type="button" class="scenario-btn" data-stress="3.0">Crítico (+3,0 p.p.)</button>
             </div>
 
             <div class="sliders-dual-grid">
@@ -990,21 +992,21 @@
                 </div>
                 <input type="range" id="stress-slider" min="0" max="3.0" step="0.1" value="1.5">
                 <div class="slider-scale-labels">
-                  <span>+0,5% (Benigno)</span>
-                  <span>+1,75% (Médio)</span>
-                  <span>+3,0% (Crítico)</span>
+                  <span>0,0 p.p. (Sem Choque)</span>
+                  <span>+1,5 p.p. (Moderado)</span>
+                  <span>+3,0 p.p. (Crítico)</span>
                 </div>
               </div>
 
               <div class="slider-group">
                 <div class="slider-label-row">
                   <label for="lgd-slider">Severidade de Perda (LGD Efetivo no Estágio 3)</label>
-                  <span class="stress-value" id="lgd-valor-display">50,0%</span>
+                  <span class="stress-value" id="lgd-valor-display">46,0%</span>
                 </div>
-                <input type="range" id="lgd-slider" min="35" max="70" step="1" value="50">
+                <input type="range" id="lgd-slider" min="35" max="70" step="1" value="46">
                 <div class="slider-scale-labels">
                   <span>35% (Garantia Forte)</span>
-                  <span>50% (Base Atual)</span>
+                  <span>52% (Intermediário)</span>
                   <span>70% (Sem Colateral)</span>
                 </div>
               </div>
@@ -1027,25 +1029,25 @@
                 <span class="gauge-pointer-pin" aria-hidden="true"></span>
               </div>
               <div class="basileia-gauge-track">
-                <div class="gauge-zone zone-critical" title="Abaixo da referência de capital do exercício" style="width: 24%;">
-                  <span class="gauge-marker-label">&lt; 10,5%</span>
+                <div class="gauge-zone zone-critical" title="Abaixo da referência PRS5 de 12,00%" style="width: 24%;">
+                  <span class="gauge-marker-label">&lt; 12%</span>
                 </div>
-                <div class="gauge-zone zone-alert" title="Faixa de atenção no exercício" style="width: 6%;">
+                <div class="gauge-zone zone-alert" title="Faixa próxima da referência: 12,00% a 14,00%" style="width: 4%;">
                   <span class="gauge-marker-label"></span>
                 </div>
-                <div class="gauge-zone zone-watch" title="Atenção: 13,00% a 15,00%" style="width: 4%;">
+                <div class="gauge-zone zone-watch" title="Atenção: 14,00% a 15,00%" style="width: 2%;">
                   <span class="gauge-marker-label"></span>
                 </div>
                 <div class="gauge-zone zone-comfortable" title="Faixa acima de 15% no cenário" style="width: 70%;">
-                  <span class="gauge-marker-label">Zona Confortável (Meta &ge; 15%)</span>
+                  <span class="gauge-marker-label">Zona Confortável (&ge; 15%)</span>
                 </div>
               </div>
             </div>
 
             <div class="gauge-scale-proportional" aria-hidden="true">
               <span style="left: 0%">0%</span>
-              <span style="left: 21%">10,5% Piso</span>
-              <span style="left: 30%">15% Meta</span>
+              <span style="left: 24%">12% Ref.</span>
+              <span style="left: 30%">15%</span>
               <span style="left: 60%">30%</span>
               <span style="left: 80%">40%</span>
               <span style="left: 100%">50%</span>
@@ -1100,6 +1102,19 @@
         </section>
       </section>
     </div>
+
+    <footer class="dashboard-footer" aria-label="Governança e rastreabilidade dos dados">
+      <div class="footer-meta-row">
+        <span><strong>Uso Analítico:</strong> Comitê de Risco e Capital (Mercado BCB + Carteira Simulada da Singular)</span>
+        <span class="meta-sep" aria-hidden="true">|</span>
+        <span><strong>Corte Oficial:</strong> <span id="footer-corte-dados">--</span></span>
+        <span class="meta-sep" aria-hidden="true">|</span>
+        <span><strong>Simulação Singular:</strong> <span id="footer-seed-singular">--</span></span>
+      </div>
+      <div class="footer-meta-row">
+        <span><strong>SHA-256 Anexo REF:</strong> <code id="footer-ref-hash">--</code></span>
+      </div>
+    </footer>
   </main>
 
   <!-- MODAL 1: Briefing da Diretoria Executiva -->
@@ -1125,7 +1140,7 @@
           <div class="briefing-item">
             <div class="briefing-item-header">
               <span class="briefing-num">2</span>
-              <h4>Cobertura ECL, Gap de Provisão e Transição 4.966 / BCB 352</h4>
+              <h4>Cobertura ECL, Gap de Provisão e Transição 4.966 / CMN 5.199</h4>
             </div>
             <p id="briefing-item-2">Carregando síntese...</p>
           </div>
@@ -1194,15 +1209,15 @@
           </div>
           <div class="glossary-card">
             <h4>Perda Esperada (ECL) vs. Res. 2.682</h4>
-            <p>A Res. CMN 4.966 / IFRS 9 substitui o provisionamento reativo por faixas de atraso (Res. 2.682) pelo cálculo prospectivo <code>EAD × PD × LGD</code>, antecipando provisões antes da inadimplência de 90 dias.</p>
+            <p>A Res. CMN 4.966 / IFRS 9 substitui a classificação em níveis AA–H com pisos mínimos por faixa de atraso (Res. 2.682) pela mensuração prospectiva <code>EAD × PD × LGD</code>, antecipando provisões no Estágio 2 (SICR).</p>
           </div>
           <div class="glossary-card">
             <h4>Estágios 1, 2 e 3</h4>
-            <p><strong>Estágio 1:</strong> Risco inicial (ECL 12 meses).<br><strong>Estágio 2:</strong> Aumento significativo de risco — SICR (ECL vitalícia).<br><strong>Estágio 3:</strong> Ativo Problemático com perda objetiva (ECL vitalícia e <em>stop accrual</em>).</p>
+            <p><strong>Estágio 1:</strong> Risco inicial (ECL 12 meses).<br><strong>Estágio 2:</strong> Aumento significativo de risco — SICR (ECL vitalícia).<br><strong>Estágio 3:</strong> Ativo Problemático com perda objetiva (ECL vitalícia e <em>stop accrual</em> na norma).</p>
           </div>
           <div class="glossary-card">
-            <h4>Resolução BCB nº 352 e Transição</h4>
-            <p>Regulamenta critérios operacionais de provisionamento, pisos por carteira, cura de ativos problemáticos e escalonamento prudencial do impacto inicial da Res. 4.966 no Patrimônio de Referência (2025–2028).</p>
+            <h4>Res. BCB nº 352 e Res. CMN nº 5.199</h4>
+            <p>A Res. BCB nº 352 define critérios operacionais de provisionamento, pisos por carteira e cura de ativos problemáticos. A Res. CMN nº 5.199 regulamenta a reintegração prudencial temporária ao PR do ajuste elegível de abertura (75% em 2025, 50% em 2026, 25% em 2027 e 0% a partir de 2028).</p>
           </div>
           <div class="glossary-card">
             <h4>Cost of Risk (CoR 12M)</h4>
