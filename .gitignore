@@ -19,6 +19,7 @@ data/**
 !data/
 !data/**/
 !data/**/.gitkeep
+!data/external/credijequitinhonha_calibration_profile.json
 *.duckdb
 *.duckdb.wal
 *.parquet
