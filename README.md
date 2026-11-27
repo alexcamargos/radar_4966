@@ -179,3 +179,11 @@ uv run ruff check src tests
 uv run ruff format --check src tests
 uv run mypy src tests
 ```
+
+---
+
+## 9. Autoria e Licença
+
+Desenvolvido por [Alexsander Lopes Camargos](https://alcamargos.com/).
+
+Este projeto é distribuído sob a [Apache License 2.0](LICENSE). Redistribuições e obras derivadas devem preservar os avisos de direitos autorais, o registro de modificações e a atribuição contida no arquivo [NOTICE](NOTICE).
