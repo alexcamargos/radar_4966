@@ -67,6 +67,7 @@ Todos os caminhos físicos são definidos em [src/config.py](../src/config.py) e
 
 | Camada | Diretório | Formato | Artefatos Materializados | Responsabilidade |
 | :--- | :--- | :--- | :--- | :--- |
+| **Lookup Externo** | `data/external/` | JSON | `credijequitinhonha_calibration_profile.json` | Perfil público curado de calibração institucional (versionado no repositório). |
 | **Bronze (Raw)** | `data/raw/coletas/<execução>/singular/` | JSON / JSONL | `carteira_mensal.jsonl`, `dre_gerencial.json`, `associados.json`, `linhas_credito.json`, `calendario.json` | Armazenamento bruto imutável da cooperativa singular. |
 | **Bronze (Raw)** | `data/raw/coletas/<execução>/bacen/` | JSON / XLSX | Respostas paginadas do IF.data, planilha do REF e extratos estruturados | Respostas originais e indicadores obtidos do Banco Central. |
 | **Auditoria Raw** | `data/raw/coletas/<execução>/` | JSON | `manifest_sha256.json` | Hashes SHA-256, tamanho, fontes e horário da coleta. |
@@ -75,7 +76,7 @@ Todos os caminhos físicos são definidos em [src/config.py](../src/config.py) e
 | **Gold (Marts)** | `data/processed/marts/` | Apache Parquet | `f_carteira_mensal.parquet`, `f_dre_gerencial.parquet`, `f_ifdata_sncc.parquet`, `f_ref_macro_bcb.parquet`, `vintages_mob.parquet`, `metricas_consolidadas.parquet` | Marts colunares prontos para consumo analítico externo ou auditoria. |
 | **Entrega Web** | `dashboard/data/` | JSON | `dashboard_data.json` | Cópia sincronizada do dataset consolidado servida pelo frontend estático. |
 
-> **Higiene de versionamento:** O arquivo [.gitignore](../.gitignore) exclui os arquivos gerados em `data/**`, `*.parquet` e `*.duckdb`, preservando apenas os marcadores `.gitkeep` das folhas de diretório. O arquivo `dashboard/data/dashboard_data.json` é versionado e atualizado no CI para viabilizar o deploy estático no GitHub Pages.
+> **Higiene de versionamento:** O arquivo [.gitignore](../.gitignore) exclui os arquivos gerados em `data/**`, `*.parquet` e `*.duckdb`, preservando os marcadores `.gitkeep` das folhas de diretório e o lookup curado `data/external/credijequitinhonha_calibration_profile.json`. O arquivo `dashboard/data/dashboard_data.json` é versionado e atualizado no CI para viabilizar o deploy estático no GitHub Pages.
 
 ---
 
@@ -162,7 +163,7 @@ erDiagram
     }
 ```
 
-O catálogo detalhado de colunas, restrições e domínios está mantido em [references/data_dictionary.md](../references/data_dictionary.md).
+O catálogo detalhado de colunas, restrições e domínios está mantido em [docs/data_dictionary.md](data_dictionary.md).
 
 ---
 
