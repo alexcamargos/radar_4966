@@ -6,6 +6,12 @@
  * migração de estágios, mapa de quadrantes por modalidade, ponte DRE-Capital e simulador What-If.
  */
 
+import {
+  exportarDossiePDF,
+  limparDossiePDF,
+  montarDossiePDFSincrono,
+} from './pdf_report.js';
+
 // ============================================================================
 // Utilitários de Formatação 100% PT-BR (Intl.NumberFormat)
 // ============================================================================
@@ -265,10 +271,21 @@ function renderizarTodosGraficosSingular(dados) {
 // Tema Claro / Escuro & Impressão PDF Inteligente
 // ============================================================================
 
+function lerCenarioSimuladorAtual() {
+  const sliderAP = document.getElementById('stress-slider');
+  const sliderLGD = document.getElementById('lgd-slider');
+  const lgdPadrao = Math.round(Number(dadosGlobais?.simulador_capital_base?.lgd_medio_ap_pct || 46));
+  return {
+    deltaAPPct: sliderAP ? parseFloat(sliderAP.value) : 1.5,
+    lgdPct: sliderLGD ? parseFloat(sliderLGD.value) : lgdPadrao,
+  };
+}
+
 function configurarTemaEImpressao() {
   const btnTheme = document.getElementById('btn-toggle-theme');
   const labelTheme = document.getElementById('label-theme');
-  const btnExportPdf = document.getElementById('btn-export-pdf');
+  const btnConfirmPdf = document.getElementById('btn-confirm-export-pdf');
+  const modalExportPdf = document.getElementById('modal-export-pdf');
 
   const aplicarTema = (tema) => {
     estadoUI.tema = tema;
@@ -287,28 +304,43 @@ function configurarTemaEImpressao() {
     });
   }
 
-  if (btnExportPdf) {
-    btnExportPdf.addEventListener('click', () => {
+  if (btnConfirmPdf) {
+    btnConfirmPdf.addEventListener('click', async () => {
+      if (!dadosGlobais) return;
+      const escopoEl = document.querySelector('input[name="pdf-escopo"]:checked');
+      const opcoes = {
+        escopo: escopoEl ? escopoEl.value : 'completo',
+        incluirGraficos: document.getElementById('pdf-opt-graficos')?.checked !== false,
+        incluirTabelasCompletas: document.getElementById('pdf-opt-tabelas')?.checked !== false,
+        incluirGovernanca: document.getElementById('pdf-opt-governanca')?.checked !== false,
+        cenarioSimulador: lerCenarioSimuladorAtual(),
+      };
+      modalExportPdf?.classList.remove('active');
       document.body.classList.remove('printing-modal');
-      window.print();
+      await exportarDossiePDF(dadosGlobais, opcoes);
     });
   }
 
   window.addEventListener('beforeprint', () => {
-    estadoUI.temaAntesImpressao = estadoUI.tema;
-    if (estadoUI.tema !== 'light') {
-      document.documentElement.setAttribute('data-theme', 'light');
-      if (dadosGlobais) renderizarTodosGraficos(dadosGlobais);
+    if (!document.body.classList.contains('printing-dossier') && dadosGlobais) {
+      const params = new URLSearchParams(window.location.search);
+      const escopoParam = params.get('pdf');
+      const escopoValido = ['completo', 'macro', 'singular', 'briefing', 'matriz'].includes(escopoParam)
+        ? escopoParam
+        : 'completo';
+      montarDossiePDFSincrono(dadosGlobais, {
+        escopo: escopoValido,
+        incluirGraficos: true,
+        incluirTabelasCompletas: true,
+        incluirGovernanca: true,
+        cenarioSimulador: lerCenarioSimuladorAtual(),
+      });
     }
   });
 
   window.addEventListener('afterprint', () => {
     document.body.classList.remove('printing-modal');
-    if (estadoUI.temaAntesImpressao && estadoUI.temaAntesImpressao !== 'light') {
-      document.documentElement.setAttribute('data-theme', estadoUI.temaAntesImpressao);
-      if (dadosGlobais) renderizarTodosGraficos(dadosGlobais);
-    }
-    estadoUI.temaAntesImpressao = null;
+    limparDossiePDF();
   });
 }
 
@@ -2122,9 +2154,10 @@ function inicializarSimuladorCapital(dados) {
 
 function configurarModais() {
   const pares = [
-    { modal: 'modal-briefing', open: 'btn-open-briefing', close: ['btn-close-briefing', 'btn-dismiss-briefing'], print: 'btn-print-briefing' },
-    { modal: 'modal-matriz', open: 'btn-open-matriz', close: ['btn-close-matriz', 'btn-dismiss-matriz'], print: 'btn-print-matriz' },
-    { modal: 'modal-glossario', open: 'btn-open-glossario', close: ['btn-close-glossario', 'btn-dismiss-glossario'], print: null },
+    { modal: 'modal-briefing', open: 'btn-open-briefing', close: ['btn-close-briefing', 'btn-dismiss-briefing'], print: 'btn-print-briefing', printEscopo: 'briefing' },
+    { modal: 'modal-matriz', open: 'btn-open-matriz', close: ['btn-close-matriz', 'btn-dismiss-matriz'], print: 'btn-print-matriz', printEscopo: 'matriz' },
+    { modal: 'modal-glossario', open: 'btn-open-glossario', close: ['btn-close-glossario', 'btn-dismiss-glossario'], print: null, printEscopo: null },
+    { modal: 'modal-export-pdf', open: 'btn-export-pdf', close: ['btn-close-export-pdf', 'btn-cancel-export-pdf'], print: null, printEscopo: null },
   ];
 
   const fecharTodos = () => {
@@ -2145,7 +2178,7 @@ function configurarModais() {
     primeiroFocavel?.focus();
   };
 
-  pares.forEach(({ modal, open, close, print }) => {
+  pares.forEach(({ modal, open, close, print, printEscopo }) => {
     const modalEl = document.getElementById(modal);
     const openBtn = document.getElementById(open);
     openBtn?.addEventListener('click', () => abrirModal(modalEl, openBtn));
@@ -2154,9 +2187,16 @@ function configurarModais() {
       if (ev.target === modalEl) fecharTodos();
     });
     if (print) {
-      document.getElementById(print)?.addEventListener('click', () => {
-        document.body.classList.add('printing-modal');
-        window.print();
+      document.getElementById(print)?.addEventListener('click', async () => {
+        if (!dadosGlobais) return;
+        fecharTodos();
+        await exportarDossiePDF(dadosGlobais, {
+          escopo: printEscopo,
+          incluirGraficos: false,
+          incluirTabelasCompletas: true,
+          incluirGovernanca: true,
+          cenarioSimulador: lerCenarioSimuladorAtual(),
+        });
       });
     }
   });
