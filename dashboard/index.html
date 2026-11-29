@@ -1273,6 +1273,80 @@
     </div>
   </div>
 
+  <!-- MODAL 4: Configuração de Exportação do Dossiê PDF -->
+  <div class="modal-overlay" id="modal-export-pdf" role="dialog" aria-modal="true" aria-labelledby="modal-export-pdf-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="brand-badge">Dossiê Analítico Offline (A4)</span>
+          <h2 class="modal-title" id="modal-export-pdf-title">Exportar Relatório Analítico em PDF</h2>
+          <p class="modal-subtitle">Gera um documento estruturado em A4 retrato com gráficos em alta resolução, tabelas completas sem cortes e matriz de estresse.</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="btn-close-export-pdf" aria-label="Fechar modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="pdf-export-form">
+          <fieldset class="pdf-export-fieldset">
+            <legend class="pdf-export-legend">Escopo do Relatório</legend>
+            <label class="pdf-radio-card">
+              <input type="radio" name="pdf-escopo" value="completo" checked>
+              <div>
+                <strong>Dossiê Analítico Completo (Recomendado)</strong>
+                <span>Capa e painel comparativo, Panorama Sistêmico Bacen (REF + IF.data), Estudo Singular completo (estágios, migração, modalidades, safras e matriz de estresse), Matriz C-Level, Glossário e Trilha de Auditoria.</span>
+              </div>
+            </label>
+            <label class="pdf-radio-card">
+              <input type="radio" name="pdf-escopo" value="macro">
+              <div>
+                <strong>Apenas Panorama Sistêmico Nacional (Dados Oficiais Bacen)</strong>
+                <span>Somente dados públicos do Banco Central (IF.data e REF), sem dados emulados da carteira singular.</span>
+              </div>
+            </label>
+            <label class="pdf-radio-card">
+              <input type="radio" name="pdf-escopo" value="singular">
+              <div>
+                <strong>Apenas Estudo de Caso Singular (Sicoob Credijequitinhonha)</strong>
+                <span>Foco na cooperativa: âncoras IF.data, carteira emulada, estágios 1–3, matriz de migração, 7 modalidades, curvas/heatmap de safras, ponte DRE-Capital e matriz bidimensional de estresse.</span>
+              </div>
+            </label>
+          </fieldset>
+
+          <fieldset class="pdf-export-fieldset">
+            <legend class="pdf-export-legend">Elementos Incluídos</legend>
+            <div class="pdf-check-row">
+              <label class="pdf-check-item">
+                <input type="checkbox" id="pdf-opt-graficos" checked>
+                <span>Gráficos analíticos em alta resolução</span>
+              </label>
+              <label class="pdf-check-item">
+                <input type="checkbox" id="pdf-opt-tabelas" checked>
+                <span>Tabelas completas (IF.data, ECL, Migração, Modalidades e Estresse)</span>
+              </label>
+              <label class="pdf-check-item">
+                <input type="checkbox" id="pdf-opt-governanca" checked>
+                <span>Matriz C-Level e Glossário Normativo</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <p class="pdf-export-tip">
+            <strong>Dica de impressão:</strong> Na caixa de diálogo do navegador, selecione <em>Salvar como PDF</em>, orientação <em>Retrato (A4)</em> e mantenha a opção <em>Gráficos de segundo plano</em> ativada para preservar os cabeçalhos e indicadores visuais.
+          </p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="action-btn secondary" id="btn-cancel-export-pdf">Cancelar</button>
+        <button type="button" class="action-btn primary" id="btn-confirm-export-pdf">
+          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Gerar PDF para Análise Offline</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container Dedicado do Dossiê Editorial (Visível apenas em @media print) -->
+  <div id="pdf-report-root" class="pdf-report-root" aria-hidden="true"></div>
+
   <script type="module" src="app.js"></script>
 </body>
 </html>

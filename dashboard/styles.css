@@ -2395,7 +2395,7 @@ input[type="range"] {
 /* ==========================================================================
    Responsividade (Desktop -> Tablet -> Mobile com Zero Overflow)
    ========================================================================== */
-@media (max-width: 1199px) {
+@media screen and (max-width: 1199px) {
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2408,7 +2408,7 @@ input[type="range"] {
   }
 }
 
-@media (max-width: 1024px) {
+@media screen and (max-width: 1024px) {
   .header-inner {
     flex-direction: column;
     align-items: flex-start;
@@ -2430,7 +2430,7 @@ input[type="range"] {
   }
 }
 
-@media (max-width: 768px) {
+@media screen and (max-width: 768px) {
   .header-container,
   .view-mode-bar {
     padding: 0.75rem 0.9rem;
@@ -2493,20 +2493,861 @@ input[type="range"] {
 }
 
 /* ==========================================================================
-   Folha de Impressão / Exportação PDF (Dashboard e Modais Isolados)
+   Modal de Configuração de Exportação PDF & Container Editorial
+   ========================================================================== */
+.pdf-report-root {
+  display: none;
+}
+
+.pdf-export-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.pdf-export-fieldset {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.pdf-export-legend {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  padding: 0 0.4rem;
+}
+
+.pdf-radio-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.72rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-card);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.pdf-radio-card:hover {
+  border-color: var(--color-primary);
+  background-color: var(--bg-card-hover);
+}
+
+.pdf-radio-card input[type="radio"] {
+  margin-top: 0.22rem;
+  accent-color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.pdf-radio-card strong {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--text-primary);
+  margin-bottom: 0.15rem;
+}
+
+.pdf-radio-card span {
+  display: block;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.pdf-check-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pdf-check-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.pdf-check-item input[type="checkbox"] {
+  accent-color: var(--color-primary);
+  width: 15px;
+  height: 15px;
+}
+
+.pdf-export-tip {
+  font-size: 0.77rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  background-color: var(--color-primary-subtle);
+  border: 1px solid rgba(59, 130, 246, 0.26);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.85rem;
+}
+
+/* ==========================================================================
+   Folha de Impressão Editorial A4 Retrato (Dossiê Analítico Offline)
    ========================================================================== */
 @media print {
   @page {
-    size: A4 landscape;
-    margin: 10mm;
+    size: A4 portrait;
+    margin: 9mm 10mm 10mm 10mm;
   }
 
+  html,
   body {
     background: #ffffff !important;
     color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    overflow: visible !important;
   }
 
-  /* Modo de impressão isolada de modal (Briefing ou Matriz C-Level) */
+  /* Quando o dossiê editorial está ativo, oculta integralmente o chrome da web */
+  body.printing-dossier > :not(#pdf-report-root) {
+    display: none !important;
+  }
+
+  body.printing-dossier #pdf-report-root {
+    display: block !important;
+    width: 100% !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 8.2pt;
+    line-height: 1.38;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Estrutura de página editorial */
+  .pdf-page {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .pdf-page-first {
+    break-before: auto;
+    page-break-before: auto;
+  }
+
+  .pdf-running-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 4pt;
+    margin-bottom: 8pt;
+    border-bottom: 1.5pt solid #0f172a;
+    font-size: 7.2pt;
+    color: #475569;
+  }
+
+  .pdf-running-header strong {
+    color: #0f172a;
+    letter-spacing: 0.03em;
+  }
+
+  .pdf-rh-sep {
+    margin: 0 4pt;
+    color: #94a3b8;
+  }
+
+  /* Banner de capa executiva */
+  .pdf-cover-banner {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 6pt;
+    padding: 13pt 15pt;
+    margin-bottom: 9pt;
+    border-left: 4pt solid #3b82f6;
+  }
+
+  .pdf-cover-eyebrow {
+    display: flex;
+    gap: 5pt;
+    margin-bottom: 5pt;
+    flex-wrap: wrap;
+  }
+
+  .pdf-cover-eyebrow span {
+    font-size: 6.5pt;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 1.5pt 5pt;
+    border-radius: 3pt;
+    background: rgba(59, 130, 246, 0.24);
+    color: #bfdbfe;
+    border: 0.6pt solid rgba(147, 197, 253, 0.35);
+  }
+
+  .pdf-cover-title {
+    font-size: 15.5pt;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    line-height: 1.18;
+    margin-bottom: 3pt;
+  }
+
+  .pdf-cover-subtitle {
+    font-size: 8.8pt;
+    color: #cbd5e1;
+    margin-bottom: 9pt;
+  }
+
+  .pdf-cover-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7pt;
+    padding-top: 7pt;
+    border-top: 0.6pt solid rgba(148, 163, 184, 0.35);
+  }
+
+  .pdf-meta-k {
+    display: block;
+    font-size: 6.4pt;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #94a3b8;
+  }
+
+  .pdf-meta-v {
+    display: block;
+    font-size: 7.6pt;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-top: 1pt;
+  }
+
+  .pdf-governance-strip {
+    background: #fffbeb;
+    border: 0.7pt solid #fcd34d;
+    border-left: 3pt solid #d97706;
+    border-radius: 4pt;
+    padding: 6.5pt 9pt;
+    font-size: 7.4pt;
+    line-height: 1.38;
+    color: #334155;
+    margin-bottom: 10pt;
+  }
+
+  .pdf-anchor-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4pt 10pt;
+    align-items: center;
+    background: #f0fdf4;
+    border: 0.7pt solid #86efac;
+    border-left: 3pt solid #047857;
+    border-radius: 4pt;
+    padding: 5.5pt 8.5pt;
+    font-size: 7.4pt;
+    color: #1e293b;
+    margin-bottom: 8pt;
+  }
+
+  .pdf-anchor-title {
+    font-weight: 700;
+    color: #065f46;
+  }
+
+  /* Títulos e texto corrido */
+  .pdf-section-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8pt;
+    margin-bottom: 5pt;
+  }
+
+  .pdf-h2,
+  .pdf-h2-flush {
+    font-size: 10.5pt;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+    margin: 9pt 0 4pt;
+  }
+
+  .pdf-h2-flush {
+    margin: 0;
+  }
+
+  .pdf-h3 {
+    font-size: 8.6pt;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 3pt;
+  }
+
+  .pdf-lead {
+    font-size: 7.6pt;
+    color: #475569;
+    margin-bottom: 6pt;
+    line-height: 1.38;
+  }
+
+  .pdf-chart-cap {
+    font-size: 7pt;
+    color: #64748b;
+    margin-bottom: 4pt;
+    line-height: 1.3;
+  }
+
+  .pdf-footnote-inline {
+    font-size: 6.8pt;
+    color: #475569;
+    line-height: 1.35;
+    margin-top: 4pt;
+  }
+
+  /* Espaçamentos auxiliares */
+  .pdf-mt-xs { margin-top: 4pt; }
+  .pdf-mt-sm { margin-top: 7pt; }
+  .pdf-mt-md { margin-top: 10pt; }
+  .pdf-block { break-inside: avoid; }
+
+  /* Selos e tags */
+  .pdf-pill {
+    display: inline-block;
+    font-size: 6.4pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 1.5pt 5pt;
+    border-radius: 99pt;
+    white-space: nowrap;
+  }
+
+  .pdf-pill.official {
+    background: #ecfdf5;
+    color: #047857;
+    border: 0.6pt solid #6ee7b7;
+  }
+
+  .pdf-pill.synthetic {
+    background: #fffbeb;
+    color: #b45309;
+    border: 0.6pt solid #fcd34d;
+  }
+
+  .pdf-pill.warn {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 0.6pt solid #fca5a5;
+  }
+
+  .pdf-tag {
+    display: inline-block;
+    font-size: 6.3pt;
+    font-weight: 700;
+    padding: 1pt 4pt;
+    border-radius: 3pt;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 0.5pt solid #bfdbfe;
+    white-space: nowrap;
+  }
+
+  .pdf-tag.ok { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+  .pdf-tag.warn { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+  .pdf-tag.bad { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+
+  /* Grids de layout */
+  .pdf-kpi-grid-3,
+  .pdf-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6pt;
+    margin-bottom: 8pt;
+  }
+
+  .pdf-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7pt;
+  }
+
+  .pdf-grid-68-32 {
+    display: grid;
+    grid-template-columns: 67% 31.5%;
+    gap: 1.5%;
+  }
+
+  .pdf-grid-58-42 {
+    display: grid;
+    grid-template-columns: 56% 42.5%;
+    gap: 1.5%;
+  }
+
+  .pdf-grid-52-48 {
+    display: grid;
+    grid-template-columns: 50% 48.5%;
+    gap: 1.5%;
+  }
+
+  /* Cards de KPI compactos */
+  .pdf-kpi-box {
+    border: 0.7pt solid #cbd5e1;
+    border-radius: 4pt;
+    padding: 6pt 7.5pt;
+    background: #ffffff;
+    break-inside: avoid;
+  }
+
+  .pdf-kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4pt;
+    font-size: 6.8pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #475569;
+    margin-bottom: 3pt;
+  }
+
+  .pdf-kpi-val {
+    font-size: 13pt;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.15;
+    margin-bottom: 2.5pt;
+  }
+
+  .pdf-kpi-val small {
+    font-size: 8.5pt;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  .pdf-kpi-sub {
+    font-size: 6.8pt;
+    color: #475569;
+    line-height: 1.3;
+  }
+
+  /* Mini KPIs horizontais (custos de provisão) */
+  .pdf-mini-kpi {
+    border: 0.7pt solid #cbd5e1;
+    border-radius: 4pt;
+    padding: 6pt 8pt;
+    text-align: center;
+    background: #f8fafc;
+  }
+
+  .pdf-mini-kpi.accent {
+    border-color: #3b82f6;
+    background: #eff6ff;
+  }
+
+  .pdf-mk-label {
+    display: block;
+    font-size: 6.8pt;
+    color: #475569;
+    font-weight: 600;
+  }
+
+  .pdf-mk-val {
+    display: block;
+    font-size: 13pt;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 1pt 0;
+  }
+
+  .pdf-mk-sub {
+    display: block;
+    font-size: 6.6pt;
+    color: #64748b;
+  }
+
+  /* Achados executivos (Capa) */
+  .pdf-findings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7pt;
+  }
+
+  .pdf-finding-card {
+    border: 0.7pt solid #cbd5e1;
+    border-radius: 4pt;
+    padding: 7pt 8.5pt;
+    background: #f8fafc;
+    break-inside: avoid;
+  }
+
+  .pdf-finding-head {
+    display: flex;
+    align-items: center;
+    gap: 5pt;
+    margin-bottom: 3.5pt;
+    font-size: 8pt;
+    color: #0f172a;
+  }
+
+  .pdf-num-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 13pt;
+    height: 13pt;
+    border-radius: 50%;
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 7pt;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .pdf-finding-card p {
+    font-size: 7.4pt;
+    line-height: 1.4;
+    color: #334155;
+  }
+
+  /* Callouts */
+  .pdf-callout-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7pt;
+    margin-bottom: 8pt;
+  }
+
+  .pdf-callout {
+    border: 0.7pt solid #bfdbfe;
+    border-left: 3pt solid #1d4ed8;
+    background: #f8fafc;
+    border-radius: 4pt;
+    padding: 5.5pt 8pt;
+    font-size: 7.3pt;
+    line-height: 1.38;
+    color: #1e293b;
+  }
+
+  .pdf-callout.warn {
+    border-color: #fde68a;
+    border-left-color: #d97706;
+    background: #fffbeb;
+  }
+
+  /* Caixas de gráfico e painéis */
+  .pdf-chart-box,
+  .pdf-panel-card {
+    border: 0.7pt solid #cbd5e1;
+    border-radius: 4pt;
+    padding: 6.5pt 7.5pt;
+    background: #ffffff;
+    break-inside: avoid;
+  }
+
+  .pdf-chart-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 2pt;
+  }
+
+  /* Tabelas editoriais sem truncamento */
+  .pdf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.4pt;
+    line-height: 1.28;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pdf-table thead {
+    display: table-header-group;
+  }
+
+  .pdf-table tr {
+    break-inside: avoid;
+  }
+
+  .pdf-table th {
+    background: #0f172a;
+    color: #ffffff;
+    font-weight: 700;
+    text-align: left;
+    padding: 3.8pt 4.5pt;
+    font-size: 6.7pt;
+    letter-spacing: 0.02em;
+    border: 0.5pt solid #1e293b;
+  }
+
+  .pdf-table td {
+    padding: 3.3pt 4.5pt;
+    border-bottom: 0.5pt solid #e2e8f0;
+    color: #1e293b;
+    vertical-align: middle;
+  }
+
+  .pdf-table tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  .pdf-table th.num,
+  .pdf-table td.num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .pdf-table-micro th {
+    font-size: 6.2pt;
+    padding: 3pt 3.2pt;
+  }
+
+  .pdf-table-micro td {
+    font-size: 6.8pt;
+    padding: 2.6pt 3.2pt;
+  }
+
+  .pdf-row-highlight td {
+    background: #eff6ff !important;
+  }
+
+  .pdf-row-top td {
+    border-top: 1pt solid #94a3b8;
+  }
+
+  .pdf-row-total td {
+    background: #e2e8f0 !important;
+    border-top: 1.2pt solid #0f172a;
+    border-bottom: 1.2pt solid #0f172a;
+    color: #0f172a;
+  }
+
+  .pdf-sub-cell {
+    font-size: 6.1pt;
+    color: #64748b;
+    font-weight: 400;
+  }
+
+  /* Células semânticas (Migração e Heatmap) */
+  .pdf-cell-stable { background: #f1f5f9 !important; }
+  .pdf-cell-warn { background: #fef3c7 !important; color: #92400e !important; }
+  .pdf-cell-bad { background: #fee2e2 !important; color: #991b1b !important; }
+  .pdf-cell-good { background: #d1fae5 !important; color: #065f46 !important; }
+
+  .pdf-heat-low { background: #ecfdf5 !important; color: #065f46 !important; }
+  .pdf-heat-med { background: #fef3c7 !important; color: #92400e !important; }
+  .pdf-heat-high { background: #fee2e2 !important; color: #991b1b !important; font-weight: 700; }
+  .pdf-heat-empty { color: #94a3b8 !important; }
+
+  /* Chips de migração */
+  .pdf-mig-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4pt;
+    margin-bottom: 4pt;
+  }
+
+  .pdf-mig-chip {
+    font-size: 6.9pt;
+    padding: 2pt 6pt;
+    border-radius: 3pt;
+    background: #f1f5f9;
+    border: 0.5pt solid #cbd5e1;
+    color: #1e293b;
+  }
+
+  .pdf-mig-chip.warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+  .pdf-mig-chip.bad { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+  .pdf-mig-chip.ok { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+
+  /* Barras horizontais (Decomposição AP, Setorial, Garantias) */
+  .pdf-bars-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6pt;
+    margin-top: 4pt;
+  }
+
+  .pdf-hbar-item.compact {
+    gap: 2pt;
+  }
+
+  .pdf-hbar-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.2pt;
+    color: #0f172a;
+    margin-bottom: 2pt;
+  }
+
+  .pdf-hbar-track {
+    width: 100%;
+    height: 6pt;
+    background: #e2e8f0;
+    border-radius: 3pt;
+    overflow: hidden;
+  }
+
+  .pdf-hbar-fill {
+    height: 100%;
+    border-radius: 3pt;
+  }
+
+  .pdf-hbar-fill.bar-bad { background: #dc2626; }
+  .pdf-hbar-fill.bar-warn { background: #d97706; }
+  .pdf-hbar-fill.bar-purple { background: #6d28d9; }
+  .pdf-hbar-fill.bar-blue { background: #1d4ed8; }
+  .pdf-hbar-fill.bar-ok { background: #047857; }
+
+  .pdf-hbar-note {
+    font-size: 6.5pt;
+    color: #64748b;
+    margin-top: 1.5pt;
+  }
+
+  /* Ponte DRE-Capital */
+  .pdf-ponte-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5pt;
+  }
+
+  .pdf-ponte-box {
+    border: 0.7pt solid #cbd5e1;
+    border-radius: 4pt;
+    padding: 5.5pt 6pt;
+    background: #f8fafc;
+    text-align: center;
+  }
+
+  .pdf-ponte-box span {
+    display: block;
+    font-size: 6.5pt;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+  }
+
+  .pdf-ponte-box strong {
+    display: block;
+    font-size: 10pt;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 2pt 0 1pt;
+  }
+
+  .pdf-ponte-box small {
+    display: block;
+    font-size: 6.2pt;
+    color: #64748b;
+  }
+
+  .txt-bad { color: #b91c1c !important; }
+  .txt-ok { color: #047857 !important; }
+  .txt-warn { color: #b45309 !important; }
+
+  /* Governança C-Level, Glossário e Auditoria */
+  .pdf-role-card {
+    border: 0.7pt solid #cbd5e1;
+    border-radius: 4pt;
+    padding: 7pt 8pt;
+    background: #ffffff;
+    break-inside: avoid;
+  }
+
+  .pdf-role-badge {
+    display: inline-block;
+    font-size: 6.5pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 1.5pt 5pt;
+    border-radius: 3pt;
+    background: #0f172a;
+    color: #ffffff;
+    margin-bottom: 3.5pt;
+  }
+
+  .pdf-role-card h4 {
+    font-size: 8.2pt;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 4pt;
+  }
+
+  .pdf-role-card ul {
+    margin: 0;
+    padding-left: 11pt;
+    font-size: 7.2pt;
+    line-height: 1.38;
+    color: #334155;
+  }
+
+  .pdf-role-card li {
+    margin-bottom: 2.5pt;
+  }
+
+  .pdf-glossary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5pt 8pt;
+  }
+
+  .pdf-gloss-item {
+    font-size: 7.1pt;
+    line-height: 1.36;
+    color: #334155;
+    padding: 4.5pt 6.5pt;
+    background: #f8fafc;
+    border: 0.5pt solid #e2e8f0;
+    border-radius: 3pt;
+  }
+
+  .pdf-audit-box {
+    border: 0.8pt solid #94a3b8;
+    border-radius: 4pt;
+    padding: 7.5pt 9pt;
+    background: #f8fafc;
+    break-inside: avoid;
+  }
+
+  .pdf-audit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3pt 10pt;
+    font-size: 7.1pt;
+    color: #1e293b;
+    margin-top: 3pt;
+  }
+
+  .pdf-audit-hash {
+    margin-top: 4pt;
+    padding: 3.5pt 6pt;
+    background: #ffffff;
+    border: 0.5pt solid #cbd5e1;
+    border-radius: 3pt;
+    font-size: 6.7pt;
+    color: #334155;
+    word-break: break-all;
+  }
+
+  .pdf-audit-hash code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 6.5pt;
+    color: #0f172a;
+  }
+
+  .pdf-colophon {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6pt;
+    padding-top: 4pt;
+    border-top: 0.5pt solid #cbd5e1;
+    font-size: 6.6pt;
+    color: #64748b;
+  }
+
+  /* Fallback caso usuário acione impressão isolada de modal sem dossiê */
   body.printing-modal > header,
   body.printing-modal > .view-mode-bar,
   body.printing-modal > main,
@@ -2531,79 +3372,9 @@ input[type="range"] {
     background: #ffffff !important;
   }
 
-  body.printing-modal .modal-body {
-    overflow: visible !important;
-    padding: 0.75rem 0 !important;
-  }
-
   body.printing-modal .modal-close-btn,
   body.printing-modal .modal-footer {
     display: none !important;
-  }
-
-  /* Modo de impressão geral do relatório */
-  body:not(.printing-modal) .header-quick-actions,
-  body:not(.printing-modal) .view-mode-bar,
-  body:not(.printing-modal) .nav-bar-container,
-  body:not(.printing-modal) .role-lens-controls,
-  body:not(.printing-modal) .benchmark-selector-container,
-  body:not(.printing-modal) .view-toggle-group,
-  body:not(.printing-modal) .table-filters-row,
-  body:not(.printing-modal) .simulator-controls,
-  body:not(.printing-modal) .modal-overlay {
-    display: none !important;
-  }
-
-  .header-container {
-    background: #ffffff !important;
-    border-bottom: 2px solid #0f172a !important;
-    padding: 0 0 0.75rem !important;
-  }
-
-  .content-wrapper {
-    max-width: 100% !important;
-    padding: 0.75rem 0 0 !important;
-  }
-
-  .view-section.active .tab-pane {
-    display: block !important;
-    break-after: page;
-  }
-
-  .kpi-card,
-  .chart-card,
-  .transition-card,
-  .regional-profile-card,
-  .deepdive-4966-card,
-  .simulator-panel,
-  .briefing-item,
-  .role-card {
-    background: #ffffff !important;
-    border: 1px solid #cbd5e1 !important;
-    box-shadow: none !important;
-    color: #0f172a !important;
-    break-inside: avoid;
-  }
-
-  .kpi-value,
-  .chart-title,
-  .header-title,
-  .modal-title,
-  .deepdive-title,
-  .deepdive-kpi-value,
-  .transition-metric-value,
-  .ponte-mini-value {
-    color: #0f172a !important;
-  }
-
-  .kpi-label,
-  .kpi-subtext,
-  .chart-desc,
-  .header-subtitle,
-  .insight-content p,
-  .briefing-item p,
-  .role-actions-list li {
-    color: #334155 !important;
   }
 }
 
