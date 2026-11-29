@@ -11,7 +11,7 @@ O painel do **Radar 4966** reside em [dashboard/](../dashboard/) e foi construí
 | **Estrutura Semântica** | [dashboard/index.html](../dashboard/index.html) | Landmarks ARIA (`role="tablist"`, `role="tabpanel"`, `role="dialog"`), duas visões macro/singular, três abas analíticas e três modais executivos. |
 | **Design System** | [dashboard/styles.css](../dashboard/styles.css) | Variáveis CSS (`--bg-card`, `--color-primary`, `--color-success`, `--color-warning`, `--color-danger`), alternância nativa de **Tema Escuro** (`data-theme="dark"`) e **Tema Claro** (`data-theme="light"`), layouts responsivos em CSS Grid e regras dedicadas `@media print`. |
 | **Motor Interativo** | [dashboard/app.js](../dashboard/app.js) | Formatação 100% pt-BR via `Intl.NumberFormat`, gerenciamento de 11 instâncias Chart.js com re-renderização por tema, filtros dinâmicos no cliente, *focus trap* por teclado (`Tab` / `Shift+Tab` / `Escape`) nos modais e simulador What-If instantâneo. |
-| **Impressão e PDF** | [dashboard/app.js](../dashboard/app.js) | Listeners `beforeprint` e `afterprint` alternam automaticamente para o tema claro na impressão de relatório completo ou de modais isolados (`body.printing-modal`), restaurando o tema original após a exportação. |
+| **Impressão e PDF** | [dashboard/pdf_report.js](../dashboard/pdf_report.js) | Modal de configuração de escopo (`Dossiê Completo`, `Panorama Sistêmico Bacen` ou `Estudo Singular`), geração offscreen de gráficos estáticos em alta resolução (PNG 2x sem animação) e folha editorial A4 retrato com tabelas completas, matriz bidimensional de estresse de capital, governança C-Level e trilha de auditoria SHA-256. |
 
 ---
 
@@ -25,7 +25,7 @@ O cabeçalho se adapta automaticamente ao escopo selecionado (exibindo `Carteira
 2. **Matriz C-Level:** Abre a matriz prescritiva parametrizada com métricas correntes para quatro papéis (**CEO**, **CRO**, **CFO** e **CCO**), também com impressão PDF isolada.
 3. **Glossário:** Referência rápida para conselheiros cobrindo Ativo Problemático, Perda Esperada (ECL) vs. Res. 2.682, Estágios 1-3, Res. BCB nº 352, CoR 12M, Matriz de Migração (*Roll-Rate*) e MOB.
 4. **Tema Claro / Escuro:** Alterna toda a interface e recria os gráficos Chart.js com contraste adequado para tela ou projeção em sala de conselho.
-5. **Exportar PDF:** Aciona a impressão formatada do relatório executivo.
+5. **Exportar PDF:** Abre o modal de configuração do dossiê analítico offline em A4 retrato (escolha de escopo completo, somente macro Bacen ou somente estudo singular, além de seleção de gráficos, tabelas completas e governança C-Level).
 
 ---
 
